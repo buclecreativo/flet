@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Introducción al Desarrollo de Aplicaciones Móviles con Flet</title>
+<meta name="description" content="Experiencia educativa interactiva sobre el desarrollo de aplicaciones móviles con Flet y Python para bachillerato ecuatoriano.">
+<style>
+/* ============================================================
+   BUCLE CREATIVO · Sistema visual
+   Aprender · Experimentar · Reflexionar · Crear
+   ============================================================ */
+:root{
+  --bg:#0b1020;
+  --bg-2:#121a33;
+  --surface:#161f3d;
+  --surface-2:#1d2950;
+  --line:#2a3765;
+  --text:#eaf0ff;
+  --muted:#a8b6dd;
+  --accent:#5b8cff;
+  --accent-2:#22d3a6;
+  --accent-3:#ffb454;
+  --accent-4:#ff6b8b;
+  --ok:#2fd18b;
+  --bad:#ff6b6b;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 18px 40px rgba(0,0,0,.35);
+  --font:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --mono:'Cascadia Code','Fira Code',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(34,211,166,.14), transparent 60%),
+    var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px;border-radius:8px}
+
+/* ---------- Barra de progreso global ---------- */
+#progressBar{
+  position:fixed;top:0;left:0;height:4px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3));
+  z-index:1000;transition:width .15s linear;
+}
+
+/* ---------- Navegación ---------- */
+header.topbar{
+  position:sticky;top:0;z-index:900;
+  backdrop-filter:blur(14px);
+  background:rgba(11,16,32,.82);
+  border-bottom:1px solid var(--line);
+}
+.nav-wrap{
+  max-width:1200px;margin:0 auto;padding:.7rem 1.2rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.65rem;font-weight:800;letter-spacing:.3px}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;font-size:1.2rem;color:#08122b;font-weight:900;
+  box-shadow:0 8px 22px rgba(91,140,255,.4);
+}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
+nav.menu{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap}
+nav.menu a{
+  color:var(--muted);padding:.45rem .7rem;border-radius:10px;font-size:.86rem;
+  transition:.2s;text-decoration:none;
+}
+nav.menu a:hover,nav.menu a.active{background:var(--surface-2);color:var(--text)}
+.hamburger{
+  display:none;background:var(--surface-2);border:1px solid var(--line);
+  color:var(--text);border-radius:10px;padding:.5rem .7rem;cursor:pointer;font-size:1.1rem;
+}
+@media(max-width:880px){
+  nav.menu{display:none;width:100%;flex-direction:column;margin-top:.5rem}
+  nav.menu.open{display:flex}
+  .hamburger{display:block;margin-left:auto}
+}
+
+/* ---------- Layout ---------- */
+main{max-width:1200px;margin:0 auto;padding:0 1.2rem 4rem}
+section{
+  padding:3.2rem 0 2.2rem;scroll-margin-top:80px;
+  border-bottom:1px dashed rgba(42,55,101,.6);
+}
+section:last-of-type{border-bottom:none}
+.sec-head{display:flex;align-items:center;gap:.8rem;margin-bottom:1.4rem}
+.sec-head .num{
+  min-width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--surface-2),var(--surface));
+  border:1px solid var(--line);font-weight:800;color:var(--accent-2);
+}
+.sec-head h2{margin:0;font-size:clamp(1.35rem,2.6vw,1.9rem);letter-spacing:.2px}
+.sec-head p{margin:.15rem 0 0;color:var(--muted);font-size:.9rem}
+
+/* ---------- Portada ---------- */
+.hero{
+  position:relative;overflow:hidden;border-radius:28px;margin-top:1.6rem;
+  padding:clamp(2rem,5vw,4rem);
+  background:
+    linear-gradient(135deg, rgba(91,140,255,.22), rgba(34,211,166,.12)),
+    var(--bg-2);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow);
+}
+.hero::after{
+  content:"";position:absolute;inset:auto -80px -120px auto;width:340px;height:340px;
+  background:radial-gradient(circle,rgba(255,180,84,.25),transparent 70%);border-radius:50%;
+}
+.hero-grid{display:grid;grid-template-columns:1.25fr .95fr;gap:2rem;align-items:center;position:relative;z-index:2}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.12;margin:.4rem 0 1rem}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .kicker{color:var(--accent-2);font-weight:700;letter-spacing:1.5px;font-size:.78rem;text-transform:uppercase}
+.hero .lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+.hero .frase{
+  margin-top:1.4rem;padding:.9rem 1.1rem;border-left:3px solid var(--accent-3);
+  background:rgba(255,180,84,.08);border-radius:0 12px 12px 0;color:#ffe2b8;font-style:italic;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;
+  border:none;border-radius:14px;padding:.85rem 1.4rem;font-weight:700;font-size:1rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#06122a;
+  box-shadow:0 10px 24px rgba(91,140,255,.35);transition:transform .15s, box-shadow .15s;
+  text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(91,140,255,.45);text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.btn.small{padding:.5rem .9rem;font-size:.85rem;border-radius:11px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.hero-art{
+  background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-radius:22px;padding:1.2rem;box-shadow:var(--shadow);
+}
+.phone{
+  border-radius:26px;border:2px solid #33427a;background:#0e1730;padding:.8rem;
+  min-height:230px;display:flex;flex-direction:column;gap:.55rem;
+}
+.phone .bar{height:6px;width:60px;background:#33427a;border-radius:6px;margin:0 auto .3rem}
+.phone .titulo{font-weight:800;font-size:.95rem}
+.phone .stat{
+  background:linear-gradient(135deg,rgba(91,140,255,.25),rgba(34,211,166,.18));
+  border-radius:14px;padding:.7rem;text-align:center;
+}
+.phone .stat b{font-size:1.6rem;display:block;color:var(--accent-2)}
+.phone .item{
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:.5rem .7rem;font-size:.78rem;color:var(--muted);display:flex;justify-content:space-between;
+}
+
+/* ---------- Tarjetas ---------- */
+.grid{display:grid;gap:1.1rem}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{
+  background:linear-gradient(160deg,var(--surface),rgba(22,31,61,.7));
+  border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem;
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.card h3{margin:.1rem 0 .5rem;font-size:1.05rem}
+.card p{margin:.35rem 0;color:var(--muted);font-size:.94rem}
+.card .icon{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(91,140,255,.16);color:var(--accent);font-size:1.2rem;margin-bottom:.6rem;
+}
+
+/* ---------- Microaprendizajes ---------- */
+.chip{
+  display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.8px;
+  padding:.22rem .6rem;border-radius:999px;margin-bottom:.5rem;text-transform:uppercase;
+}
+.chip.idea{background:rgba(91,140,255,.18);color:#a9c2ff}
+.chip.vida{background:rgba(34,211,166,.18);color:#7ff0d0}
+.chip.ojo{background:rgba(255,107,107,.18);color:#ffb0b0}
+.chip.piensa{background:rgba(255,180,84,.18);color:#ffd79b}
+.chip.conexion{background:rgba(166,120,255,.2);color:#cdb4ff}
+.chip.mentalidad{background:rgba(34,211,166,.14);color:#8ee9cd}
+.chip.reto{background:rgba(255,107,139,.2);color:#ffb3c4}
+.micro{
+  border-radius:var(--radius-sm);padding:1rem 1.1rem;margin:1rem 0;
+  background:rgba(29,41,80,.55);border:1px solid var(--line);border-left:4px solid var(--accent);
+}
+.micro.vida{border-left-color:var(--accent-2)}
+.micro.ojo{border-left-color:var(--bad)}
+.micro.piensa{border-left-color:var(--accent-3)}
+.micro.conexion{border-left-color:#a678ff}
+.micro.mentalidad{border-left-color:var(--accent-2)}
+.micro.reto{border-left-color:var(--accent-4)}
+.micro p{margin:.2rem 0;color:var(--muted);font-size:.93rem}
+
+/* ---------- Código ---------- */
+pre.code{
+  background:#0a1226;border:1px solid var(--line);border-radius:14px;
+  padding:1rem 1.1rem;overflow:auto;font-family:var(--mono);font-size:.86rem;
+  line-height:1.55;color:#d7e3ff;margin:.8rem 0;
+}
+pre.code .kw{color:#ff8fb1}
+pre.code .fn{color:#7fd1ff}
+pre.code .str{color:#9ff0b8}
+pre.code .com{color:#7f8db5;font-style:italic}
+code.inline{
+  font-family:var(--mono);background:rgba(91,140,255,.14);color:#b9ceff;
+  padding:.12rem .4rem;border-radius:6px;font-size:.88em;
+}
+
+/* ---------- Tablas ---------- */
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:.65rem .8rem;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--accent-2);font-weight:700;background:rgba(34,211,166,.06)}
+td{color:var(--muted)}
+tr:hover td{background:rgba(91,140,255,.05)}
+
+/* ---------- Acordeones ---------- */
+details.acc{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  margin:.7rem 0;overflow:hidden;
+}
+details.acc summary{
+  cursor:pointer;padding:.95rem 1.1rem;font-weight:700;list-style:none;
+  display:flex;align-items:center;gap:.6rem;
+}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::before{
+  content:"▸";color:var(--accent);transition:transform .2s;display:inline-block;
+}
+details.acc[open] summary::before{transform:rotate(90deg)}
+details.acc .acc-body{padding:0 1.15rem 1.1rem;color:var(--muted);font-size:.94rem}
+
+/* ---------- Diagnóstico y quiz ---------- */
+.question{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:1.2rem;margin:1rem 0;
+}
+.question h4{margin:.1rem 0 .8rem;font-size:1rem}
+.options{display:grid;gap:.55rem}
+.opt{
+  display:flex;align-items:center;gap:.7rem;cursor:pointer;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+  padding:.7rem .9rem;font-size:.92rem;transition:.15s;
+}
+.opt:hover{border-color:var(--accent)}
+.opt input{accent-color:var(--accent-2);width:18px;height:18px}
+.opt.correct{border-color:var(--ok);background:rgba(47,209,139,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.12)}
+.feedback{
+  margin-top:.8rem;padding:.75rem .9rem;border-radius:12px;font-size:.9rem;display:none;
+}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(47,209,139,.12);border:1px solid rgba(47,209,139,.4);color:#b6f5d8}
+.feedback.bad{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4);color:#ffc4c4}
+.quiz-progress{
+  height:8px;background:var(--surface-2);border-radius:8px;overflow:hidden;margin:.6rem 0 1.2rem;
+}
+.quiz-progress span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+.quiz-meta{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:.4rem}
+.result-box{
+  text-align:center;padding:1.6rem;border-radius:18px;
+  background:linear-gradient(135deg,rgba(91,140,255,.15),rgba(34,211,166,.12));
+  border:1px solid var(--line);
+}
+.result-box .score{font-size:2.6rem;font-weight:900;color:var(--accent-2)}
+
+/* ---------- Laboratorio ---------- */
+.lab{
+  background:linear-gradient(160deg,var(--surface),#0e1730);
+  border:1px solid var(--line);border-radius:20px;padding:1.3rem;
+}
+.lab textarea{
+  width:100%;min-height:150px;background:#0a1226;color:#d7e3ff;
+  border:1px solid var(--line);border-radius:12px;padding:.9rem;
+  font-family:var(--mono);font-size:.85rem;line-height:1.5;resize:vertical;
+}
+.lab iframe{
+  width:100%;height:260px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:.8rem;
+}
+.lab .controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+
+/* ---------- Rúbrica ---------- */
+.rubric td:first-child{color:var(--text);font-weight:600}
+
+/* ---------- Diario ---------- */
+.diary textarea{
+  width:100%;min-height:80px;background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line);border-radius:12px;padding:.8rem;font-family:inherit;font-size:.92rem;
+  margin-bottom:.8rem;resize:vertical;
+}
+.saved-note{font-size:.8rem;color:var(--ok);min-height:1.2em}
+
+/* ---------- Panel docente ---------- */
+.teacher{
+  background:linear-gradient(160deg,rgba(255,180,84,.1),var(--surface));
+  border:1px solid rgba(255,180,84,.35);border-radius:20px;padding:1.4rem;
+}
+.teacher h3{color:var(--accent-3)}
+
+/* ---------- Footer ---------- */
+footer{
+  border-top:1px solid var(--line);padding:2rem 1.2rem;text-align:center;color:var(--muted);
+  font-size:.88rem;background:rgba(11,16,32,.6);
+}
+footer strong{color:var(--text)}
+
+/* ---------- Toast ---------- */
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  padding:.75rem 1.2rem;border-radius:14px;font-size:.9rem;box-shadow:var(--shadow);
+  transition:transform .35s;z-index:1100;max-width:90vw;text-align:center;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ---------- Utilidades ---------- */
+.tag{font-size:.75rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);
+  padding:.18rem .55rem;border-radius:999px;display:inline-block;margin:.15rem .15rem 0 0}
+.list-tight{margin:.5rem 0;padding-left:1.2rem;color:var(--muted);font-size:.93rem}
+.list-tight li{margin:.3rem 0}
+.kbd{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--line);
+  border-bottom-width:2px;border-radius:6px;padding:.05rem .4rem;font-size:.82rem}
+</style>
+</head>
+<body>
+
+<div id="progressBar" aria-hidden="true"></div>
+
+<!-- ===================== NAVEGACIÓN ===================== -->
+<header class="topbar">
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">B</div>
+      <div>
+        Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== 1. PORTADA ===================== -->
+<section id="portada" aria-labelledby="titulo-portada">
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">Bucle creativo · Aprender · Experimentar · Reflexionar · Crear</div>
+        <h1 id="titulo-portada">Introducción al desarrollo de <span>aplicaciones móviles con Flet</span></h1>
+        <p class="lead">
+          Imagina que puedes construir una aplicación para tu teléfono usando el mismo lenguaje con el que
+          aprendiste a programar: <strong>Python</strong>. En este taller descubrirás cómo Flet, Flutter y Android
+          se unen para transformar un programa en una aplicación instalable. No necesitas ser experto:
+          necesitas curiosidad, disciplina y ganas de experimentar.
+        </p>
+        <p class="frase">«La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades.»</p>
+        <div style="margin-top:1.4rem;display:flex;gap:.7rem;flex-wrap:wrap">
+          <a class="btn" href="#objetivo">Comenzar el recorrido →</a>
+          <a class="btn ghost" href="#contenido">Ir al contenido</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="phone">
+          <div class="bar"></div>
+          <div class="titulo">Mi inventario</div>
+          <div class="stat"><b>125</b><span style="font-size:.7rem;color:var(--muted)">PRODUCTOS REGISTRADOS</span></div>
+          <div class="item"><span>Teclado inalámbrico</span><span>PROD-001</span></div>
+          <div class="item"><span>Mouse óptico</span><span>PROD-002</span></div>
+          <div class="item"><span>Monitor LED</span><span>PROD-003</span></div>
+          <div class="item" style="justify-content:center;color:var(--accent-2)">＋ Agregar · 🔍 Buscar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. OBJETIVO ===================== -->
+<section id="objetivo" aria-labelledby="titulo-objetivo">
+  <div class="sec-head">
+    <div class="num">2</div>
+    <div>
+      <h2 id="titulo-objetivo">Objetivo de aprendizaje</h2>
+      <p>Qué buscamos, cómo lo haremos y para qué.</p>
+    </div>
+  </div>
+  <div class="card">
+    <p style="color:var(--text);font-size:1rem">
+      <strong>Diseñar y construir</strong> una aplicación móvil básica con Flet, integrando los fundamentos de
+      Python, la arquitectura Python–Flet–Flutter–Android y el ciclo de desarrollo de ocho fases, mediante
+      la exploración de controles, eventos y herramientas de compilación, para <strong>transformar un problema
+      cotidiano de tu entorno ecuatoriano en una solución tecnológica funcional</strong>, actuando con
+      pensamiento crítico, creatividad, autonomía y responsabilidad digital.
+    </p>
+    <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
+      <span class="tag">Competencia técnica</span>
+      <span class="tag">Competencia cognitiva</span>
+      <span class="tag">Competencia actitudinal</span>
+      <span class="tag">Pensamiento crítico</span>
+      <span class="tag">Creatividad</span>
+      <span class="tag">Autonomía</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. COMPETENCIA ===================== -->
+<section id="competencia" aria-labelledby="titulo-comp">
+  <div class="sec-head">
+    <div class="num">3</div>
+    <div>
+      <h2 id="titulo-comp">Competencia a desarrollar</h2>
+      <p>Una competencia observable, no una etiqueta.</p>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="icon" aria-hidden="true">🧩</div>
+      <h3>Competencia integrada</h3>
+      <p>
+        <strong>Construye</strong> una aplicación móvil funcional con Flet que registra y consulta información
+        de su entorno, <strong>explicando</strong> la relación entre Python, Flet, Flutter y Android, y
+        <strong>aplicando</strong> el ciclo de desarrollo de ocho fases con criterios de ética digital,
+        accesibilidad y trabajo colaborativo.
+      </p>
+    </div>
+    <div class="card">
+      <div class="icon" aria-hidden="true">🎯</div>
+      <h3>Saberes que integra</h3>
+      <ul class="list-tight">
+        <li><strong>Conceptual:</strong> qué es Flet, arquitectura, controles, eventos, ciclo de desarrollo.</li>
+        <li><strong>Procedimental:</strong> diseñar pantallas, programar controles, ejecutar y compilar.</li>
+        <li><strong>Actitudinal:</strong> perseverancia, responsabilidad, colaboración y ética digital.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. ACTIVACIÓN ===================== -->
+<section id="activacion" aria-labelledby="titulo-act">
+  <div class="sec-head">
+    <div class="num">4</div>
+    <div>
+      <h2 id="titulo-act">Activación de conocimientos previos</h2>
+      <p>Una historia para conectar el tema con tu realidad.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="chip idea">IDEA CLAVE</span>
+    <h3>La historia de Doña Rosa y su tienda</h3>
+    <p>
+      Doña Rosa tiene una tienda de abarrotes en un barrio de Quito. Cada vez que llega mercadería, anota
+      los productos en un cuaderno. Un día, su nieto le pregunta: «¿Y si pudieras ver cuántos productos
+      tienes desde tu teléfono, sin abrir el cuaderno?». Doña Rosa sonríe: «Sería un sueño, pero eso es
+      para ingenieros...». Su nieto, estudiante de bachillerato, recuerda que en clase aprendió que con
+      <strong>Python</strong> y un framework llamado <strong>Flet</strong> se pueden crear aplicaciones móviles.
+      ¿Será posible ayudar a Doña Rosa sin saber Kotlin ni Swift?
+    </p>
+    <p>
+      Antes de responder, piensa: ¿qué aplicación móvil usas a diario? ¿Cuántas veces has querido crear
+      una para resolver un problema de tu casa, tu colegio o tu barrio? Hoy darás el primer paso.
+    </p>
+    <div class="micro piensa">
+      <span class="chip piensa">PIENSA UN MOMENTO</span>
+      <p><strong>Pregunta detonante:</strong> ¿Qué problema de tu entorno cotidiano (familiar, escolar o comunitario) podría resolverse con una aplicación móvil sencilla?</p>
+    </div>
+    <div class="card" style="margin-top:1rem;background:var(--surface-2)">
+      <label for="reflexionInicial" style="font-weight:700;display:block;margin-bottom:.5rem">
+        ✍️ Escribe tu idea en una o dos líneas (se guarda en tu navegador):
+      </label>
+      <textarea id="reflexionInicial" rows="3" style="width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:.8rem;font-family:inherit" placeholder="Ejemplo: Una app para registrar los gastos de la tienda de mi mamá..."></textarea>
+      <div style="margin-top:.6rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
+        <button class="btn small" id="guardarReflexion">Guardar idea</button>
+        <span class="saved-note" id="reflexionEstado" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. DIAGNÓSTICO ===================== -->
+<section id="diagnostico" aria-labelledby="titulo-diag">
+  <div class="sec-head">
+    <div class="num">5</div>
+    <div>
+      <h2 id="titulo-diag">Diagnóstico inicial</h2>
+      <p>No es una nota: es un mapa de tu punto de partida.</p>
+    </div>
+  </div>
+  <p style="color:var(--muted);font-size:.94rem">
+    Responde con sinceridad. Al final verás una interpretación general y podrás revisar tus respuestas.
+    Este diagnóstico no tiene calificación punitiva.
+  </p>
+  <div id="diagnosticoContenedor" class="question">
+    <div id="diagPreguntas"></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn small" id="btnDiagRevisar" type="button">Revisar mis respuestas</button>
+      <button class="btn small ghost" id="btnDiagReiniciar" type="button">Reiniciar diagnóstico</button>
+    </div>
+    <div class="feedback" id="diagFeedback" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===================== 6. CONTENIDO ===================== -->
+<section id="contenido" aria-labelledby="titulo-cont">
+  <div class="sec-head">
+    <div class="num">6</div>
+    <div>
+      <h2 id="titulo-cont">Contenido y construcción del conocimiento</h2>
+      <p>Todos los conceptos fundamentales del documento, explicados paso a paso.</p>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-bottom:1.2rem">
+    <div class="card"><div class="icon">1</div><h3>¿Qué es Flet?</h3><p>Framework para interfaces gráficas con Python.</p></div>
+    <div class="card"><div class="icon">2</div><h3>Arquitectura</h3><p>Python · Flet · Flutter · Android.</p></div>
+    <div class="card"><div class="icon">3</div><h3>Componentes</h3><p>Page, controles, eventos, temas, recursos.</p></div>
+    <div class="card"><div class="icon">4</div><h3>Plataformas</h3><p>Web, escritorio y móvil con una base de código.</p></div>
+    <div class="card"><div class="icon">5</div><h3>Ciclo de desarrollo</h3><p>Ocho fases: del análisis a la distribución.</p></div>
+    <div class="card"><div class="icon">6</div><h3>Herramientas</h3><p>Thonny, Python, Flet CLI, Flutter SDK, Android SDK, JDK.</p></div>
+  </div>
+
+  <!-- 6.1 -->
+  <details class="acc" open>
+    <summary>6.1. ¿Qué es Flet? Definición, propósito y ejemplos de controles</summary>
+    <div class="acc-body">
+      <p><strong>Definición técnica:</strong> Flet es un framework de desarrollo de aplicaciones que permite crear interfaces gráficas interactivas utilizando Python.</p>
+      <p><strong>Explicación sencilla:</strong> Es como una caja de piezas LEGO donde cada pieza (botón, texto, imagen) se llama <em>control</em>. Tú las unes con código Python y Flet se encarga de que se vean bien en la pantalla.</p>
+      <p><strong>Importancia:</strong> Tradicionalmente, para Android se usa Kotlin o Java; para iOS, Swift; para web, JavaScript. Flet propone una alternativa: construir la interfaz y la lógica con Python y sus controles. Así no mantienes varias implementaciones para la misma app.</p>
+      <p><strong>Funcionamiento:</strong> El desarrollador crea objetos que representan elementos visuales, los organiza dentro de otros controles y define sus propiedades y eventos.</p>
+      <div class="micro idea">
+        <span class="chip idea">IDEA CLAVE</span>
+        <p>Flet permite desarrollar interfaces gráficas y aplicaciones interactivas mediante Python, utilizando componentes visuales que pueden combinarse y reutilizarse.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Control</th><th>Función</th></tr></thead>
+          <tbody>
+            <tr><td>Text</td><td>Mostrar textos</td></tr>
+            <tr><td>Button</td><td>Crear botones</td></tr>
+            <tr><td>TextField</td><td>Capturar información</td></tr>
+            <tr><td>Image</td><td>Mostrar imágenes</td></tr>
+            <tr><td>Container</td><td>Agrupar y organizar elementos</td></tr>
+            <tr><td>Row</td><td>Distribuir controles horizontalmente</td></tr>
+            <tr><td>Column</td><td>Distribuir controles verticalmente</td></tr>
+            <tr><td>Card</td><td>Crear tarjetas visuales</td></tr>
+            <tr><td>ListView</td><td>Mostrar listas desplazables</td></tr>
+            <tr><td>DataTable</td><td>Presentar información tabular</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Analogía cotidiana:</strong> Imagina una guía telefónica. Cada contacto es un control <code class="inline">Card</code>; el nombre es un <code class="inline">Text</code>; el botón «Llamar» es un <code class="inline">Button</code>. La lista completa es un <code class="inline">ListView</code>.</p>
+      <div class="micro ojo">
+        <span class="chip ojo">OJO CON ESTO</span>
+        <p>Flet no es Flutter. Flet es el framework que usas desde Python; Flutter es la tecnología que pinta la interfaz. Confundirlos es el error más frecuente al empezar.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.2 -->
+  <details class="acc">
+    <summary>6.2. Características principales del framework</summary>
+    <div class="acc-body">
+      <ul class="list-tight">
+        <li><strong>Desarrollo con Python:</strong> trabajas con un lenguaje que ya conoces y te concentras en controles, propiedades, eventos y arquitectura.</li>
+        <li><strong>Multiplataforma:</strong> Android (APK y AAB), Windows/escritorio, Web (navegadores compatibles) e iOS (sujeto a requisitos de construcción y distribución de Apple).</li>
+        <li><strong>Interfaces mediante controles:</strong> combinación de controles sencillos para construir pantallas completas.</li>
+        <li><strong>Interactividad mediante eventos:</strong> pulsar botón, introducir texto, seleccionar opción, activar interruptor, marcar casilla, cambiar de pantalla, seleccionar elemento de lista.</li>
+        <li><strong>Componentes reutilizables:</strong> el mismo diseño de tarjeta para clientes, productos, tareas o movimientos financieros.</li>
+        <li><strong>Integración:</strong> SQLite, archivos JSON, servicios web REST, APIs externas, autenticación, almacenamiento.</li>
+        <li><strong>Herramientas de compilación:</strong> comandos para preparar y compilar paquetes APK y AAB.</li>
+      </ul>
+      <div class="micro vida">
+        <span class="chip vida">EN LA VIDA REAL</span>
+        <p>Un compañero de tu colegio crea una app de control de asistencia. La misma app le sirve para el profe (escritorio), para los estudiantes (móvil) y para la dirección (web). Eso es multiplataforma con una sola base de código.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.3 -->
+  <details class="acc">
+    <summary>6.3. Arquitectura general: Python, Flet, Flutter y Android</summary>
+    <div class="acc-body">
+      <p>Flet combina tres tecnologías principales:</p>
+      <ol class="list-tight">
+        <li><strong>Python:</strong> lenguaje para escribir el código. Define pantallas, controles, propiedades, eventos, cálculos, validaciones, conexión a bases de datos y servicios web.</li>
+        <li><strong>Flutter:</strong> tecnología de presentación. Representa visualmente botones, textos, formularios, tarjetas, menús. Flet se encarga de comunicar los controles con el cliente Flutter.</li>
+        <li><strong>Android:</strong> sistema operativo donde se instala y ejecuta la aplicación móvil.</li>
+      </ol>
+      <pre class="code" aria-label="Esquema conceptual de la arquitectura"><span class="com"># Esquema conceptual</span>
+PYTHON   →  Código fuente y lógica (Thonny)
+   ↓
+FLET     →  Controles, eventos y comunicación
+   ↓
+FLUTTER  →  Cliente de presentación (interfaz gráfica)
+   ↓
+ANDROID  →  Ejecución en el dispositivo</pre>
+      <p><strong>Importante:</strong> este esquema representa la relación conceptual, no todos los detalles internos de comunicación. En una app móvil compilada, el proyecto Flutter incorpora el entorno para ejecutar el código Python empaquetado. En escritorio o web, la arquitectura de comunicación puede variar.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tecnología</th><th>Función principal</th></tr></thead>
+          <tbody>
+            <tr><td>Python</td><td>Lenguaje utilizado para escribir la aplicación</td></tr>
+            <tr><td>Flet</td><td>Framework que proporciona la API y los controles</td></tr>
+            <tr><td>Flutter</td><td>Tecnología para representar la interfaz gráfica</td></tr>
+            <tr><td>Android</td><td>Sistema operativo de destino</td></tr>
+            <tr><td>Thonny</td><td>Editor para escribir y modificar el código</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4 style="margin:1rem 0 .4rem">¿Qué sucede cuando se pulsa un botón?</h4>
+      <ol class="list-tight">
+        <li>El usuario pulsa el botón en su teléfono.</li>
+        <li>El cliente de Flet detecta la interacción.</li>
+        <li>Se genera un evento asociado al control.</li>
+        <li>Flet ejecuta el comportamiento definido en Python.</li>
+        <li>El código modifica la información o los controles correspondientes.</li>
+        <li>La interfaz recibe y representa los cambios.</li>
+      </ol>
+      <div class="micro conexion">
+        <span class="chip conexion">CONEXIÓN DIGITAL</span>
+        <p>Ese ciclo «evento → lógica → actualización de interfaz» también ocurre en las páginas web que usas a diario: cuando das «Me gusta» en una red social, el navegador envía un evento, el servidor procesa y la interfaz se actualiza.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.4 -->
+  <details class="acc">
+    <summary>6.4. ¿Es necesario aprender Flutter, Kotlin o Java?</summary>
+    <div class="acc-body">
+      <p><strong>No</strong> para las aplicaciones convencionales de este libro. El código se escribe en Python y Flet proporciona la API. Sin embargo, conocer conceptos generales de Flutter ayuda a comprender la organización de interfaces, la composición de controles, los temas visuales, los principios de Material Design y el proceso de compilación móvil.</p>
+      <p>Tampoco necesitas Kotlin o Java. Algunas funcionalidades específicas de Android (cámara, ubicación, archivos) requieren configuración de permisos, dependencias compatibles o integraciones adicionales.</p>
+      <div class="micro ojo">
+        <span class="chip ojo">OJO CON ESTO</span>
+        <p>No todas las bibliotecas de Python funcionan automáticamente en Android. Los paquetes con componentes nativos deben tener versiones compatibles con la plataforma de destino.</p>
+      </div>
+      <div class="micro mentalidad">
+        <span class="chip mentalidad">MENTALIDAD DE PROGRAMADOR</span>
+        <p>Al principio sentirás que «falta algo» porque no ves Dart ni Kotlin. Es normal. Flet te oculta esa complejidad para que te concentres en la lógica. Poco a poco entenderás qué hay debajo.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.5 -->
+  <details class="acc">
+    <summary>6.5. Aplicaciones web, de escritorio y móviles</summary>
+    <div class="acc-body">
+      <p>Flet permite usar una misma base de código para distintas plataformas, aunque cada una tiene características y limitaciones propias.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Característica</th><th>Web</th><th>Escritorio</th><th>Android</th></tr></thead>
+          <tbody>
+            <tr><td>Entorno de ejecución</td><td>Navegador</td><td>Sistema operativo</td><td>Android</td></tr>
+            <tr><td>Instalación tradicional</td><td>No siempre</td><td>Sí</td><td>Sí</td></tr>
+            <tr><td>Interacción</td><td>Ratón y pantalla táctil</td><td>Ratón y teclado</td><td>Pantalla táctil</td></tr>
+            <tr><td>Almacenamiento</td><td>Según arquitectura</td><td>Local o remoto</td><td>Local o remoto</td></tr>
+            <tr><td>Acceso al dispositivo</td><td>Limitado por el navegador</td><td>Según soporte</td><td>Según permisos y soporte</td></tr>
+            <tr><td>Distribución</td><td>Publicación web</td><td>Instalador o ejecutable</td><td>APK o AAB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Ejemplos:</strong> web (administración académica, paneles de control, consultas); escritorio (inventario, facturación, gestión de clientes); móvil (agenda de contactos, lista de tareas, notas, gestor de gastos, catálogo de productos, inventario móvil).</p>
+      <div class="micro vida">
+        <span class="chip vida">EN LA VIDA REAL</span>
+        <p>Un emprendimiento de artesanías en Otavalo podría tener: versión web para que los turistas consulten el catálogo, versión de escritorio para que la dueña administre precios y versión Android para registrar ventas en la feria. La lógica se reutiliza; las interfaces se adaptan.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.6 -->
+  <details class="acc">
+    <summary>6.6. ¿Cómo funciona una aplicación Flet en Android? Código fuente, entorno y compilación</summary>
+    <div class="acc-body">
+      <p>Debemos distinguir entre <strong>código fuente</strong> (archivos que creas y modificas) y <strong>aplicación instalada</strong> (resultado del proceso de compilación).</p>
+      <h4 style="margin:.8rem 0 .4rem">Estructura típica del proyecto</h4>
+      <pre class="code"><span class="com"># Estructura de carpetas (se estudia en capítulos posteriores)</span>
+proyecto/
+├── main.py          <span class="com"># punto de entrada</span>
+├── views/           <span class="com"># pantallas</span>
+├── components/      <span class="com"># componentes reutilizables</span>
+├── services/        <span class="com"># servicios y operaciones</span>
+├── database/        <span class="com"># conexión y consultas</span>
+└── assets/          <span class="com"># imágenes y recursos</span></pre>
+      <p><strong>Entorno de ejecución:</strong> durante el desarrollo, Flet permite ejecutar la aplicación en una ventana de escritorio o en un navegador, dependiendo del modo de ejecución. También hay procedimientos para probar en dispositivos móviles antes de generar el paquete definitivo.</p>
+      <p><strong>Compilación:</strong> cuando la aplicación está preparada, se usa Flet CLI para generar el paquete Android. La herramienta organiza el proyecto, incorpora el código Python y los recursos, y utiliza Flutter para construir la aplicación.</p>
+      <ul class="list-tight">
+        <li><strong>APK:</strong> paquete instalable directamente en dispositivos Android compatibles.</li>
+        <li><strong>AAB:</strong> Android App Bundle, formato usado principalmente para distribuir mediante Google Play.</li>
+      </ul>
+      <p><strong>Resultado final:</strong> el usuario abre la app desde su icono, navega entre pantallas, registra información, consulta datos, interactúa con componentes y usa servicios compatibles con el dispositivo.</p>
+      <div class="micro idea">
+        <span class="chip idea">IDEA CLAVE</span>
+        <p>El APK no es «el código». Es el resultado de empaquetar tu código Python, tus recursos y el entorno Flutter en un archivo que Android puede instalar.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.7 -->
+  <details class="acc">
+    <summary>6.7. Ventajas y limitaciones del desarrollo móvil con Flet</summary>
+    <div class="acc-body">
+      <div class="grid g2">
+        <div class="card">
+          <h3 style="color:var(--ok)">Ventajas</h3>
+          <ul class="list-tight">
+            <li>Utilización de Python sin adoptar otro lenguaje principal.</li>
+            <li>Desarrollo multiplataforma con reutilización de código.</li>
+            <li>Controles visuales disponibles para interfaces completas.</li>
+            <li>Integración con bibliotecas Python compatibles.</li>
+            <li>Desarrollo organizado: interfaces, lógica y datos separados.</li>
+            <li>Compilación integrada para paquetes de distribución.</li>
+            <li>Actualización dinámica de interfaces ante eventos.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--bad)">Limitaciones y consideraciones</h3>
+          <ul class="list-tight">
+            <li>No todos los paquetes Python funcionan en Android.</li>
+            <li>Funcionalidades del dispositivo dependen de soporte y permisos.</li>
+            <li>Rendimiento requiere optimización con muchas imágenes u operaciones intensivas.</li>
+            <li>Paquetes Android pueden ser de tamaño considerable.</li>
+            <li>Dependencia de herramientas externas: Flutter, Android SDK, Java JDK.</li>
+            <li>Diferencias entre plataformas: una interfaz de Windows puede necesitar ajustes en móvil.</li>
+          </ul>
+        </div>
+      </div>
+      <p><strong>¿Cuándo conviene usar Flet?</strong> Aplicaciones administrativas, sistemas educativos, herramientas de productividad, gestión, catálogos, inventarios, consulta de información y apps conectadas a servicios web. Para funcionalidades nativas muy específicas, evalúa antes la compatibilidad.</p>
+      <div class="micro piensa">
+        <span class="chip piensa">PIENSA UN MOMENTO</span>
+        <p>¿Qué ventaja de Flet te resulta más valiosa para tu proyecto personal y por qué? ¿Qué limitación deberías anticipar?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.8 -->
+  <details class="acc">
+    <summary>6.8. Componentes fundamentales: Page, controles, eventos, temas y recursos</summary>
+    <div class="acc-body">
+      <ul class="list-tight">
+        <li><strong>Page:</strong> objeto que representa el contexto principal de una sesión. Configura título, tema visual, color de fondo, controles principales, navegación, configuración de ventana y elementos de interacción.</li>
+        <li><strong>Controles visuales:</strong> Text, Button, TextField, Image, Icon, Card, Container, Row, Column, ListView. Cada uno tiene propiedades de apariencia y comportamiento.</li>
+        <li><strong>Eventos:</strong> <code class="inline">on_click</code> (pulsación de botones), <code class="inline">on_change</code> (modificación del valor), <code class="inline">on_submit</code> (envío de información), <code class="inline">on_select</code> (selección de elementos, según el control).</li>
+        <li><strong>Temas visuales:</strong> colores, tipografías, esquemas claros y oscuros, estilos de componentes, apariencia de controles.</li>
+        <li><strong>Recursos del proyecto:</strong> fotografías, iconos, logotipos, archivos JSON, documentos, fuentes tipográficas. Deben organizarse para incluirse en el paquete final.</li>
+      </ul>
+      <div class="micro reto">
+        <span class="chip reto">RETO RÁPIDO</span>
+        <p>Sin escribir código: elige un control para cada elemento de una app de lista de tareas (título, campo para escribir tarea, botón agregar, lista de tareas). Justifica tu elección.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.9 -->
+  <details class="acc">
+    <summary>6.9. Ciclo de desarrollo de una aplicación Flet (ocho fases)</summary>
+    <div class="acc-body">
+      <ol class="list-tight">
+        <li><strong>Análisis del problema:</strong> identificar necesidad y usuarios.</li>
+        <li><strong>Diseño de la interfaz:</strong> pantallas, controles, navegación y experiencia de usuario.</li>
+        <li><strong>Organización del proyecto:</strong> carpetas, módulos y archivos.</li>
+        <li><strong>Programación con Flet:</strong> controles, eventos y funcionalidades.</li>
+        <li><strong>Pruebas de funcionamiento:</strong> ejecutar y comprobar operaciones.</li>
+        <li><strong>Adaptación para Android:</strong> ajustar interfaz, configurar permisos, preparar recursos.</li>
+        <li><strong>Compilación:</strong> generar paquetes con Flet CLI.</li>
+        <li><strong>Instalación y distribución:</strong> instalar, comprobar y preparar entrega.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Fase</th><th>Actividad (ejemplo: lista de tareas)</th></tr></thead>
+          <tbody>
+            <tr><td>Análisis</td><td>Identificar operaciones necesarias</td></tr>
+            <tr><td>Diseño</td><td>Crear pantallas de tareas</td></tr>
+            <tr><td>Organización</td><td>Preparar archivos y carpetas</td></tr>
+            <tr><td>Programación</td><td>Implementar formularios y controles</td></tr>
+            <tr><td>Pruebas</td><td>Verificar registro, edición y eliminación</td></tr>
+            <tr><td>Adaptación</td><td>Ajustar interfaz para Android</td></tr>
+            <tr><td>Compilación</td><td>Generar el APK</td></tr>
+            <tr><td>Distribución</td><td>Instalar y probar en un teléfono</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="micro idea">
+        <span class="chip idea">IDEA CLAVE</span>
+        <p>Desarrollar una app no es «escribir código y ya». Es un ciclo donde cada fase alimenta a la siguiente y las pruebas pueden hacerte volver atrás.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.10 -->
+  <details class="acc">
+    <summary>6.10. Herramientas necesarias y Flet CLI</summary>
+    <div class="acc-body">
+      <ul class="list-tight">
+        <li><strong>Thonny:</strong> editor principal para escribir, modificar y ejecutar código Python.</li>
+        <li><strong>Python:</strong> lenguaje para construir la aplicación y su lógica.</li>
+        <li><strong>Flet:</strong> framework con controles, herramientas y mecanismos.</li>
+        <li><strong>Flutter SDK:</strong> utilizado durante la construcción de apps móviles.</li>
+        <li><strong>Android SDK:</strong> herramientas para construir y preparar apps Android.</li>
+        <li><strong>Java JDK:</strong> entorno necesario para determinadas operaciones de construcción.</li>
+        <li><strong>Dispositivo Android:</strong> teléfono o tableta para probar en condiciones reales.</li>
+      </ul>
+      <p><strong>Thonny no sustituye a las demás herramientas:</strong> su función es crear archivos Python, editar código, organizar módulos, ejecutar programas, observar errores y trabajar con el intérprete. Para instalar paquetes y compilar se usa la terminal de Windows.</p>
+      <p><strong>Requisitos actuales para compilación Android (según el documento):</strong> Java JDK 17, Android SDK y Flutter SDK. Si faltan o son incompatibles, Flet puede instalar automáticamente los componentes requeridos durante la primera compilación. No es obligatorio instalar Android Studio solo para tener el SDK, aunque puede usarse para administrarlo.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Comando</th><th>Función</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">flet create</code></td><td>Crear la estructura inicial de un proyecto</td></tr>
+            <tr><td><code class="inline">flet run</code></td><td>Ejecutar una aplicación</td></tr>
+            <tr><td><code class="inline">flet build apk</code></td><td>Generar un paquete APK</td></tr>
+            <tr><td><code class="inline">flet build aab</code></td><td>Generar un paquete AAB</td></tr>
+            <tr><td><code class="inline">flet clean</code></td><td>Limpiar archivos generados de construcción</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="micro ojo">
+        <span class="chip ojo">OJO CON ESTO</span>
+        <p>Thonny ejecuta Python; Flet CLI compila. Si intentas compilar desde Thonny no funcionará: necesitas la terminal y los comandos <code class="inline">flet</code>.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.11 -->
+  <details class="acc">
+    <summary>6.11. Proceso completo: desde Thonny hasta una aplicación Android</summary>
+    <div class="acc-body">
+      <p>El documento describe el procedimiento general. La <strong>Etapa 1 (desarrollo en Windows)</strong> incluye preparar el proyecto y escribir el código con Thonny: pantallas, controles, formularios y navegación. Las etapas posteriores (pruebas, adaptación, compilación, instalación) se estudian en los capítulos siguientes del libro fuente.</p>
+      <div class="micro conexion">
+        <span class="chip conexion">CONEXIÓN DIGITAL</span>
+        <p>Este mismo ciclo —analizar, diseñar, organizar, programar, probar, adaptar, compilar, distribuir— lo siguen también los equipos que desarrollan aplicaciones bancarias o videojuegos. La diferencia está en la escala, no en la lógica.</p>
+      </div>
+      <div class="micro mentalidad">
+        <span class="chip mentalidad">MENTALIDAD DE PROGRAMADOR</span>
+        <p>Los errores de compilación no son fracasos: son mensajes que te dicen qué falta. Lee el mensaje completo, busca la línea, corrige y vuelve a intentar. La perseverancia es parte del oficio.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- Evaluación formativa -->
+  <div class="card" style="margin-top:1.5rem;border-color:rgba(34,211,166,.4)">
+    <span class="chip vida">EVALUACIÓN FORMATIVA</span>
+    <h3>Comprueba tu comprensión (sin nota)</h3>
+    <div id="formativaContenedor"></div>
+  </div>
+</section>
+
+<!-- ===================== 7. LABORATORIO ===================== -->
+<section id="laboratorio" aria-labelledby="titulo-lab">
+  <div class="sec-head">
+    <div class="num">7</div>
+    <div>
+      <h2 id="titulo-lab">Laboratorio práctico de experimentación</h2>
+      <p>Manipula controles reales y observa los cambios en vivo.</p>
+    </div>
+  </div>
+
+  <div class="lab">
+    <span class="chip idea">LABORATORIO 1</span>
+    <h3>Mini simulador de interfaz Flet</h3>
+    <p style="color:var(--muted);font-size:.94rem">
+      <strong>Contextualización:</strong> Doña Rosa necesita una pantalla que muestre un título, un mensaje
+      de bienvenida y un botón que, al pulsarse, cambie el texto. En Flet esto se hace con <code class="inline">Text</code>,
+      <code class="inline">Button</code> y un evento <code class="inline">on_click</code>. Aquí simulamos ese
+      comportamiento con HTML, CSS y JavaScript para que veas el resultado antes de escribir Python.
+    </p>
+    <p style="color:var(--muted);font-size:.94rem">
+      <strong>Objetivo:</strong> experimentar cómo un evento modifica un control y observar el resultado visual.
+    </p>
+    <p style="color:var(--muted);font-size:.94rem">
+      <strong>Recursos:</strong> editor de texto inferior, botón «Ejecutar simulación» y panel de resultados.
+    </p>
+
+    <label for="labTitulo" style="display:block;font-weight:700;margin:.6rem 0 .3rem">Título del control Text:</label>
+    <input id="labTitulo" type="text" value="Mi inventario" style="width:100%;background:#0a1226;color:#d7e3ff;border:1px solid var(--line);border-radius:12px;padding:.7rem;font-family:inherit">
+
+    <label for="labBoton" style="display:block;font-weight:700;margin:.6rem 0 .3rem">Texto del botón:</label>
+    <input id="labBoton" type="text" value="Mostrar mensaje" style="width:100%;background:#0a1226;color:#d7e3ff;border:1px solid var(--line);border-radius:12px;padding:.7rem;font-family:inherit">
+
+    <label for="labMensaje" style="display:block;font-weight:700;margin:.6rem 0 .3rem">Mensaje que aparece al pulsar (evento on_click):</label>
+    <input id="labMensaje" type="text" value="¡Hola, Doña Rosa! Productos registrados: 125" style="width:100%;background:#0a1226;color:#d7e3ff;border:1px solid var(--line);border-radius:12px;padding:.7rem;font-family:inherit">
+
+    <div class="controls">
+      <button class="btn small" id="labEjecutar" type="button">▶ Ejecutar simulación</button>
+      <button class="btn small ghost" id="labReiniciar" type="button">Reiniciar</button>
+    </div>
+
+    <div id="labResultado" style="margin-top:1rem" aria-live="polite"></div>
+
+    <div class="micro piensa" style="margin-top:1rem">
+      <span class="chip piensa">PIENSA UN MOMENTO</span>
+      <p>¿Qué relación encuentras entre este simulador y el código Python que escribirías con Flet? ¿Qué parte del simulador correspondería a <code class="inline">on_click</code>?</p>
+    </div>
+  </div>
+
+  <div class="lab" style="margin-top:1.2rem">
+    <span class="chip conexion">LABORATORIO 2 (opcional)</span>
+    <h3>Editor de código HTML/CSS/JS aislado</h3>
+    <p style="color:var(--muted);font-size:.94rem">
+      Este editor ejecuta tu código dentro de un <code class="inline">iframe</code> aislado: no afecta la página
+      principal ni usa <code class="inline">eval()</code>. Úsalo para experimentar con una pantalla que
+      imite el diseño de una app móvil. <strong>Instrucciones:</strong> modifica los textos y colores, pulsa
+      «Ejecutar» y observa el resultado.
+    </p>
+    <label for="labCode" style="display:block;font-weight:700;margin:.6rem 0 .3rem">Código (HTML + CSS):</label>
+    <textarea id="labCode" spellcheck="false">&lt;div style="font-family:sans-serif;max-width:320px;margin:20px auto;border:2px solid #33427a;border-radius:22px;padding:16px;background:#0e1730;color:#eaf0ff"&gt;
+  &lt;h3 style="margin:0 0 8px"&gt;Mi inventario&lt;/h3&gt;
+  &lt;p style="color:#a8b6dd;font-size:14px"&gt;Productos registrados&lt;/p&gt;
+  &lt;div style="background:linear-gradient(135deg,#5b8cff,#22d3a6);border-radius:14px;padding:14px;text-align:center"&gt;
+    &lt;strong style="font-size:28px;color:#06122a"&gt;125&lt;/strong&gt;
+  &lt;/div&gt;
+  &lt;button onclick="this.textContent='¡Guardado!'" style="margin-top:12px;width:100%;padding:10px;border:none;border-radius:10px;background:#22d3a6;color:#06122a;font-weight:700;cursor:pointer"&gt;Agregar&lt;/button&gt;
+&lt;/div&gt;</textarea>
+    <div class="controls">
+      <button class="btn small" id="labCodeRun" type="button">▶ Ejecutar código</button>
+      <button class="btn small ghost" id="labCodeClear" type="button">Limpiar resultado</button>
+    </div>
+    <iframe id="labCodeFrame" sandbox="allow-scripts" title="Resultado del código del estudiante"></iframe>
+    <div class="micro ojo" style="margin-top:1rem">
+      <span class="chip ojo">OJO CON ESTO</span>
+      <p>El código se ejecuta aislado por seguridad. No escribas código que intente acceder a datos de la página principal: el <code class="inline">sandbox</code> lo impide.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 8. DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio" aria-labelledby="titulo-des">
+  <div class="sec-head">
+    <div class="num">8</div>
+    <div>
+      <h2 id="titulo-des">Desafío integrador</h2>
+      <p>Un proyecto para demostrar lo aprendido.</p>
+    </div>
+  </div>
+  <div class="card">
+    <span class="chip reto">DESAFÍO</span>
+    <h3>«Mi primera app Flet para mi entorno»</h3>
+    <p><strong>Problema:</strong> En tu barrio, colegio o familia existe una necesidad de registrar y consultar información (inventario de tienda, lista de tareas, control de asistencia, catálogo de productos, registro de gastos).</p>
+    <p><strong>Objetivo:</strong> Diseñar y documentar una aplicación móvil básica con Flet que resuelva esa necesidad, aplicando el ciclo de desarrollo de ocho fases.</p>
+    <p><strong>Producto esperado:</strong> Un documento técnico-pedagógico (PDF o presentación) que incluya:</p>
+    <ul class="list-tight">
+      <li>Nombre de la app y problema que resuelve.</li>
+      <li>Análisis de usuarios y necesidades.</li>
+      <li>Boceto de pantallas (puede ser dibujo o simulación HTML como la del laboratorio).</li>
+      <li>Tabla de controles Flet a utilizar (Text, Button, TextField, ListView…).</li>
+      <li>Explicación de al menos dos eventos (<code class="inline">on_click</code>, <code class="inline">on_change</code>) con su propósito.</li>
+      <li>Esquema de la arquitectura Python–Flet–Flutter–Android aplicada a tu proyecto.</li>
+      <li>Descripción del ciclo de ocho fases con lo que harías en cada una.</li>
+      <li>Reflexión ética: ¿qué datos maneja tu app? ¿Cómo proteges la privacidad?</li>
+    </ul>
+    <p><strong>Requisitos técnicos:</strong> usar terminología correcta del documento; justificar decisiones de diseño; mencionar al menos una limitación de Flet y cómo la abordarías.</p>
+    <p><strong>Evidencias:</strong> documento entregado, presentación oral de 3 minutos, participación en coevaluación.</p>
+    <p><strong>Criterios de evaluación:</strong> ver rúbrica en la sección 9.</p>
+    <p><strong>Preguntas de reflexión:</strong></p>
+    <ul class="list-tight">
+      <li>¿Qué aprendiste al diseñar tu app que no sabías antes?</li>
+      <li>¿Qué fue lo más difícil y cómo lo resolviste?</li>
+      <li>¿Cómo aplicarías este conocimiento en otro contexto?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 9. RÚBRICA ===================== -->
+<section id="rubrica" aria-labelledby="titulo-rub">
+  <div class="sec-head">
+    <div class="num">9</div>
+    <div>
+      <h2 id="titulo-rub">Rúbrica de evaluación por competencias</h2>
+      <p>Orienta la mejora, no solo asigna una nota.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="rubric">
+      <thead>
+        <tr>
+          <th>Criterio (peso)</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Comprensión conceptual (20 %)</td>
+          <td>Explica con precisión Flet, arquitectura y ciclo de desarrollo; relaciona conceptos.</td>
+          <td>Explica los conceptos principales con pequeñas imprecisiones.</td>
+          <td>Menciona conceptos pero sin relacionarlos claramente.</td>
+          <td>Confunde conceptos o los omite.</td>
+        </tr>
+        <tr>
+          <td>Aplicación técnica (30 %)</td>
+          <td>Propone controles y eventos adecuados; diseña pantallas coherentes; justifica decisiones.</td>
+          <td>Propone controles adecuados con justificación parcial.</td>
+          <td>Propone controles genéricos sin justificación.</td>
+          <td>No relaciona controles con la necesidad.</td>
+        </tr>
+        <tr>
+          <td>Resolución de problemas (20 %)</td>
+          <td>Identifica la necesidad, propone solución viable y anticipa limitaciones.</td>
+          <td>Propone solución viable con limitaciones poco desarrolladas.</td>
+          <td>Propone solución parcial.</td>
+          <td>No conecta problema y solución.</td>
+        </tr>
+        <tr>
+          <td>Creatividad e innovación (15 %)</td>
+          <td>Aporta ideas originales y contextualizadas a su entorno.</td>
+          <td>Aporta algunas ideas propias.</td>
+          <td>Reproduce ejemplos sin adaptación.</td>
+          <td>No aporta elementos propios.</td>
+        </tr>
+        <tr>
+          <td>Responsabilidad y presentación (15 %)</td>
+          <td>Entrega completa, ética digital explícita, presentación clara y puntual.</td>
+          <td>Entrega completa con detalles menores.</td>
+          <td>Entrega incompleta.</td>
+          <td>No entrega o entrega sin esfuerzo visible.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== 10. EVALUACIÓN LÚDICA FINAL ===================== -->
+<section id="evaluacion" aria-labelledby="titulo-eval">
+  <div class="sec-head">
+    <div class="num">10</div>
+    <div>
+      <h2 id="titulo-eval">Evaluación lúdica final</h2>
+      <p>Cinco preguntas, cuatro alternativas, una sola correcta. Sin prisa.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="quiz-meta">
+      <span id="quizProgresoTexto">Pregunta 1 de 5</span>
+      <span id="quizPuntosTexto">Puntos: 0</span>
+    </div>
+    <div class="quiz-progress"><span id="quizBarra"></span></div>
+    <div id="quizContenedor" aria-live="polite"></div>
+    <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn small" id="quizSiguiente" type="button" disabled>Siguiente →</button>
+      <button class="btn small ghost" id="quizReiniciar" type="button" style="display:none">Reiniciar evaluación</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 11. DIARIO ===================== -->
+<section id="diario" aria-labelledby="titulo-diario">
+  <div class="sec-head">
+    <div class="num">11</div>
+    <div>
+      <h2 id="titulo-diario">Diario de aprendizaje</h2>
+      <p>Espacio voluntario de reflexión. Se guarda solo en tu navegador.</p>
+    </div>
+  </div>
+  <div class="diary card">
+    <label for="d1" style="font-weight:700">¿Qué aprendí?</label>
+    <textarea id="d1"></textarea>
+    <label for="d2" style="font-weight:700">¿Qué fue lo más difícil?</label>
+    <textarea id="d2"></textarea>
+    <label for="d3" style="font-weight:700">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3"></textarea>
+    <label for="d4" style="font-weight:700">¿Cómo aplicaría este conocimiento en mi vida?</label>
+    <textarea id="d4"></textarea>
+    <button class="btn small" id="guardarDiario" type="button">Guardar diario</button>
+    <div class="saved-note" id="diarioEstado" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===================== 12. CIERRE ===================== -->
+<section id="cierre" aria-labelledby="titulo-cierre">
+  <div class="sec-head">
+    <div class="num">12</div>
+    <div>
+      <h2 id="titulo-cierre">Cierre pedagógico</h2>
+      <p>Síntesis, transferencia y una invitación a continuar.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Síntesis conceptual</h3>
+    <p>
+      <strong>Flet</strong> es un framework que permite crear aplicaciones con interfaces gráficas usando
+      Python. Detrás trabajan <strong>Flutter</strong> (presentación) y <strong>Android</strong> (ejecución).
+      Los <strong>controles</strong> (Text, Button, TextField…) se combinan y responden a <strong>eventos</strong>
+      (<code class="inline">on_click</code>, <code class="inline">on_change</code>). El desarrollo sigue un
+      <strong>ciclo de ocho fases</strong> que va del análisis a la distribución, pasando por pruebas,
+      adaptación y compilación con <strong>Flet CLI</strong>.
+    </p>
+    <h3 style="margin-top:1rem">Principales aprendizajes y habilidades</h3>
+    <ul class="list-tight">
+      <li>Diferenciar Python, Flet, Flutter y Android.</li>
+      <li>Reconocer controles y eventos básicos.</li>
+      <li>Describir el ciclo de desarrollo móvil.</li>
+      <li>Identificar ventajas y limitaciones de Flet.</li>
+      <li>Planificar una solución tecnológica contextualizada.</li>
+    </ul>
+    <h3 style="margin-top:1rem">Actividad de transferencia</h3>
+    <p>Conversa con una persona de tu comunidad (familiar, vecino, docente) que tenga un pequeño negocio o una necesidad organizativa. Identifica una tarea que podría simplificarse con una app móvil y escribe tres razones por las que Flet sería una opción adecuada o no.</p>
+    <h3 style="margin-top:1rem">Mensaje inspirador</h3>
+    <p style="color:var(--accent-2);font-style:italic">
+      «La programación no consiste solamente en escribir instrucciones para una computadora. También significa
+      aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades.» Sigue creando.
+      Aprender. Experimentar. Reflexionar. Crear.
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 13. PANEL DOCENTE ===================== -->
+<section id="docente" aria-labelledby="titulo-doc">
+  <div class="sec-head">
+    <div class="num">13</div>
+    <div>
+      <h2 id="titulo-doc">Recursos de apoyo para el docente</h2>
+      <p>Panel complementario: no interfiere con la experiencia del estudiante.</p>
+    </div>
+  </div>
+  <div class="teacher">
+    <h3>Orientaciones metodológicas</h3>
+    <ul class="list-tight">
+      <li><strong>Propósito:</strong> introducir el desarrollo móvil con Flet desde Python, priorizando la comprensión de la arquitectura y el ciclo de desarrollo sobre la memorización.</li>
+      <li><strong>Estrategia de acompañamiento:</strong> modelar el ciclo de ocho fases con un ejemplo cercano (inventario de tienda, lista de tareas); luego acompañar el diseño del desafío integrador.</li>
+      <li><strong>Recomendación DUA:</strong> ofrecer el contenido en texto, esquemas y simulaciones; permitir responder el desafío en formato escrito, oral o visual.</li>
+    </ul>
+    <h3 style="margin-top:1rem">Planificación sugerida</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+        <tbody>
+          <tr><td>Inicio</td><td>Portada, objetivo, activación y diagnóstico</td><td>20 min</td></tr>
+          <tr><td>Desarrollo</td><td>Contenido 6.1–6.6 con microaprendizajes y evaluación formativa</td><td>40 min</td></tr>
+          <tr><td>Práctica</td><td>Laboratorio 1 y 2</td><td>25 min</td></tr>
+          <tr><td>Cierre</td><td>Desafío integrador, rúbrica, evaluación lúdica y diario</td><td>35 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 style="margin-top:1rem">Evaluación</h3>
+    <ul class="list-tight">
+      <li><strong>Formativa:</strong> diagnóstico inicial, comprobación de comprensión y retroalimentación inmediata.</li>
+      <li><strong>Sumativa:</strong> desafío integrador con rúbrica de cuatro niveles y evaluación lúdica de cinco preguntas.</li>
+      <li><strong>Evidencias:</strong> documento del desafío, diario de aprendizaje, participación en coevaluación.</li>
+    </ul>
+    <h3 style="margin-top:1rem">Adaptaciones</h3>
+    <ul class="list-tight">
+      <li><strong>Para estudiantes que requieren mayor acompañamiento:</strong> trabajar primero el laboratorio 1 con guía paso a paso; luego el desafío con plantilla prediseñada.</li>
+      <li><strong>Para contextos con conectividad limitada:</strong> la página funciona sin internet; el panel docente puede imprimirse; el laboratorio 2 puede omitirse y sustituirse por dibujo de pantallas en papel.</li>
+      <li><strong>Extensiones:</strong> instalar Flet en equipos del laboratorio y ejecutar un «hola mundo»; relacionar con capítulos posteriores del libro fuente (estructura de proyecto, bases de datos, compilación).</li>
+    </ul>
+    <div class="micro ojo" style="margin-top:1rem">
+      <span class="chip ojo">NOTA DE INTEGRIDAD</span>
+      <p>Este recurso se basa en el documento «01 flet-Introducción.docx». No se inventaron contenidos contradictorios. Los aspectos que el documento deja para capítulos posteriores (etapas posteriores a la Etapa 1 del proceso completo, estructura detallada de carpetas) se señalan como pendientes de estudio y no se rellenan con suposiciones.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO · Lógica de interacción
+   ============================================================ */
+(function(){
+  'use strict';
+
+  /* ---------- Utilidades ---------- */
+  const $ = (sel, ctx=document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+  function toast(msg){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2600);
+  }
+
+  /* ---------- Barra de progreso global ---------- */
+  const bar = $('#progressBar');
+  function updateProgressBar(){
+    const h = document.documentElement;
+    const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    bar.style.width = Math.min(100, Math.max(0, scrolled*100)) + '%';
+  }
+  window.addEventListener('scroll', updateProgressBar, {passive:true});
+  updateProgressBar();
+
+  /* ---------- Menú móvil ---------- */
+  const hamburger = $('#hamburger');
+  const menu = $('#menu');
+  hamburger.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  $$('#menu a').forEach(a => a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  }));
+
+  /* ---------- Navegación activa ---------- */
+  const sections = $$('main section[id]');
+  const navLinks = $$('#menu a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if(en.isIntersecting){
+        navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#'+en.target.id));
+      }
+    });
+  }, {rootMargin:'-40% 0px -55% 0px'});
+  sections.forEach(s => observer.observe(s));
+
+  /* ---------- Persistencia segura (localStorage) ---------- */
+  function safeStore(key, val){
+    try{ localStorage.setItem(key, val); return true; }
+    catch(e){ return false; }
+  }
+  function safeLoad(key){
+    try{ return localStorage.getItem(key); }
+    catch(e){ return null; }
+  }
+
+  /* ---------- Activación: guardar idea ---------- */
+  const reflexion = $('#reflexionInicial');
+  const reflexionEstado = $('#reflexionEstado');
+  const savedIdea = safeLoad('bc_idea');
+  if(savedIdea) reflexion.value = savedIdea;
+  $('#guardarReflexion').addEventListener('click', () => {
+    if(safeStore('bc_idea', reflexion.value)){
+      reflexionEstado.textContent = '✓ Idea guardada en tu navegador.';
+      toast('Idea guardada');
+    } else {
+      reflexionEstado.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+    }
+  });
+
+  /* ---------- DIAGNÓSTICO INICIAL ---------- */
+  const diagData = [
+    {
+      q: '¿Cuál es el lenguaje principal que se utiliza para programar aplicaciones con Flet?',
+      opts: ['Kotlin', 'Python', 'Swift', 'Dart'],
+      correct: 1,
+      fb: 'Flet permite construir interfaces y lógica con Python. Flutter (Dart) se encarga de la presentación, pero tú trabajas desde Python.'
+    },
+    {
+      q: 'En la arquitectura de Flet, ¿qué tecnología se encarga de representar visualmente la interfaz?',
+      opts: ['Android SDK', 'Flutter', 'Thonny', 'Java JDK'],
+      correct: 1,
+      fb: 'Flutter es la tecnología de presentación que representa botones, textos, tarjetas y demás controles.'
+    },
+    {
+      q: '¿Cuál de estos NO es un formato de distribución para Android mencionado en el documento?',
+      opts: ['APK', 'AAB', 'EXE', 'Ninguno: EXE no es Android'],
+      correct: 2,
+      fb: 'EXE es un ejecutable de escritorio Windows. Para Android se generan APK y AAB.'
+    },
+    {
+      q: '¿Cuántas fases tiene el ciclo de desarrollo de una aplicación Flet propuesto en el documento?',
+      opts: ['4 fases', '6 fases', '8 fases', '10 fases'],
+      correct: 2,
+      fb: 'El ciclo tiene ocho fases: análisis, diseño, organización, programación, pruebas, adaptación, compilación y distribución.'
+    },
+    {
+      q: '¿Qué hace el comando flet build apk?',
+      opts: ['Ejecuta la aplicación', 'Genera un paquete APK', 'Crea la estructura inicial', 'Limpia archivos generados'],
+      correct: 1,
+      fb: 'flet build apk genera el paquete instalable APK. flet run ejecuta, flet create crea la estructura y flet clean limpia.'
+    }
+  ];
+
+  function renderDiagnostico(){
+    const cont = $('#diagPreguntas');
+    cont.innerHTML = '';
+    diagData.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'question';
+      div.innerHTML = `<h4>${i+1}. ${item.q}</h4>
+        <div class="options" role="radiogroup" aria-label="Pregunta ${i+1}">
+          ${item.opts.map((o, j) => `
+            <label class="opt">
+              <input type="radio" name="diag${i}" value="${j}">
+              <span>${o}</span>
+            </label>`).join('')}
+        </div>
+        <div class="feedback" id="diagFb${i}"></div>`;
+      cont.appendChild(div);
+    });
+    $('#diagFeedback').classList.remove('show');
+  }
+
+  function revisarDiagnostico(){
+    let respondidas = 0;
+    let correctas = 0;
+    diagData.forEach((item, i) => {
+      const selected = document.querySelector(`input[name="diag${i}"]:checked`);
+      const fb = $('#diagFb'+i);
+      fb.classList.remove('show','ok','bad');
+      if(!selected){ return; }
+      respondidas++;
+      const val = Number(selected.value);
+      const ok = val === item.correct;
+      if(ok) correctas++;
+      fb.textContent = (ok ? '✅ ' : '🔎 ') + item.fb;
+      fb.classList.add('show', ok ? 'ok' : 'bad');
+    });
+    const general = $('#diagFeedback');
+    general.classList.remove('show','ok','bad');
+    if(respondidas === 0){
+      general.textContent = 'Aún no has respondido ninguna pregunta. Elige una alternativa en cada pregunta y vuelve a intentar.';
+      general.classList.add('show','bad');
+      return;
+    }
+    let msg;
+    if(correctas <= 2){
+      msg = `Respondiste ${respondidas} de ${diagData.length}. Aciertos: ${correctas}. Tu punto de partida es inicial: el contenido te acompañará paso a paso. No es una nota, es un mapa.`;
+      general.classList.add('bad');
+    } else if(correctas <= 4){
+      msg = `Respondiste ${respondidas} de ${diagData.length}. Aciertos: ${correctas}. Tienes bases sólidas. Revisa las explicaciones de las preguntas falladas y avanza con confianza.`;
+      general.classList.add('ok');
+    } else {
+      msg = `Respondiste ${respondidas} de ${diagData.length}. Aciertos: ${correctas}. ¡Excelente punto de partida! Igual revisa los microaprendizajes para afianzar detalles.`;
+      general.classList.add('ok');
+    }
+    general.textContent = msg;
+    general.classList.add('show');
+  }
+
+  renderDiagnostico();
+  $('#btnDiagRevisar').addEventListener('click', revisarDiagnostico);
+  $('#btnDiagReiniciar').addEventListener('click', () => {
+    renderDiagnostico();
+    toast('Diagnóstico reiniciado');
+  });
+
+  /* ---------- EVALUACIÓN FORMATIVA ---------- */
+  const formativaData = [
+    {
+      q: 'Relaciona: ¿Cuál de estos controles sirve para capturar información escrita por el usuario?',
+      opts: ['Text', 'Button', 'TextField', 'Row'],
+      correct: 2,
+      fb: 'TextField captura información. Text solo muestra texto; Button dispara acciones; Row organiza horizontalmente.'
+    },
+    {
+      q: '¿Qué evento usarías para reaccionar cuando el usuario pulsa un botón?',
+      opts: ['on_change', 'on_click', 'on_submit', 'on_select'],
+      correct: 1,
+      fb: 'on_click responde a la pulsación de botones. on_change se usa cuando cambia un valor.'
+    },
+    {
+      q: '¿Cuál es la función de la fase «Organización del proyecto» en el ciclo de desarrollo?',
+      opts: ['Escribir el código', 'Crear carpetas, módulos y archivos', 'Generar el APK', 'Instalar la app'],
+      correct: 1,
+      fb: 'La organización prepara la estructura de carpetas y archivos antes de programar.'
+    }
+  ];
+
+  function renderFormativa(){
+    const cont = $('#formativaContenedor');
+    cont.innerHTML = '';
+    formativaData.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.style.margin = '.9rem 0';
+      div.innerHTML = `<h4 style="margin:0 0 .5rem">${item.q}</h4>
+        <div class="options">
+          ${item.opts.map((o,j)=>`<label class="opt"><input type="radio" name="fmt${i}" value="${j}"><span>${o}</span></label>`).join('')}
+        </div>
+        <button class="btn small" type="button" data-fmt="${i}">Comprobar</button>
+        <div class="feedback" id="fmtFb${i}"></div>`;
+      cont.appendChild(div);
+    });
+    $$('#formativaContenedor button[data-fmt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.fmt);
+        const item = formativaData[i];
+        const selected = document.querySelector(`input[name="fmt${i}"]:checked`);
+        const fb = $('#fmtFb'+i);
+        fb.classList.remove('show','ok','bad');
+        if(!selected){
+          fb.textContent = 'Elige una alternativa antes de comprobar.';
+          fb.classList.add('show','bad');
+          return;
+        }
+        const ok = Number(selected.value) === item.correct;
+        fb.textContent = (ok ? '✅ ' : '🔎 ') + item.fb;
+        fb.classList.add('show', ok ? 'ok' : 'bad');
+      });
+    });
+  }
+  renderFormativa();
+
+  /* ---------- LABORATORIO 1 ---------- */
+  function ejecutarLab(){
+    const titulo = $('#labTitulo').value || 'Sin título';
+    const boton = $('#labBoton').value || 'Pulsar';
+    const mensaje = $('#labMensaje').value || 'Mensaje';
+    const cont = $('#labResultado');
+    cont.innerHTML = `
+      <div style="max-width:340px;border:2px solid #33427a;border-radius:22px;padding:16px;background:#0e1730;color:#eaf0ff;font-family:inherit">
+        <h3 style="margin:0 0 8px">${escapeHTML(titulo)}</h3>
+        <p style="color:#a8b6dd;font-size:14px" id="labDemoTexto">Aún no se ha pulsado el botón.</p>
+        <button id="labDemoBtn" type="button" style="width:100%;padding:10px;border:none;border-radius:10px;background:linear-gradient(135deg,#5b8cff,#22d3a6);color:#06122a;font-weight:700;cursor:pointer">${escapeHTML(boton)}</button>
+        <p style="font-size:12px;color:#7f8db5;margin-top:.6rem">Vista simulada. En Flet: Text, Button y evento on_click.</p>
+      </div>`;
+    const btn = $('#labDemoBtn');
+    btn.addEventListener('click', () => {
+      $('#labDemoTexto').textContent = mensaje;
+      $('#labDemoTexto').style.color = '#22d3a6';
+      $('#labDemoTexto').style.fontWeight = '700';
+    });
+  }
+  function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  $('#labEjecutar').addEventListener('click', () => { ejecutarLab(); toast('Simulación ejecutada'); });
+  $('#labReiniciar').addEventListener('click', () => {
+    $('#labTitulo').value = 'Mi inventario';
+    $('#labBoton').value = 'Mostrar mensaje';
+    $('#labMensaje').value = '¡Hola, Doña Rosa! Productos registrados: 125';
+    $('#labResultado').innerHTML = '';
+  });
+  ejecutarLab();
+
+  /* ---------- LABORATORIO 2: iframe aislado ---------- */
+  function ejecutarCodigo(){
+    const code = $('#labCode').value;
+    const frame = $('#labCodeFrame');
+    frame.srcdoc = `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>body{margin:0;font-family:'Segoe UI',system-ui,sans-serif}</style></head><body>${code}</body></html>`;
+  }
+  $('#labCodeRun').addEventListener('click', () => { ejecutarCodigo(); toast('Código ejecutado en iframe aislado'); });
+  $('#labCodeClear').addEventListener('click', () => { $('#labCodeFrame').srcdoc = ''; });
+  ejecutarCodigo();
+
+  /* ---------- EVALUACIÓN LÚDICA FINAL ---------- */
+  const quizData = [
+    {
+      q: '¿Cuál es el papel de Flet según el documento?',
+      opts: [
+        'Es el sistema operativo donde se ejecuta la app',
+        'Es un framework que permite crear interfaces gráficas interactivas con Python',
+        'Es un editor de código para Python',
+        'Es un formato de distribución para Android'
+      ],
+      correct: 1,
+      fb: 'Flet es el framework que proporciona la API y los controles para construir la interfaz y la lógica usando Python.'
+    },
+    {
+      q: 'En la arquitectura Python–Flet–Flutter–Android, ¿qué función cumple Android?',
+      opts: [
+        'Escribir el código fuente',
+        'Representar la interfaz gráfica',
+        'Servir como sistema operativo de destino donde se instala y ejecuta la app',
+        'Compilar los paquetes APK'
+      ],
+      correct: 2,
+      fb: 'Android es la plataforma de ejecución: el sistema operativo donde se instala y utiliza la aplicación.'
+    },
+    {
+      q: 'Observa este fragmento conceptual: el usuario pulsa un botón, el cliente Flet detecta la interacción, se genera un evento, Flet ejecuta el comportamiento en Python y la interfaz se actualiza. ¿Qué concepto describe este proceso?',
+      opts: [
+        'Compilación con Flet CLI',
+        'Funcionamiento de los eventos en Flet',
+        'Estructura de carpetas del proyecto',
+        'Distribución mediante AAB'
+      ],
+      correct: 1,
+      fb: 'Es el mecanismo de eventos: la interacción del usuario dispara código Python que modifica controles y actualiza la interfaz.'
+    },
+    {
+      q: 'Un equipo quiere distribuir su aplicación en Google Play. ¿Qué formato debe generar principalmente?',
+      opts: ['EXE', 'APK', 'AAB', 'JSON'],
+      correct: 2,
+      fb: 'AAB (Android App Bundle) es el formato utilizado principalmente para distribuir aplicaciones mediante Google Play. APK es para instalación directa.'
+    },
+    {
+      q: 'Según el documento, ¿cuál de estas afirmaciones sobre las limitaciones de Flet es correcta?',
+      opts: [
+        'Todas las bibliotecas de Python funcionan automáticamente en Android',
+        'Los paquetes Android siempre pesan menos de 1 MB',
+        'No todos los paquetes Python pueden utilizarse en Android; hay que verificar compatibilidad',
+        'Flet no depende de ninguna herramienta externa'
+      ],
+      correct: 2,
+      fb: 'El documento advierte que no todos los paquetes Python son compatibles con Android. Los componentes nativos requieren versiones compatibles con la plataforma de destino.'
+    }
+  ];
+
+  let quizIdx = 0;
+  let quizPuntos = 0;
+  let quizRespondido = false;
+
+  function renderQuiz(){
+    const cont = $('#quizContenedor');
+    const item = quizData[quizIdx];
+    quizRespondido = false;
+    $('#quizProgresoTexto').textContent = `Pregunta ${quizIdx+1} de ${quizData.length}`;
+    $('#quizPuntosTexto').textContent = `Puntos: ${quizPuntos}`;
+    $('#quizBarra').style.width = ((quizIdx)/quizData.length*100) + '%';
+    $('#quizSiguiente').disabled = true;
+    $('#quizSiguiente').textContent = quizIdx === quizData.length - 1 ? 'Ver resultado' : 'Siguiente →';
+    cont.innerHTML = `
+      <div class="question">
+        <h4>${item.q}</h4>
+        <div class="options" role="radiogroup" aria-label="Pregunta ${quizIdx+1}">
+          ${item.opts.map((o,j)=>`
+            <label class="opt" data-opt="${j}">
+              <input type="radio" name="quiz${quizIdx}" value="${j}">
+              <span>${o}</span>
+            </label>`).join('')}
+        </div>
+        <div class="feedback" id="quizFb"></div>
+      </div>`;
+    $$(`input[name="quiz${quizIdx}"]`, cont).forEach(inp => {
+      inp.addEventListener('change', () => {
+        if(quizRespondido) return;
+        const val = Number(inp.value);
+        const ok = val === item.correct;
+        quizRespondido = true;
+        if(ok) quizPuntos++;
+        $('#quizPuntosTexto').textContent = `Puntos: ${quizPuntos}`;
+        // marcar opciones
+        $$('.opt', cont).forEach((lab, j) => {
+          const radio = lab.querySelector('input');
+          radio.disabled = true;
+          if(j === item.correct) lab.classList.add('correct');
+          if(j === val && !ok) lab.classList.add('wrong');
+        });
+        const fb = $('#quizFb');
+        fb.textContent = (ok ? '✅ ¡Correcto! ' : '🔎 No exactamente. ') + item.fb;
+        fb.classList.add('show', ok ? 'ok' : 'bad');
+        $('#quizSiguiente').disabled = false;
+      });
+    });
+  }
+
+  function siguienteQuiz(){
+    if(!quizRespondido) return;
+    if(quizIdx < quizData.length - 1){
+      quizIdx++;
+      renderQuiz();
+    } else {
+      mostrarResultado();
+    }
+  }
+
+  function mostrarResultado(){
+    $('#quizBarra').style.width = '100%';
+    const cont = $('#quizContenedor');
+    let msg;
+    if(quizPuntos === 5) msg = '¡Dominio excelente! Comprendiste la arquitectura, los eventos y el ciclo de desarrollo.';
+    else if(quizPuntos >= 4) msg = '¡Muy bien! Solo un detalle por afinar. Revisa el contenido y sigue creando.';
+    else if(quizPuntos >= 3) msg = 'Buen punto de partida. Relee las secciones correspondientes y vuelve a intentarlo.';
+    else msg = 'Este es un buen momento para repasar el contenido con calma. La perseverancia es parte del oficio.';
+    cont.innerHTML = `
+      <div class="result-box">
+        <div class="score">${quizPuntos} / ${quizData.length}</div>
+        <p style="color:var(--text);margin:.6rem 0">${msg}</p>
+        <p style="color:var(--muted);font-size:.9rem">Puedes reiniciar la evaluación para intentarlo de nuevo.</p>
+      </div>`;
+    $('#quizSiguiente').disabled = true;
+    $('#quizSiguiente').style.display = 'none';
+    $('#quizReiniciar').style.display = 'inline-flex';
+    $('#quizProgresoTexto').textContent = 'Evaluación completada';
+  }
+
+  $('#quizSiguiente').addEventListener('click', siguienteQuiz);
+  $('#quizReiniciar').addEventListener('click', () => {
+    quizIdx = 0; quizPuntos = 0; quizRespondido = false;
+    $('#quizSiguiente').style.display = 'inline-flex';
+    $('#quizReiniciar').style.display = 'none';
+    renderQuiz();
+    toast('Evaluación reiniciada');
+  });
+
+  renderQuiz();
+
+  /* ---------- DIARIO ---------- */
+  ['d1','d2','d3','d4'].forEach(id => {
+    const el = $('#'+id);
+    const saved = safeLoad('bc_diary_'+id);
+    if(saved) el.value = saved;
+  });
+  $('#guardarDiario').addEventListener('click', () => {
+    let ok = true;
+    ['d1','d2','d3','d4'].forEach(id => {
+      if(!safeStore('bc_diary_'+id, $('#'+id).value)) ok = false;
+    });
+    const st = $('#diarioEstado');
+    st.textContent = ok ? '✓ Diario guardado en tu navegador.' : 'No se pudo guardar (almacenamiento no disponible).';
+    toast(ok ? 'Diario guardado' : 'No se pudo guardar');
+  });
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Instalación y Configuración de Windows y Thonny para Flet</title>
+<meta name="description" content="Experiencia educativa interactiva sobre la instalación y configuración de Windows, Python, Thonny, entornos virtuales y Flet para desarrollo móvil en bachillerato ecuatoriano.">
+<style>
+/* ============================================================
+   BUCLE CREATIVO · Sistema visual
+   Aprender · Experimentar · Reflexionar · Crear
+   ============================================================ */
+:root{
+  --bg:#0b1020;
+  --bg-2:#121a33;
+  --surface:#161f3d;
+  --surface-2:#1d2950;
+  --line:#2a3765;
+  --text:#eaf0ff;
+  --muted:#a8b6dd;
+  --accent:#5b8cff;
+  --accent-2:#22d3a6;
+  --accent-3:#ffb454;
+  --accent-4:#ff6b8b;
+  --ok:#2fd18b;
+  --bad:#ff6b6b;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow:0 18px 40px rgba(0,0,0,.35);
+  --font:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --mono:'Cascadia Code','Fira Code',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:var(--font);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(91,140,255,.18), transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, rgba(34,211,166,.14), transparent 60%),
+    var(--bg);
+  color:var(--text);line-height:1.65;-webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit}
+:focus-visible{outline:3px solid var(--accent-2);outline-offset:3px;border-radius:8px}
+
+#progressBar{
+  position:fixed;top:0;left:0;height:4px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3));
+  z-index:1000;transition:width .15s linear;
+}
+
+header.topbar{
+  position:sticky;top:0;z-index:900;backdrop-filter:blur(14px);
+  background:rgba(11,16,32,.82);border-bottom:1px solid var(--line);
+}
+.nav-wrap{
+  max-width:1200px;margin:0 auto;padding:.7rem 1.2rem;
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:.65rem;font-weight:800;letter-spacing:.3px}
+.brand .logo{
+  width:38px;height:38px;border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;font-size:1.2rem;color:#08122b;font-weight:900;
+  box-shadow:0 8px 22px rgba(91,140,255,.4);
+}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
+nav.menu{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap}
+nav.menu a{
+  color:var(--muted);padding:.45rem .7rem;border-radius:10px;font-size:.86rem;
+  transition:.2s;text-decoration:none;
+}
+nav.menu a:hover,nav.menu a.active{background:var(--surface-2);color:var(--text)}
+.hamburger{
+  display:none;background:var(--surface-2);border:1px solid var(--line);
+  color:var(--text);border-radius:10px;padding:.5rem .7rem;cursor:pointer;font-size:1.1rem;
+}
+@media(max-width:880px){
+  nav.menu{display:none;width:100%;flex-direction:column;margin-top:.5rem}
+  nav.menu.open{display:flex}
+  .hamburger{display:block;margin-left:auto}
+}
+
+main{max-width:1200px;margin:0 auto;padding:0 1.2rem 4rem}
+section{
+  padding:3.2rem 0 2.2rem;scroll-margin-top:80px;
+  border-bottom:1px dashed rgba(42,55,101,.6);
+}
+section:last-of-type{border-bottom:none}
+.sec-head{display:flex;align-items:center;gap:.8rem;margin-bottom:1.4rem}
+.sec-head .num{
+  min-width:44px;height:44px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--surface-2),var(--surface));
+  border:1px solid var(--line);font-weight:800;color:var(--accent-2);
+}
+.sec-head h2{margin:0;font-size:clamp(1.35rem,2.6vw,1.9rem);letter-spacing:.2px}
+.sec-head p{margin:.15rem 0 0;color:var(--muted);font-size:.9rem}
+
+.hero{
+  position:relative;overflow:hidden;border-radius:28px;margin-top:1.6rem;
+  padding:clamp(2rem,5vw,4rem);
+  background:linear-gradient(135deg, rgba(91,140,255,.22), rgba(34,211,166,.12)),var(--bg-2);
+  border:1px solid var(--line);box-shadow:var(--shadow);
+}
+.hero::after{
+  content:"";position:absolute;inset:auto -80px -120px auto;width:340px;height:340px;
+  background:radial-gradient(circle,rgba(255,180,84,.25),transparent 70%);border-radius:50%;
+}
+.hero-grid{display:grid;grid-template-columns:1.25fr .95fr;gap:2rem;align-items:center;position:relative;z-index:2}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3rem);line-height:1.12;margin:.4rem 0 1rem}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .kicker{color:var(--accent-2);font-weight:700;letter-spacing:1.5px;font-size:.78rem;text-transform:uppercase}
+.hero .lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+.hero .frase{
+  margin-top:1.4rem;padding:.9rem 1.1rem;border-left:3px solid var(--accent-3);
+  background:rgba(255,180,84,.08);border-radius:0 12px 12px 0;color:#ffe2b8;font-style:italic;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;
+  border:none;border-radius:14px;padding:.85rem 1.4rem;font-weight:700;font-size:1rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#06122a;
+  box-shadow:0 10px 24px rgba(91,140,255,.35);transition:transform .15s, box-shadow .15s;
+  text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px rgba(91,140,255,.45);text-decoration:none}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);box-shadow:none}
+.btn.small{padding:.5rem .9rem;font-size:.85rem;border-radius:11px}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+.terminal-art{
+  background:#0a1226;border:1px solid var(--line);border-radius:18px;padding:1rem;
+  font-family:var(--mono);font-size:.82rem;color:#d7e3ff;box-shadow:var(--shadow);
+  min-height:220px;
+}
+.terminal-art .dots{display:flex;gap:.4rem;margin-bottom:.7rem}
+.terminal-art .dots span{width:10px;height:10px;border-radius:50%;background:#33427a}
+.terminal-art .dots span:nth-child(1){background:#ff6b8b}
+.terminal-art .dots span:nth-child(2){background:#ffb454}
+.terminal-art .dots span:nth-child(3){background:#22d3a6}
+.terminal-art .line{margin:.15rem 0}
+.terminal-art .prompt{color:#22d3a6}
+.terminal-art .cmd{color:#b9ceff}
+.terminal-art .ok{color:#7ff0d0}
+
+.grid{display:grid;gap:1.1rem}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{
+  background:linear-gradient(160deg,var(--surface),rgba(22,31,61,.7));
+  border:1px solid var(--line);border-radius:var(--radius);padding:1.25rem;
+  box-shadow:0 8px 22px rgba(0,0,0,.18);
+}
+.card h3{margin:.1rem 0 .5rem;font-size:1.05rem}
+.card p{margin:.35rem 0;color:var(--muted);font-size:.94rem}
+.card .icon{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(91,140,255,.16);color:var(--accent);font-size:1.2rem;margin-bottom:.6rem;
+}
+
+.chip{
+  display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.8px;
+  padding:.22rem .6rem;border-radius:999px;margin-bottom:.5rem;text-transform:uppercase;
+}
+.chip.idea{background:rgba(91,140,255,.18);color:#a9c2ff}
+.chip.vida{background:rgba(34,211,166,.18);color:#7ff0d0}
+.chip.ojo{background:rgba(255,107,107,.18);color:#ffb0b0}
+.chip.piensa{background:rgba(255,180,84,.18);color:#ffd79b}
+.chip.conexion{background:rgba(166,120,255,.2);color:#cdb4ff}
+.chip.mentalidad{background:rgba(34,211,166,.14);color:#8ee9cd}
+.chip.reto{background:rgba(255,107,139,.2);color:#ffb3c4}
+.micro{
+  border-radius:var(--radius-sm);padding:1rem 1.1rem;margin:1rem 0;
+  background:rgba(29,41,80,.55);border:1px solid var(--line);border-left:4px solid var(--accent);
+}
+.micro.vida{border-left-color:var(--accent-2)}
+.micro.ojo{border-left-color:var(--bad)}
+.micro.piensa{border-left-color:var(--accent-3)}
+.micro.conexion{border-left-color:#a678ff}
+.micro.mentalidad{border-left-color:var(--accent-2)}
+.micro.reto{border-left-color:var(--accent-4)}
+.micro p{margin:.2rem 0;color:var(--muted);font-size:.93rem}
+
+pre.code{
+  background:#0a1226;border:1px solid var(--line);border-radius:14px;
+  padding:1rem 1.1rem;overflow:auto;font-family:var(--mono);font-size:.86rem;
+  line-height:1.55;color:#d7e3ff;margin:.8rem 0;
+}
+pre.code .kw{color:#ff8fb1}
+pre.code .fn{color:#7fd1ff}
+pre.code .str{color:#9ff0b8}
+pre.code .com{color:#7f8db5;font-style:italic}
+code.inline{
+  font-family:var(--mono);background:rgba(91,140,255,.14);color:#b9ceff;
+  padding:.12rem .4rem;border-radius:6px;font-size:.88em;
+}
+
+.table-wrap{overflow-x:auto;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:520px}
+th,td{padding:.65rem .8rem;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--accent-2);font-weight:700;background:rgba(34,211,166,.06)}
+td{color:var(--muted)}
+tr:hover td{background:rgba(91,140,255,.05)}
+
+details.acc{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  margin:.7rem 0;overflow:hidden;
+}
+details.acc summary{
+  cursor:pointer;padding:.95rem 1.1rem;font-weight:700;list-style:none;
+  display:flex;align-items:center;gap:.6rem;
+}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary::before{
+  content:"▸";color:var(--accent);transition:transform .2s;display:inline-block;
+}
+details.acc[open] summary::before{transform:rotate(90deg)}
+details.acc .acc-body{padding:0 1.15rem 1.1rem;color:var(--muted);font-size:.94rem}
+
+.question{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:1.2rem;margin:1rem 0;
+}
+.question h4{margin:.1rem 0 .8rem;font-size:1rem}
+.options{display:grid;gap:.55rem}
+.opt{
+  display:flex;align-items:center;gap:.7rem;cursor:pointer;
+  background:var(--surface-2);border:1px solid var(--line);border-radius:12px;
+  padding:.7rem .9rem;font-size:.92rem;transition:.15s;
+}
+.opt:hover{border-color:var(--accent)}
+.opt input{accent-color:var(--accent-2);width:18px;height:18px}
+.opt.correct{border-color:var(--ok);background:rgba(47,209,139,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.12)}
+.feedback{
+  margin-top:.8rem;padding:.75rem .9rem;border-radius:12px;font-size:.9rem;display:none;
+}
+.feedback.show{display:block}
+.feedback.ok{background:rgba(47,209,139,.12);border:1px solid rgba(47,209,139,.4);color:#b6f5d8}
+.feedback.bad{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.4);color:#ffc4c4}
+.quiz-progress{
+  height:8px;background:var(--surface-2);border-radius:8px;overflow:hidden;margin:.6rem 0 1.2rem;
+}
+.quiz-progress span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+.quiz-meta{display:flex;justify-content:space-between;font-size:.82rem;color:var(--muted);margin-bottom:.4rem}
+.result-box{
+  text-align:center;padding:1.6rem;border-radius:18px;
+  background:linear-gradient(135deg,rgba(91,140,255,.15),rgba(34,211,166,.12));
+  border:1px solid var(--line);
+}
+.result-box .score{font-size:2.6rem;font-weight:900;color:var(--accent-2)}
+
+.lab{
+  background:linear-gradient(160deg,var(--surface),#0e1730);
+  border:1px solid var(--line);border-radius:20px;padding:1.3rem;
+}
+.lab textarea{
+  width:100%;min-height:150px;background:#0a1226;color:#d7e3ff;
+  border:1px solid var(--line);border-radius:12px;padding:.9rem;
+  font-family:var(--mono);font-size:.85rem;line-height:1.5;resize:vertical;
+}
+.lab iframe{
+  width:100%;height:260px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:.8rem;
+}
+.lab .controls{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.lab input[type=text]{
+  width:100%;background:#0a1226;color:#d7e3ff;border:1px solid var(--line);
+  border-radius:12px;padding:.7rem;font-family:var(--mono);font-size:.86rem;
+}
+
+.rubric td:first-child{color:var(--text);font-weight:600}
+
+.diary textarea{
+  width:100%;min-height:80px;background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line);border-radius:12px;padding:.8rem;font-family:inherit;font-size:.92rem;
+  margin-bottom:.8rem;resize:vertical;
+}
+.saved-note{font-size:.8rem;color:var(--ok);min-height:1.2em}
+
+.teacher{
+  background:linear-gradient(160deg,rgba(255,180,84,.1),var(--surface));
+  border:1px solid rgba(255,180,84,.35);border-radius:20px;padding:1.4rem;
+}
+.teacher h3{color:var(--accent-3)}
+
+footer{
+  border-top:1px solid var(--line);padding:2rem 1.2rem;text-align:center;color:var(--muted);
+  font-size:.88rem;background:rgba(11,16,32,.6);
+}
+footer strong{color:var(--text)}
+
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px);
+  background:var(--surface-2);border:1px solid var(--line);color:var(--text);
+  padding:.75rem 1.2rem;border-radius:14px;font-size:.9rem;box-shadow:var(--shadow);
+  transition:transform .35s;z-index:1100;max-width:90vw;text-align:center;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+.tag{font-size:.75rem;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);
+  padding:.18rem .55rem;border-radius:999px;display:inline-block;margin:.15rem .15rem 0 0}
+.list-tight{margin:.5rem 0;padding-left:1.2rem;color:var(--muted);font-size:.93rem}
+.list-tight li{margin:.3rem 0}
+.kbd{font-family:var(--mono);background:var(--surface-2);border:1px solid var(--line);
+  border-bottom-width:2px;border-radius:6px;padding:.05rem .4rem;font-size:.82rem}
+.step{
+  display:flex;gap:.8rem;align-items:flex-start;padding:.7rem 0;border-bottom:1px dashed var(--line);
+}
+.step:last-child{border-bottom:none}
+.step .n{
+  min-width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(91,140,255,.18);color:var(--accent);font-weight:800;font-size:.85rem;
+}
+.step p{margin:.1rem 0;color:var(--muted);font-size:.93rem}
+</style>
+</head>
+<body>
+
+<div id="progressBar" aria-hidden="true"></div>
+
+<!-- ===================== NAVEGACIÓN ===================== -->
+<header class="topbar">
+  <div class="nav-wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">B</div>
+      <div>
+        Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="hamburger" id="hamburger" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== 1. PORTADA ===================== -->
+<section id="portada" aria-labelledby="titulo-portada">
+  <div class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">Bucle creativo · Aprender · Experimentar · Reflexionar · Crear</div>
+        <h1 id="titulo-portada">Instalación y configuración de <span>Windows y Thonny</span> para Flet</h1>
+        <p class="lead">
+          Antes de crear aplicaciones móviles, necesitas un taller de trabajo. En este recorrido prepararás
+          tu computadora: comprobarás Windows, instalarás Python, configurarás Thonny, crearás un entorno
+          virtual e instalarás Flet. Al final ejecutarás tu primera aplicación y verás que todo funciona.
+          Es como preparar el aula antes de empezar la clase: si falta una herramienta, el proyecto se detiene.
+        </p>
+        <p class="frase">«La programación no consiste solamente en escribir instrucciones para una computadora. También significa aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades.»</p>
+        <div style="margin-top:1.4rem;display:flex;gap:.7rem;flex-wrap:wrap">
+          <a class="btn" href="#objetivo">Comenzar el recorrido →</a>
+          <a class="btn ghost" href="#contenido">Ir al contenido</a>
+        </div>
+      </div>
+      <div class="terminal-art" aria-hidden="true">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <div class="line"><span class="prompt">PS C:\proyectos&gt;</span> <span class="cmd">python --version</span></div>
+        <div class="line"><span class="ok">Python 3.12.7</span></div>
+        <div class="line"><span class="prompt">PS C:\proyectos&gt;</span> <span class="cmd">python -m venv venv</span></div>
+        <div class="line"><span class="prompt">PS C:\proyectos&gt;</span> <span class="cmd">.\venv\Scripts\Activate.ps1</span></div>
+        <div class="line"><span class="ok">(venv) PS C:\proyectos&gt;</span></div>
+        <div class="line"><span class="prompt">(venv) PS C:\proyectos&gt;</span> <span class="cmd">pip install flet</span></div>
+        <div class="line"><span class="ok">Successfully installed flet</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. OBJETIVO ===================== -->
+<section id="objetivo" aria-labelledby="titulo-objetivo">
+  <div class="sec-head">
+    <div class="num">2</div>
+    <div>
+      <h2 id="titulo-objetivo">Objetivo de aprendizaje</h2>
+      <p>Qué buscamos, cómo lo haremos y para qué.</p>
+    </div>
+  </div>
+  <div class="card">
+    <p style="color:var(--text);font-size:1rem">
+      <strong>Instalar y configurar</strong> el entorno de desarrollo para Flet en Windows, integrando la
+      comprobación del sistema operativo, la instalación de Python y Thonny, la creación de entornos
+      virtuales y la instalación de Flet mediante pip, <strong>utilizando la terminal de Windows y
+      verificando cada paso con comandos</strong>, para <strong>ejecutar una primera aplicación Flet
+      funcional</strong> y dejar el entorno preparado para las etapas posteriores de compilación Android,
+      actuando con responsabilidad, disciplina y autonomía.
+    </p>
+    <div style="margin-top:.8rem;display:flex;gap:.5rem;flex-wrap:wrap">
+      <span class="tag">Competencia técnica</span>
+      <span class="tag">Competencia cognitiva</span>
+      <span class="tag">Competencia actitudinal</span>
+      <span class="tag">Pensamiento crítico</span>
+      <span class="tag">Autonomía</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. COMPETENCIA ===================== -->
+<section id="competencia" aria-labelledby="titulo-comp">
+  <div class="sec-head">
+    <div class="num">3</div>
+    <div>
+      <h2 id="titulo-comp">Competencia a desarrollar</h2>
+      <p>Una competencia observable, no una etiqueta.</p>
+    </div>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="icon" aria-hidden="true">🧩</div>
+      <h3>Competencia integrada</h3>
+      <p>
+        <strong>Configura</strong> un entorno de desarrollo Flet funcional en Windows, <strong>explicando</strong>
+        la diferencia entre el entorno de desarrollo y el de compilación Android, y
+        <strong>verificando</strong> mediante comandos la versión de Python, el intérprete activo, la
+        instalación de Flet y la ejecución de una aplicación de prueba, con criterios de orden, respaldo
+        y responsabilidad digital.
+      </p>
+    </div>
+    <div class="card">
+      <div class="icon" aria-hidden="true">🎯</div>
+      <h3>Saberes que integra</h3>
+      <ul class="list-tight">
+        <li><strong>Conceptual:</strong> requisitos, entornos virtuales, intérpretes, Flet CLI vs biblioteca.</li>
+        <li><strong>Procedimental:</strong> instalar Python, Thonny, crear venv, instalar Flet, ejecutar app.</li>
+        <li><strong>Actitudinal:</strong> disciplina, orden, verificación y resolución de errores.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. ACTIVACIÓN ===================== -->
+<section id="activacion" aria-labelledby="titulo-act">
+  <div class="sec-head">
+    <div class="num">4</div>
+    <div>
+      <h2 id="titulo-act">Activación de conocimientos previos</h2>
+      <p>Una historia para conectar el tema con tu realidad.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="chip idea">IDEA CLAVE</span>
+    <h3>La historia de Mateo y la app que no arrancaba</h3>
+    <p>
+      Mateo, estudiante de segundo de bachillerato en Ambato, quiso crear su primera aplicación con Flet.
+      Instaló Flet en la terminal de su computadora. Luego abrió Thonny y escribió <code class="inline">import flet</code>.
+      Pero Thonny respondió: <em>ModuleNotFoundError: No module named 'flet'</em>. Mateo pensó que Flet
+      estaba dañado. En realidad, había instalado Flet en un Python y Thonny estaba usando otro.
+      Su profesora le explicó: «No basta con instalar: hay que verificar <strong>dónde</strong> instalaste y
+      <strong>qué intérprete</strong> usa tu editor».
+    </p>
+    <p>
+      Hoy aprenderás a evitar ese error. Prepararás Windows, Python, Thonny, un entorno virtual y Flet
+      de manera ordenada. Al final, tu aplicación de prueba se ejecutará sin sorpresas.
+    </p>
+    <div class="micro piensa">
+      <span class="chip piensa">PIENSA UN MOMENTO</span>
+      <p><strong>Pregunta detonante:</strong> ¿Alguna vez instalaste un programa y no lo encontrabas desde otro lugar de tu computadora? ¿Por qué crees que ocurre eso?</p>
+    </div>
+    <div class="card" style="margin-top:1rem;background:var(--surface-2)">
+      <label for="reflexionInicial" style="font-weight:700;display:block;margin-bottom:.5rem">
+        ✍️ Escribe qué esperas aprender en este capítulo (se guarda en tu navegador):
+      </label>
+      <textarea id="reflexionInicial" rows="3" style="width:100%;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:.8rem;font-family:inherit" placeholder="Ejemplo: Quiero entender por qué Thonny no encontraba Flet..."></textarea>
+      <div style="margin-top:.6rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap">
+        <button class="btn small" id="guardarReflexion">Guardar idea</button>
+        <span class="saved-note" id="reflexionEstado" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 5. DIAGNÓSTICO ===================== -->
+<section id="diagnostico" aria-labelledby="titulo-diag">
+  <div class="sec-head">
+    <div class="num">5</div>
+    <div>
+      <h2 id="titulo-diag">Diagnóstico inicial</h2>
+      <p>No es una nota: es un mapa de tu punto de partida.</p>
+    </div>
+  </div>
+  <p style="color:var(--muted);font-size:.94rem">
+    Responde con sinceridad. Al final verás una interpretación general y podrás revisar tus respuestas.
+  </p>
+  <div id="diagnosticoContenedor" class="question">
+    <div id="diagPreguntas"></div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem">
+      <button class="btn small" id="btnDiagRevisar" type="button">Revisar mis respuestas</button>
+      <button class="btn small ghost" id="btnDiagReiniciar" type="button">Reiniciar diagnóstico</button>
+    </div>
+    <div class="feedback" id="diagFeedback" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===================== 6. CONTENIDO ===================== -->
+<section id="contenido" aria-labelledby="titulo-cont">
+  <div class="sec-head">
+    <div class="num">6</div>
+    <div>
+      <h2 id="titulo-cont">Contenido y construcción del conocimiento</h2>
+      <p>Todos los conceptos fundamentales del documento, explicados paso a paso.</p>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-bottom:1.2rem">
+    <div class="card"><div class="icon">1</div><h3>Requisitos</h3><p>Hardware y software para Flet.</p></div>
+    <div class="card"><div class="icon">2</div><h3>Windows</h3><p>Comprobar versión, arquitectura y RAM.</p></div>
+    <div class="card"><div class="icon">3</div><h3>Python</h3><p>Instalar y verificar el intérprete.</p></div>
+    <div class="card"><div class="icon">4</div><h3>Thonny</h3><p>IDE, interfaz y configuración.</p></div>
+    <div class="card"><div class="icon">5</div><h3>Entorno virtual</h3><p>Aislar paquetes por proyecto.</p></div>
+    <div class="card"><div class="icon">6</div><h3>Flet y CLI</h3><p>Instalar, verificar y crear proyecto.</p></div>
+  </div>
+
+  <!-- 6.1 -->
+  <details class="acc" open>
+    <summary>6.1. Requisitos para desarrollar aplicaciones con Flet</summary>
+    <div class="acc-body">
+      <p><strong>Definición técnica:</strong> antes de instalar herramientas debemos comprobar que el equipo dispone de los recursos necesarios. Flet no exige un ordenador de altas prestaciones para aplicaciones sencillas, pero la compilación Android demanda más recursos.</p>
+      <h4 style="margin:.8rem 0 .4rem">Requisitos de hardware</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Componente</th><th>Recomendación</th></tr></thead>
+          <tbody>
+            <tr><td>Procesador</td><td>Intel Core i5 o AMD Ryzen 5 o equivalente</td></tr>
+            <tr><td>Memoria RAM</td><td>8 GB mínimo; 16 GB recomendados</td></tr>
+            <tr><td>Almacenamiento</td><td>SSD con al menos 20 GB libres para comenzar</td></tr>
+            <tr><td>Pantalla</td><td>Resolución de 1366 × 768 o superior</td></tr>
+            <tr><td>Conexión</td><td>Internet para descargar paquetes y herramientas</td></tr>
+            <tr><td>Dispositivo móvil</td><td>Teléfono o tableta Android para las pruebas</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>El espacio necesario aumentará al instalar Flutter, Android SDK, herramientas de compilación y emuladores. Si se usa un emulador Android, se recomienda 16 GB de RAM o más.</p>
+      <h4 style="margin:.8rem 0 .4rem">Requisitos de software</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Software</th><th>Utilidad</th></tr></thead>
+          <tbody>
+            <tr><td>Windows 10/11 de 64 bits</td><td>Sistema operativo de desarrollo</td></tr>
+            <tr><td>Python 3</td><td>Ejecución del código</td></tr>
+            <tr><td>Thonny</td><td>Edición y depuración</td></tr>
+            <tr><td>Flet</td><td>Framework de desarrollo</td></tr>
+            <tr><td>Flet CLI</td><td>Administración y compilación de proyectos</td></tr>
+            <tr><td>Flutter SDK</td><td>Construcción de aplicaciones móviles</td></tr>
+            <tr><td>Android SDK</td><td>Herramientas de Android</td></tr>
+            <tr><td>Java JDK 17</td><td>Entorno requerido para la compilación Android</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Para este libro se utiliza preferentemente Windows 11 de 64 bits, aunque los procedimientos fundamentales también aplican a Windows 10 compatible.</p>
+      <div class="micro idea">
+        <span class="chip idea">IDEA CLAVE</span>
+        <p>Hay dos entornos distintos: el <strong>entorno de desarrollo</strong> (Python, Thonny, Flet) para escribir y probar; y el <strong>entorno de compilación Android</strong> (Flutter SDK, Android SDK, Java JDK) para generar paquetes. No es necesario instalar todo desde el primer momento.</p>
+      </div>
+      <div class="micro vida">
+        <span class="chip vida">EN LA VIDA REAL</span>
+        <p>Es como preparar una cocina: primero instalas la estufa y los utensilios básicos (desarrollo). Después, cuando vas a hornear para vender, instalas el horno industrial (compilación). Cada herramienta llega en su momento.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.2 -->
+  <details class="acc">
+    <summary>6.2. Comprobación del sistema operativo Windows</summary>
+    <div class="acc-body">
+      <p><strong>Procedimiento para consultar la versión de Windows:</strong></p>
+      <div class="step"><div class="n">1</div><p>Presiona las teclas <span class="kbd">Win</span> + <span class="kbd">R</span>.</p></div>
+      <div class="step"><div class="n">2</div><p>Aparecerá la ventana <em>Ejecutar</em>.</p></div>
+      <div class="step"><div class="n">3</div><p>Escribe el comando <code class="inline">winver</code>.</p></div>
+      <div class="step"><div class="n">4</div><p>Presiona <span class="kbd">Enter</span>.</p></div>
+      <div class="step"><div class="n">5</div><p>Se mostrará una ventana con la versión y compilación de Windows.</p></div>
+      <p><strong>Comprobar si Windows es de 64 bits:</strong></p>
+      <ul class="list-tight">
+        <li>Abre el menú Inicio → Configuración → Sistema → Información.</li>
+        <li>Busca el apartado <em>Tipo de sistema</em>.</li>
+        <li>Debe indicar «Sistema operativo de 64 bits».</li>
+      </ul>
+      <p><strong>Comprobar la memoria RAM:</strong> en la misma ventana de Información del sistema se consulta la memoria instalada. Se recomienda 8 GB como mínimo.</p>
+      <p><strong>Preparar una carpeta de trabajo:</strong> crea una carpeta principal (por ejemplo, <code class="inline">C:\proyectos</code>) donde guardarás los proyectos del libro. Dentro de ella se organizarán los ejercicios y proyectos.</p>
+      <div class="micro ojo">
+        <span class="chip ojo">OJO CON ESTO</span>
+        <p>Si tu Windows es de 32 bits, los instaladores de 64 bits no funcionarán. Verifica siempre la arquitectura antes de descargar.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.3 -->
+  <details class="acc">
+    <summary>6.3. Instalación de Python</summary>
+    <div class="acc-body">
+      <p><strong>Definición técnica:</strong> Python es el lenguaje que utilizaremos para desarrollar las aplicaciones. Thonny puede incluir su propia instalación de Python, pero es importante comprobar qué versión está utilizando.</p>
+      <p><strong>Requisito de versión:</strong> la documentación actual de Flet establece <strong>Python 3.10 o superior</strong>. Para este libro se recomienda <strong>Python 3.12 o 3.13</strong> en un entorno de desarrollo independiente, por su amplia compatibilidad con paquetes y herramientas. Las versiones recientes de Flet también incorporan soporte para versiones posteriores.</p>
+      <p><strong>Procedimiento de descarga e instalación:</strong></p>
+      <ul class="list-tight">
+        <li>Abre la página oficial de Python.</li>
+        <li>Selecciona una versión estable compatible con Flet.</li>
+        <li>Descarga el instalador para Windows de 64 bits.</li>
+        <li>Ejecuta el archivo descargado.</li>
+        <li>En el instalador, activa la opción <em>Add Python to PATH</em> para facilitar la ejecución desde la terminal.</li>
+        <li>Selecciona <em>Install Now</em>, espera a que finalice, cierra el instalador.</li>
+        <li>Abre una nueva ventana de PowerShell.</li>
+      </ul>
+      <p><strong>Verificar la instalación</strong> en PowerShell:</p>
+      <pre class="code"><span class="com"># Verificar versión de Python</span>
+python --version
+<span class="com"># o también</span>
+py --version
+
+<span class="com"># Comprobar la ubicación del intérprete</span>
+where python
+
+<span class="com"># Si tienes varias instalaciones, consulta versiones disponibles</span>
+py -0</pre>
+      <p>La respuesta mostrará un número similar a <code class="inline">Python 3.12.x</code>. El número exacto dependerá de la versión instalada.</p>
+      <div class="micro idea">
+        <span class="chip idea">IDEA CLAVE</span>
+        <p><strong>¿Por qué es importante conocer el intérprete utilizado?</strong> Un error frecuente consiste en instalar una biblioteca en una instalación de Python y después intentar utilizarla desde otra. Para evitarlo, este libro usa un entorno virtual independiente por proyecto y configura Thonny para utilizar el intérprete correspondiente.</p>
+      </div>
+      <div class="micro ojo">
+        <span class="chip ojo">OJO CON ESTO</span>
+        <p>Si Python A tiene Flet instalado pero Python B es el intérprete seleccionado en Thonny, el programa intentará importar Flet desde Python B y fallará con <em>ModuleNotFoundError</em>. Ese fue el problema de Mateo.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.4 -->
+  <details class="acc">
+    <summary>6.4. Instalación de Thonny en Windows</summary>
+    <div class="acc-body">
+      <p><strong>Definición técnica:</strong> Thonny es un entorno de desarrollo integrado (IDE) para Python. Será nuestro editor principal durante todo el libro. Ofrece una interfaz sencilla y herramientas suficientes para editar archivos, ejecutar programas, observar errores y administrar paquetes.</p>
+      <p><strong>Descarga:</strong> accede a la página oficial de Thonny. Selecciona el instalador según la arquitectura:</p>
+      <ul class="list-tight">
+        <li>Instalador de 64 bits para procesadores Intel o AMD.</li>
+        <li>Instalador ARM64 para Windows con procesadores ARM compatibles.</li>
+      </ul>
+      <p>La versión actual del instalador estándar de Thonny incluye Python; también existe una modalidad que permite reutilizar una instalación existente.</p>
+      <p><strong>Ejecutar el instalador:</strong> localiza el archivo en Descargas, haz doble clic, acepta las condiciones, selecciona las opciones predeterminadas si son adecuadas, espera y cierra el asistente.</p>
+      <p><strong>Primer inicio:</strong> abre el menú Inicio, escribe Thonny y selecciona la aplicación. En el primer inicio, Thonny puede solicitar seleccionar el modo de trabajo o la configuración inicial. Para comenzar, utiliza la configuración estándar.</p>
+      <h4 style="margin:.8rem 0 .4rem">Reconocimiento de la interfaz</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Elemento</th><th>Función</th></tr></thead>
+          <tbody>
+            <tr><td>Barra de menús</td><td>Acceder a las opciones del programa</td></tr>
+            <tr><td>Barra de herramientas</td><td>Ejecutar, detener y guardar programas</td></tr>
+            <tr><td>Editor</td><td>Escribir y modificar el código</td></tr>
+            <tr><td>Shell</td><td>Mostrar resultados y mensajes de ejecución</td></tr>
+            <tr><td>Variables</td><td>Consultar variables durante la depuración</td></tr>
+            <tr><td>Asistente</td><td>Mostrar información sobre determinados errores</td></tr>
+            <tr><td>Consola</td><td>Interactuar con el intérprete de Python</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Durante el desarrollo de aplicaciones Flet utilizaremos principalmente el <strong>editor</strong> y la <strong>consola</strong>.</p>
+      <p><strong>Configuración del idioma:</strong> si Thonny ofrece seleccionar el idioma durante la configuración inicial, elige español. Si necesitas cambiarlo después, revisa las opciones disponibles (la denominación puede variar según la versión).</p>
+      <p><strong>Configuración del tamaño de fuente:</strong> abre las opciones de Thonny, busca la configuración del editor, selecciona una fuente legible (monoespaciada), ajusta el tamaño entre 12 y 14 puntos y guarda los cambios.</p>
+      <p><strong>Configuración del intérprete:</strong> este paso es especialmente importante. Thonny puede utilizar:</p>
+      <ol class="list-tight">
+        <li>El Python incluido en su instalador.</li>
+        <li>Una instalación independiente de Python.</li>
+        <li>Un entorno virtual de un proyecto.</li>
+      </ol>
+      <p>Para este libro utilizaremos preferentemente el <strong>entorno virtual de cada proyecto</strong>. Cuando se haya creado el entorno virtual, entra en las opciones de Thonny y selecciona la opción que permite utilizar otro intérprete o entorno virtual; localiza el archivo del intérprete (la ruta dependerá del proyecto). Después de seleccionarlo, Thonny utilizará ese entorno para ejecutar el código y administrar sus paquetes.</p>
+      <div class="micro ojo">
+        <span class="chip ojo">OJO CON ESTO</span>
+        <p>No cambies de intérprete sin comprobarlo. La instalación de Flet debe realizarse en el mismo entorno que utilizará Thonny.</p>
+      </div>
+      <div class="micro mentalidad">
+        <span class="chip mentalidad">MENTALIDAD DE PROGRAMADOR</span>
+        <p>Configurar bien el entorno es parte del trabajo. Un programador disciplinado verifica antes de avanzar; no adivina.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.5 -->
+  <details class="acc">
+    <summary>6.5. Configuración del entorno virtual de Python</summary>
+    <div class="acc-body">
+      <p><strong>Definición técnica:</strong> un entorno virtual es un directorio que contiene un intérprete de Python asociado a un conjunto independiente de paquetes. Cada proyecto puede tener su propio entorno.</p>
+      <p><strong>¿Por qué es importante?</strong> Diferentes aplicaciones pueden necesitar distintas versiones de una misma biblioteca. Un proyecto puede usar una versión de Flet y otro proyecto una versión diferente. Sin entornos virtuales, todas las bibliotecas se instalarían en una única instalación global de Python, aumentando el riesgo de conflictos.</p>
+      <p><strong>Crear un entorno virtual</strong> (desde PowerShell):</p>
+      <pre class="code"><span class="com"># Crear carpeta para el proyecto</span>
+mkdir mi_proyecto
+cd mi_proyecto
+
+<span class="com"># Crear el entorno virtual (crea la carpeta venv)</span>
+python -m venv venv</pre>
+      <p>Si utilizas otra versión de Python, sustituye <code class="inline">python</code> por la versión instalada (por ejemplo, <code class="inline">py -3.12 -m venv venv</code>).</p>
+      <p><strong>Activar el entorno virtual</strong> en PowerShell:</p>
+      <pre class="code">.\venv\Scripts\Activate.ps1</pre>
+      <p>Si la activación se realiza correctamente, aparecerá el nombre del entorno al comienzo de la línea de comandos:</p>
+      <pre class="code">(venv) PS C:\mi_proyecto&gt;</pre>
+      <p>Si PowerShell bloquea la ejecución del script por su política de seguridad, puedes utilizar directamente el intérprete del entorno sin activarlo:</p>
+      <pre class="code">.\venv\Scripts\python.exe</pre>
+      <p>Esto permite continuar sin modificar la política de ejecución de Windows.</p>
+      <p><strong>Comprobar el entorno virtual:</strong></p>
+      <pre class="code"><span class="com"># Verificar qué intérprete se está usando</span>
+python --version
+<span class="com"># Ver la ruta del intérprete</span>
+where python
+<span class="com"># o dentro de Python</span>
+python -c "import sys; print(sys.executable)"</pre>
+      <p>La ruta mostrada debe terminar en <code class="inline">venv\Scripts\python.exe</code>. Esto confirma que se está utilizando el intérprete del proyecto y no otra instalación de Python.</p>
+      <div class="micro idea">
+        <span class="chip idea">IDEA CLAVE</span>
+        <p>Un entorno virtual es como una mochila por proyecto: cada mochila lleva sus propios útiles. Así, lo que usas en un proyecto no interfiere con otro.</p>
+      </div>
+      <div class="micro vida">
+        <span class="chip vida">EN LA VIDA REAL</span>
+        <p>Si en tu colegio haces dos proyectos —uno de inventario y otro de lista de tareas— cada uno con su propio <code class="inline">venv</code>, puedes actualizar Flet en uno sin romper el otro.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.6 -->
+  <details class="acc">
+    <summary>6.6. Instalación de Flet en Windows</summary>
+    <div class="acc-body">
+      <p><strong>Definición técnica:</strong> Flet se instala mediante el administrador de paquetes <code class="inline">pip</code>. La distribución completa incorpora los componentes necesarios para desarrollar y ejecutar aplicaciones: la biblioteca principal, Flet CLI y los clientes de escritorio y web.</p>
+      <p><strong>Actualizar pip</strong> (con el entorno virtual activado, dentro de la carpeta del proyecto):</p>
+      <pre class="code">python -m pip install --upgrade pip</pre>
+      <p>Es recomendable realizar esta operación antes de instalar bibliotecas importantes.</p>
+      <p><strong>Instalar Flet:</strong></p>
+      <pre class="code">pip install flet</pre>
+      <p>El instalador descargará los paquetes necesarios desde el repositorio de Python. Durante el proceso aparecerán mensajes indicando la descarga e instalación de diferentes componentes. Espera hasta que termine.</p>
+      <p><strong>Verificar la instalación:</strong></p>
+      <pre class="code"><span class="com"># Ver información de Flet</span>
+pip show flet
+
+<span class="com"># Ver la versión</span>
+flet --version
+
+<span class="com"># Ver información de configuración y herramientas</span>
+flet doctor
+
+<span class="com"># Consultar paquetes del entorno virtual</span>
+pip list</pre>
+      <p>Entre los paquetes relacionados con Flet encontrarás <code class="inline">flet</code>, <code class="inline">flet-cli</code>, <code class="inline">flet-desktop</code> y <code class="inline">flet-web</code>, dependiendo de la instalación realizada.</p>
+      <p><strong>Comprobar que Thonny reconoce Flet:</strong> abre Thonny, selecciona el intérprete del proyecto (el <code class="inline">venv</code>), abre la Shell de Thonny y ejecuta:</p>
+      <pre class="code"><span class="kw">import</span> flet
+<span class="fn">print</span>(flet.__version__)</pre>
+      <p>Si aparece la versión sin error, Thonny puede importar el framework. Si aparece un error, comprueba que el intérprete seleccionado sea el correcto.</p>
+      <div class="micro ojo">
+        <span class="chip ojo">OJO CON ESTO</span>
+        <p>Instalar Flet en la terminal global y luego abrir Thonny con otro intérprete es la causa más común de <em>ModuleNotFoundError</em>. Verifica siempre con <code class="inline">where python</code> y con la Shell de Thonny.</p>
+      </div>
+      <div class="micro conexion">
+        <span class="chip conexion">CONEXIÓN DIGITAL</span>
+        <p>El comando <code class="inline">pip</code> es el mismo que usarás en otros proyectos Python (Flask, Django, pandas). Aprender a gestionar entornos virtuales te servirá para toda tu vida como programador.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.7 -->
+  <details class="acc">
+    <summary>6.7. Configuración de Flet CLI y diferencia con la biblioteca</summary>
+    <div class="acc-body">
+      <p><strong>Definición técnica:</strong> Flet CLI es la herramienta de línea de comandos que permite crear proyectos, ejecutarlos, realizar pruebas y generar paquetes para su distribución.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Comando</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">flet create</code></td><td>Crea la estructura de un proyecto</td></tr>
+            <tr><td><code class="inline">flet run</code></td><td>Ejecuta una aplicación</td></tr>
+            <tr><td><code class="inline">flet build</code></td><td>Compila una aplicación</td></tr>
+            <tr><td><code class="inline">flet doctor</code></td><td>Comprueba el entorno</td></tr>
+            <tr><td><code class="inline">flet clean</code></td><td>Limpia archivos de construcción</td></tr>
+            <tr><td><code class="inline">flet devices</code></td><td>Consulta dispositivos móviles conectados</td></tr>
+            <tr><td><code class="inline">flet emulators</code></td><td>Administra emuladores disponibles</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Comprobar Flet CLI:</strong></p>
+      <pre class="code">flet --help
+flet --version
+flet doctor</pre>
+      <p><code class="inline">flet doctor</code> revisa el entorno de desarrollo. Es especialmente útil cuando posteriormente se instalen las herramientas para Android. Si aparece algún componente pendiente, no significa necesariamente que Flet no pueda ejecutarse en Windows: algunas herramientas solo son necesarias para determinadas operaciones.</p>
+      <p><strong>Diferencia entre Flet y CLI:</strong></p>
+      <ul class="list-tight">
+        <li><strong>Flet (biblioteca):</strong> se importa desde los programas Python. Ejemplo: <code class="inline">import flet</code>.</li>
+        <li><strong>Flet CLI (herramienta):</strong> proporciona los comandos de administración y compilación. Ejemplo: <code class="inline">flet run main.py</code>.</li>
+      </ul>
+      <div class="micro idea">
+        <span class="chip idea">IDEA CLAVE</span>
+        <p>La biblioteca se usa <em>dentro</em> del código; la CLI se usa <em>desde la terminal</em>. Confundirlas es como confundir el motor de un carro con el tablero de mandos.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.8 -->
+  <details class="acc">
+    <summary>6.8. Crear el primer proyecto Flet desde Windows</summary>
+    <div class="acc-body">
+      <p><strong>Definición técnica:</strong> el comando <code class="inline">flet create</code> genera una estructura inicial con los archivos necesarios para comenzar a trabajar.</p>
+      <p><strong>Procedimiento:</strong></p>
+      <pre class="code"><span class="com"># Asegúrate de que el entorno virtual esté activado</span>
+<span class="com"># Crea el proyecto</span>
+flet create mi_app
+cd mi_app</pre>
+      <p>Flet generará una estructura inicial. La estructura moderna de un proyecto puede ser similar a:</p>
+      <pre class="code">mi_app/
+├── src/
+│   ├── main.py
+│   └── assets/
+├── pyproject.toml
+└── ...</pre>
+      <p>Esta organización separa el código fuente, los recursos y las pruebas. La estructura puede incorporar archivos adicionales dependiendo de la plantilla y la versión de Flet utilizada.</p>
+      <p><strong>Abrir el proyecto en Thonny:</strong></p>
+      <ol class="list-tight">
+        <li>Inicia Thonny.</li>
+        <li>Selecciona Archivo → Abrir.</li>
+        <li>Busca la carpeta del proyecto.</li>
+        <li>Ingresa en <code class="inline">src</code>.</li>
+        <li>Abre <code class="inline">main.py</code>.</li>
+      </ol>
+      <p>El archivo contendrá un programa inicial generado por Flet. Este código puede utilizarse como punto de partida para los siguientes ejercicios.</p>
+      <p><strong>Comprender el archivo <code class="inline">pyproject.toml</code>:</strong> contiene información de configuración del proyecto. Entre sus responsabilidades se encuentran:</p>
+      <ul class="list-tight">
+        <li>Nombre del proyecto.</li>
+        <li>Descripción.</li>
+        <li>Versión.</li>
+        <li>Requisitos de Python.</li>
+        <li>Dependencias.</li>
+        <li>Configuración de herramientas.</li>
+      </ul>
+      <p>Un ejemplo ilustrativo (el archivo generado por la versión instalada puede contener más propiedades):</p>
+      <pre class="code">[project]
+name = "mi_app"
+version = "0.1.0"
+description = "Mi primera aplicación Flet"
+requires-python = "&gt;=3.10"
+dependencies = ["flet"]</pre>
+      <div class="micro ojo">
+        <span class="chip ojo">OJO CON ESTO</span>
+        <p>No elimines ni sustituyas <code class="inline">pyproject.toml</code> sin comprender su función. Se utilizará posteriormente durante la preparación y compilación de las aplicaciones.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.9 -->
+  <details class="acc">
+    <summary>6.9. Configuración de Thonny para trabajar con proyectos Flet</summary>
+    <div class="acc-body">
+      <p><strong>Abrir un proyecto:</strong> en Thonny, Archivo → Abrir → localiza la carpeta del proyecto → abre <code class="inline">main.py</code>.</p>
+      <p><strong>Guardar los archivos:</strong> es recomendable utilizar <span class="kbd">Ctrl</span> + <span class="kbd">S</span> para guardar los cambios realizados.</p>
+      <p><strong>Ejecutar el programa:</strong> Thonny permite ejecutar el archivo activo mediante el botón de ejecutar o la tecla <span class="kbd">F5</span>.</p>
+      <div class="micro mentalidad">
+        <span class="chip mentalidad">MENTALIDAD DE PROGRAMADOR</span>
+        <p>Guarda antes de ejecutar. Un error frecuente es ejecutar una versión antigua del archivo porque no se guardó. La disciplina de guardar es parte del oficio.</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 6.10 -->
+  <details class="acc">
+    <summary>6.10. Síntesis del proceso completo de instalación</summary>
+    <div class="acc-body">
+      <ol class="list-tight">
+        <li>Comprobar Windows (versión, 64 bits, RAM).</li>
+        <li>Crear carpeta de trabajo (<code class="inline">C:\proyectos</code>).</li>
+        <li>Instalar Python 3.10+ (recomendado 3.12/3.13) y activar <em>Add to PATH</em>.</li>
+        <li>Verificar Python con <code class="inline">python --version</code> y <code class="inline">where python</code>.</li>
+        <li>Instalar Thonny y configurar idioma, fuente e intérprete.</li>
+        <li>Crear entorno virtual con <code class="inline">python -m venv venv</code>.</li>
+        <li>Activar el entorno virtual.</li>
+        <li>Actualizar pip e instalar Flet con <code class="inline">pip install flet</code>.</li>
+        <li>Verificar con <code class="inline">flet --version</code> y <code class="inline">flet doctor</code>.</li>
+        <li>Configurar Thonny para usar el intérprete del <code class="inline">venv</code>.</li>
+        <li>Crear proyecto con <code class="inline">flet create mi_app</code>.</li>
+        <li>Abrir <code class="inline">main.py</code> en Thonny y ejecutar.</li>
+      </ol>
+      <div class="micro piensa">
+        <span class="chip piensa">PIENSA UN MOMENTO</span>
+        <p>¿En qué paso crees que es más probable equivocarse y por qué? ¿Cómo lo prevenirías?</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- Evaluación formativa -->
+  <div class="card" style="margin-top:1.5rem;border-color:rgba(34,211,166,.4)">
+    <span class="chip vida">EVALUACIÓN FORMATIVA</span>
+    <h3>Comprueba tu comprensión (sin nota)</h3>
+    <div id="formativaContenedor"></div>
+  </div>
+</section>
+
+<!-- ===================== 7. LABORATORIO ===================== -->
+<section id="laboratorio" aria-labelledby="titulo-lab">
+  <div class="sec-head">
+    <div class="num">7</div>
+    <div>
+      <h2 id="titulo-lab">Laboratorio práctico de experimentación</h2>
+      <p>Simula el proceso de instalación y verifica tus comandos.</p>
+    </div>
+  </div>
+
+  <div class="lab">
+    <span class="chip idea">LABORATORIO 1</span>
+    <h3>Simulador de terminal: instala Flet paso a paso</h3>
+    <p style="color:var(--muted);font-size:.94rem">
+      <strong>Contextualización:</strong> Mateo necesita repasar el proceso de instalación sin romper su
+      computadora. Este simulador te permite escribir comandos y recibir respuestas simuladas, como si
+      estuvieras en PowerShell.
+    </p>
+    <p style="color:var(--muted);font-size:.94rem">
+      <strong>Objetivo:</strong> practicar los comandos clave y comprender qué respuesta esperar en cada paso.
+    </p>
+    <p style="color:var(--muted);font-size:.94rem">
+      <strong>Instrucciones:</strong> escribe un comando y pulsa «Ejecutar». Prueba con:
+      <code class="inline">python --version</code>, <code class="inline">python -m venv venv</code>,
+      <code class="inline">.\venv\Scripts\Activate.ps1</code>, <code class="inline">pip install flet</code>,
+      <code class="inline">flet --version</code>, <code class="inline">flet doctor</code>,
+      <code class="inline">flet create mi_app</code>.
+    </p>
+    <label for="labCmd" style="display:block;font-weight:700;margin:.6rem 0 .3rem">Comando:</label>
+    <input id="labCmd" type="text" placeholder="Escribe un comando..." autocomplete="off">
+    <div class="controls">
+      <button class="btn small" id="labRun" type="button">▶ Ejecutar</button>
+      <button class="btn small ghost" id="labClear" type="button">Limpiar terminal</button>
+    </div>
+    <div id="labTerminal" class="terminal-art" style="margin-top:1rem;min-height:180px" aria-live="polite">
+      <div class="line"><span class="ok">Simulador listo. Escribe un comando.</span></div>
+    </div>
+    <div class="micro piensa" style="margin-top:1rem">
+      <span class="chip piensa">PIENSA UN MOMENTO</span>
+      <p>¿Qué diferencia hay entre <code class="inline">pip install flet</code> y <code class="inline">flet --version</code>? ¿Por qué es importante verificar después de instalar?</p>
+    </div>
+  </div>
+
+  <div class="lab" style="margin-top:1.2rem">
+    <span class="chip conexion">LABORATORIO 2</span>
+    <h3>Lista de verificación interactiva de tu entorno</h3>
+    <p style="color:var(--muted);font-size:.94rem">
+      Marca cada paso que ya completaste en tu computadora. Esta lista te ayuda a no olvidar nada.
+    </p>
+    <div id="checklist" style="margin-top:.8rem"></div>
+    <div class="controls">
+      <button class="btn small" id="checkReset" type="button">Reiniciar lista</button>
+    </div>
+    <div class="saved-note" id="checkEstado" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===================== 8. DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio" aria-labelledby="titulo-des">
+  <div class="sec-head">
+    <div class="num">8</div>
+    <div>
+      <h2 id="titulo-des">Desafío integrador</h2>
+      <p>Un proyecto para demostrar lo aprendido.</p>
+    </div>
+  </div>
+  <div class="card">
+    <span class="chip reto">DESAFÍO</span>
+    <h3>«Mi entorno Flet documentado y funcional»</h3>
+    <p><strong>Problema:</strong> En tu colegio o casa necesitas dejar evidencia de que tu entorno de desarrollo Flet está correctamente configurado, para que otro estudiante o docente pueda replicarlo.</p>
+    <p><strong>Objetivo:</strong> Documentar y demostrar la instalación y configuración completa del entorno Flet en tu equipo, aplicando el proceso de los apartados 2.1 a 2.9.</p>
+    <p><strong>Producto esperado:</strong> Un documento (PDF o presentación) con capturas de pantalla y explicaciones que incluya:</p>
+    <ul class="list-tight">
+      <li>Versión de Windows y arquitectura (captura de <code class="inline">winver</code> o Información del sistema).</li>
+      <li>Versión de Python y ubicación del intérprete (captura de <code class="inline">python --version</code> y <code class="inline">where python</code>).</li>
+      <li>Captura de Thonny abierto con el intérprete del <code class="inline">venv</code> seleccionado.</li>
+      <li>Captura de la terminal con el entorno virtual activado: <code class="inline">(venv) PS ...</code>.</li>
+      <li>Captura de <code class="inline">pip list</code> mostrando Flet instalado.</li>
+      <li>Captura de <code class="inline">flet --version</code> y <code class="inline">flet doctor</code>.</li>
+      <li>Captura de la Shell de Thonny con <code class="inline">import flet</code> sin errores.</li>
+      <li>Captura de la ejecución de <code class="inline">main.py</code> del proyecto creado con <code class="inline">flet create</code>.</li>
+      <li>Explicación breve de la diferencia entre entorno de desarrollo y entorno de compilación Android.</li>
+      <li>Explicación de por qué se usa un entorno virtual y qué error evita.</li>
+    </ul>
+    <p><strong>Requisitos técnicos:</strong> usar terminología correcta del documento; incluir al menos un error que hayas encontrado y cómo lo resolviste.</p>
+    <p><strong>Evidencias:</strong> documento entregado, demostración en vivo de 3 minutos, participación en coevaluación.</p>
+    <p><strong>Criterios de evaluación:</strong> ver rúbrica en la sección 9.</p>
+    <p><strong>Preguntas de reflexión:</strong></p>
+    <ul class="list-tight">
+      <li>¿Qué paso te resultó más difícil y cómo lo superaste?</li>
+      <li>¿Qué error cometiste y qué aprendiste de él?</li>
+      <li>¿Cómo aplicarías este conocimiento para ayudar a un compañero?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== 9. RÚBRICA ===================== -->
+<section id="rubrica" aria-labelledby="titulo-rub">
+  <div class="sec-head">
+    <div class="num">9</div>
+    <div>
+      <h2 id="titulo-rub">Rúbrica de evaluación por competencias</h2>
+      <p>Orienta la mejora, no solo asigna una nota.</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="rubric">
+      <thead>
+        <tr>
+          <th>Criterio (peso)</th>
+          <th>Excelente</th>
+          <th>Satisfactorio</th>
+          <th>En proceso</th>
+          <th>Inicial</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Comprensión conceptual (20 %)</td>
+          <td>Explica con precisión requisitos, entornos virtuales, intérpretes y diferencia Flet/CLI.</td>
+          <td>Explica los conceptos principales con pequeñas imprecisiones.</td>
+          <td>Menciona conceptos sin relacionarlos claramente.</td>
+          <td>Confunde conceptos o los omite.</td>
+        </tr>
+        <tr>
+          <td>Aplicación técnica (30 %)</td>
+          <td>Instala y configura todo el entorno; demuestra cada paso con comandos y capturas.</td>
+          <td>Instala y configura la mayor parte; alguna verificación falta.</td>
+          <td>Instala parcialmente; varias verificaciones ausentes.</td>
+          <td>No logra configurar el entorno o no demuestra pasos.</td>
+        </tr>
+        <tr>
+          <td>Resolución de problemas (20 %)</td>
+          <td>Documenta al menos un error real y su solución con claridad.</td>
+          <td>Documenta un error con solución parcial.</td>
+          <td>Menciona errores sin solución clara.</td>
+          <td>No documenta errores ni soluciones.</td>
+        </tr>
+        <tr>
+          <td>Creatividad e innovación (15 %)</td>
+          <td>Presenta el documento con organización propia y recursos visuales claros.</td>
+          <td>Presenta el documento con alguna organización propia.</td>
+          <td>Presenta el documento de forma básica.</td>
+          <td>No presenta documento o es incompleto.</td>
+        </tr>
+        <tr>
+          <td>Responsabilidad y presentación (15 %)</td>
+          <td>Entrega completa, ética digital explícita, presentación clara y puntual.</td>
+          <td>Entrega completa con detalles menores.</td>
+          <td>Entrega incompleta.</td>
+          <td>No entrega o entrega sin esfuerzo visible.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== 10. EVALUACIÓN LÚDICA FINAL ===================== -->
+<section id="evaluacion" aria-labelledby="titulo-eval">
+  <div class="sec-head">
+    <div class="num">10</div>
+    <div>
+      <h2 id="titulo-eval">Evaluación lúdica final</h2>
+      <p>Cinco preguntas, cuatro alternativas, una sola correcta. Sin prisa.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="quiz-meta">
+      <span id="quizProgresoTexto">Pregunta 1 de 5</span>
+      <span id="quizPuntosTexto">Puntos: 0</span>
+    </div>
+    <div class="quiz-progress"><span id="quizBarra"></span></div>
+    <div id="quizContenedor" aria-live="polite"></div>
+    <div style="margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn small" id="quizSiguiente" type="button" disabled>Siguiente →</button>
+      <button class="btn small ghost" id="quizReiniciar" type="button" style="display:none">Reiniciar evaluación</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 11. DIARIO ===================== -->
+<section id="diario" aria-labelledby="titulo-diario">
+  <div class="sec-head">
+    <div class="num">11</div>
+    <div>
+      <h2 id="titulo-diario">Diario de aprendizaje</h2>
+      <p>Espacio voluntario de reflexión. Se guarda solo en tu navegador.</p>
+    </div>
+  </div>
+  <div class="diary card">
+    <label for="d1" style="font-weight:700">¿Qué aprendí?</label>
+    <textarea id="d1"></textarea>
+    <label for="d2" style="font-weight:700">¿Qué fue lo más difícil?</label>
+    <textarea id="d2"></textarea>
+    <label for="d3" style="font-weight:700">¿Qué error cometí y cómo lo solucioné?</label>
+    <textarea id="d3"></textarea>
+    <label for="d4" style="font-weight:700">¿Cómo aplicaría este conocimiento en mi vida?</label>
+    <textarea id="d4"></textarea>
+    <button class="btn small" id="guardarDiario" type="button">Guardar diario</button>
+    <div class="saved-note" id="diarioEstado" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ===================== 12. CIERRE ===================== -->
+<section id="cierre" aria-labelledby="titulo-cierre">
+  <div class="sec-head">
+    <div class="num">12</div>
+    <div>
+      <h2 id="titulo-cierre">Cierre pedagógico</h2>
+      <p>Síntesis, transferencia y una invitación a continuar.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Síntesis conceptual</h3>
+    <p>
+      Preparar el entorno es el primer paso del desarrollo móvil. Comprobamos <strong>Windows</strong> (versión,
+      arquitectura, RAM), instalamos <strong>Python 3.10+</strong> (recomendado 3.12/3.13), instalamos
+      <strong>Thonny</strong> como IDE y configuramos su intérprete. Creamos un <strong>entorno virtual</strong>
+      por proyecto para aislar paquetes, instalamos <strong>Flet</strong> con <code class="inline">pip</code>,
+      verificamos con <code class="inline">flet --version</code> y <code class="inline">flet doctor</code>,
+      y creamos un proyecto con <code class="inline">flet create</code>. Distinguimos <strong>Flet (biblioteca)</strong>
+      de <strong>Flet CLI (herramienta)</strong> y separamos el <strong>entorno de desarrollo</strong> del
+      <strong>entorno de compilación Android</strong>, que se configurará más adelante.
+    </p>
+    <h3 style="margin-top:1rem">Principales aprendizajes y habilidades</h3>
+    <ul class="list-tight">
+      <li>Comprobar requisitos de hardware y software.</li>
+      <li>Instalar Python y Thonny correctamente.</li>
+      <li>Crear y activar entornos virtuales.</li>
+      <li>Instalar y verificar Flet con comandos.</li>
+      <li>Configurar Thonny para usar el intérprete del proyecto.</li>
+      <li>Crear un proyecto Flet y ejecutarlo.</li>
+    </ul>
+    <h3 style="margin-top:1rem">Actividad de transferencia</h3>
+    <p>Explica a un compañero, en tres pasos, cómo verificar que Flet está instalado en el mismo intérprete que usa Thonny. Luego pídele que te explique a ti cómo crear un entorno virtual. Enseñar es una de las mejores formas de aprender.</p>
+    <h3 style="margin-top:1rem">Mensaje inspirador</h3>
+    <p style="color:var(--accent-2);font-style:italic">
+      «La programación no consiste solamente en escribir instrucciones para una computadora. También significa
+      aprender a pensar, estructurar ideas, resolver problemas y construir posibilidades.» Hoy preparaste tu
+      taller. Mañana construirás tus primeras aplicaciones. Sigue creando. Aprender. Experimentar. Reflexionar. Crear.
+    </p>
+  </div>
+</section>
+
+<!-- ===================== 13. PANEL DOCENTE ===================== -->
+<section id="docente" aria-labelledby="titulo-doc">
+  <div class="sec-head">
+    <div class="num">13</div>
+    <div>
+      <h2 id="titulo-doc">Recursos de apoyo para el docente</h2>
+      <p>Panel complementario: no interfiere con la experiencia del estudiante.</p>
+    </div>
+  </div>
+  <div class="teacher">
+    <h3>Orientaciones metodológicas</h3>
+    <ul class="list-tight">
+      <li><strong>Propósito:</strong> que el estudiante prepare un entorno Flet funcional y comprenda por qué cada paso es necesario.</li>
+      <li><strong>Estrategia de acompañamiento:</strong> modelar el proceso completo en el proyector; luego acompañar individualmente la verificación de intérpretes.</li>
+      <li><strong>Recomendación DUA:</strong> ofrecer el contenido en texto, esquemas y simulador; permitir entregar el desafío en formato escrito, oral o visual.</li>
+    </ul>
+    <h3 style="margin-top:1rem">Planificación sugerida</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Momento</th><th>Actividad</th><th>Tiempo estimado</th></tr></thead>
+        <tbody>
+          <tr><td>Inicio</td><td>Portada, objetivo, activación y diagnóstico</td><td>20 min</td></tr>
+          <tr><td>Desarrollo</td><td>Contenido 6.1–6.6 con microaprendizajes y evaluación formativa</td><td>45 min</td></tr>
+          <tr><td>Práctica</td><td>Laboratorio 1 (simulador) y Laboratorio 2 (checklist)</td><td>25 min</td></tr>
+          <tr><td>Cierre</td><td>Desafío integrador, rúbrica, evaluación lúdica y diario</td><td>30 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 style="margin-top:1rem">Evaluación</h3>
+    <ul class="list-tight">
+      <li><strong>Formativa:</strong> diagnóstico inicial, comprobación de comprensión y retroalimentación inmediata.</li>
+      <li><strong>Sumativa:</strong> desafío integrador con rúbrica de cuatro niveles y evaluación lúdica de cinco preguntas.</li>
+      <li><strong>Evidencias:</strong> documento del desafío con capturas, diario de aprendizaje, demostración en vivo.</li>
+    </ul>
+    <h3 style="margin-top:1rem">Adaptaciones</h3>
+    <ul class="list-tight">
+      <li><strong>Para estudiantes que requieren mayor acompañamiento:</strong> trabajar primero el simulador de terminal; luego el checklist con guía paso a paso.</li>
+      <li><strong>Para contextos con conectividad limitada:</strong> la página funciona sin internet; el panel docente puede imprimirse; el instalador de Python y Thonny puede distribuirse en USB.</li>
+      <li><strong>Extensiones:</strong> configurar el entorno de compilación Android (Flutter SDK, Android SDK, Java JDK 17) en el siguiente capítulo; crear un segundo proyecto con <code class="inline">flet create</code>.</li>
+    </ul>
+    <div class="micro ojo" style="margin-top:1rem">
+      <span class="chip ojo">NOTA DE INTEGRIDAD</span>
+      <p>Este recurso se basa en el documento «02 flet-Instalación.docx». No se inventaron contenidos contradictorios. Los comandos exactos de algunos apartados del documento original aparecen como fragmentos en el texto fuente; se han reconstruido de forma coherente con el procedimiento descrito, sin alterar el sentido técnico. Cuando el documento menciona que la estructura del proyecto «puede ser similar» o que el archivo <code class="inline">pyproject.toml</code> «puede contener más propiedades», se respeta esa incertidumbre y no se presentan como definitivos.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   BUCLE CREATIVO · Lógica de interacción
+   ============================================================ */
+(function(){
+  'use strict';
+
+  const $ = (sel, ctx=document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+  function toast(msg){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2600);
+  }
+
+  /* ---------- Barra de progreso global ---------- */
+  const bar = $('#progressBar');
+  function updateProgressBar(){
+    const h = document.documentElement;
+    const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+    bar.style.width = Math.min(100, Math.max(0, scrolled*100)) + '%';
+  }
+  window.addEventListener('scroll', updateProgressBar, {passive:true});
+  updateProgressBar();
+
+  /* ---------- Menú móvil ---------- */
+  const hamburger = $('#hamburger');
+  const menu = $('#menu');
+  hamburger.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    hamburger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  $$('#menu a').forEach(a => a.addEventListener('click', () => {
+    menu.classList.remove('open');
+    hamburger.setAttribute('aria-expanded', 'false');
+  }));
+
+  /* ---------- Navegación activa ---------- */
+  const sections = $$('main section[id]');
+  const navLinks = $$('#menu a');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if(en.isIntersecting){
+        navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === '#'+en.target.id));
+      }
+    });
+  }, {rootMargin:'-40% 0px -55% 0px'});
+  sections.forEach(s => observer.observe(s));
+
+  /* ---------- Persistencia segura ---------- */
+  function safeStore(key, val){
+    try{ localStorage.setItem(key, val); return true; }
+    catch(e){ return false; }
+  }
+  function safeLoad(key){
+    try{ return localStorage.getItem(key); }
+    catch(e){ return null; }
+  }
+
+  /* ---------- Activación ---------- */
+  const reflexion = $('#reflexionInicial');
+  const reflexionEstado = $('#reflexionEstado');
+  const savedIdea = safeLoad('bc2_idea');
+  if(savedIdea) reflexion.value = savedIdea;
+  $('#guardarReflexion').addEventListener('click', () => {
+    if(safeStore('bc2_idea', reflexion.value)){
+      reflexionEstado.textContent = '✓ Idea guardada en tu navegador.';
+      toast('Idea guardada');
+    } else {
+      reflexionEstado.textContent = 'No se pudo guardar (almacenamiento no disponible).';
+    }
+  });
+
+  /* ---------- DIAGNÓSTICO INICIAL ---------- */
+  const diagData = [
+    {
+      q: '¿Cuál es la versión mínima de Python que establece la documentación actual de Flet?',
+      opts: ['Python 3.6', 'Python 3.8', 'Python 3.10 o superior', 'Python 2.7'],
+      correct: 2,
+      fb: 'Flet requiere Python 3.10 o superior. Para el libro se recomienda 3.12 o 3.13 por compatibilidad.'
+    },
+    {
+      q: '¿Para qué sirve un entorno virtual en Python?',
+      opts: [
+        'Para acelerar la ejecución del código',
+        'Para aislar las bibliotecas de cada proyecto',
+        'Para compilar aplicaciones Android',
+        'Para reemplazar a Thonny'
+      ],
+      correct: 1,
+      fb: 'Un entorno virtual aísla las bibliotecas de un proyecto para evitar conflictos de versiones entre proyectos.'
+    },
+    {
+      q: '¿Cuál es la diferencia entre Flet (biblioteca) y Flet CLI?',
+      opts: [
+        'Son lo mismo',
+        'La biblioteca se importa en el código; la CLI se usa desde la terminal',
+        'La CLI se importa en el código; la biblioteca se usa desde la terminal',
+        'Ninguna: ambos son editores'
+      ],
+      correct: 1,
+      fb: 'La biblioteca se importa con import flet; la CLI se usa con comandos como flet run o flet build.'
+    },
+    {
+      q: '¿Qué comando crea la estructura inicial de un proyecto Flet?',
+      opts: ['flet run', 'flet build', 'flet create', 'flet clean'],
+      correct: 2,
+      fb: 'flet create genera la estructura inicial del proyecto. flet run ejecuta, flet build compila y flet clean limpia.'
+    },
+    {
+      q: 'Si Thonny muestra ModuleNotFoundError al importar flet, ¿cuál es la causa más probable?',
+      opts: [
+        'Flet está dañado',
+        'Thonny usa un intérprete distinto al entorno donde se instaló Flet',
+        'Windows no es de 64 bits',
+        'Falta instalar Thonny'
+      ],
+      correct: 1,
+      fb: 'El error más común es que Thonny esté usando un intérprete diferente al entorno virtual donde se instaló Flet.'
+    }
+  ];
+
+  function renderDiagnostico(){
+    const cont = $('#diagPreguntas');
+    cont.innerHTML = '';
+    diagData.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.className = 'question';
+      div.innerHTML = `<h4>${i+1}. ${item.q}</h4>
+        <div class="options" role="radiogroup" aria-label="Pregunta ${i+1}">
+          ${item.opts.map((o, j) => `
+            <label class="opt">
+              <input type="radio" name="diag${i}" value="${j}">
+              <span>${o}</span>
+            </label>`).join('')}
+        </div>
+        <div class="feedback" id="diagFb${i}"></div>`;
+      cont.appendChild(div);
+    });
+    $('#diagFeedback').classList.remove('show');
+  }
+
+  function revisarDiagnostico(){
+    let respondidas = 0;
+    let correctas = 0;
+    diagData.forEach((item, i) => {
+      const selected = document.querySelector(`input[name="diag${i}"]:checked`);
+      const fb = $('#diagFb'+i);
+      fb.classList.remove('show','ok','bad');
+      if(!selected){ return; }
+      respondidas++;
+      const val = Number(selected.value);
+      const ok = val === item.correct;
+      if(ok) correctas++;
+      fb.textContent = (ok ? '✅ ' : '🔎 ') + item.fb;
+      fb.classList.add('show', ok ? 'ok' : 'bad');
+    });
+    const general = $('#diagFeedback');
+    general.classList.remove('show','ok','bad');
+    if(respondidas === 0){
+      general.textContent = 'Aún no has respondido ninguna pregunta. Elige una alternativa en cada pregunta y vuelve a intentar.';
+      general.classList.add('show','bad');
+      return;
+    }
+    let msg;
+    if(correctas <= 2){
+      msg = `Respondiste ${respondidas} de ${diagData.length}. Aciertos: ${correctas}. Tu punto de partida es inicial: el contenido te acompañará paso a paso. No es una nota, es un mapa.`;
+      general.classList.add('bad');
+    } else if(correctas <= 4){
+      msg = `Respondiste ${respondidas} de ${diagData.length}. Aciertos: ${correctas}. Tienes bases sólidas. Revisa las explicaciones de las preguntas falladas y avanza con confianza.`;
+      general.classList.add('ok');
+    } else {
+      msg = `Respondiste ${respondidas} de ${diagData.length}. Aciertos: ${correctas}. ¡Excelente punto de partida! Igual revisa los microaprendizajes para afianzar detalles.`;
+      general.classList.add('ok');
+    }
+    general.textContent = msg;
+    general.classList.add('show');
+  }
+
+  renderDiagnostico();
+  $('#btnDiagRevisar').addEventListener('click', revisarDiagnostico);
+  $('#btnDiagReiniciar').addEventListener('click', () => {
+    renderDiagnostico();
+    toast('Diagnóstico reiniciado');
+  });
+
+  /* ---------- EVALUACIÓN FORMATIVA ---------- */
+  const formativaData = [
+    {
+      q: '¿Qué comando verifica la versión de Python instalada?',
+      opts: ['python --version', 'pip install python', 'flet doctor', 'where thonny'],
+      correct: 0,
+      fb: 'python --version (o py --version) muestra la versión de Python instalada.'
+    },
+    {
+      q: '¿Qué comando crea un entorno virtual llamado venv?',
+      opts: ['python -m venv venv', 'pip install venv', 'flet create venv', 'python venv --new'],
+      correct: 0,
+      fb: 'python -m venv venv crea la carpeta venv con el intérprete y los paquetes aislados del proyecto.'
+    },
+    {
+      q: '¿Qué hace el comando flet doctor?',
+      opts: [
+        'Ejecuta la aplicación',
+        'Crea un proyecto',
+        'Revisa el entorno de desarrollo',
+        'Compila un APK'
+      ],
+      correct: 2,
+      fb: 'flet doctor revisa el entorno de desarrollo y muestra componentes disponibles o pendientes.'
+    }
+  ];
+
+  function renderFormativa(){
+    const cont = $('#formativaContenedor');
+    cont.innerHTML = '';
+    formativaData.forEach((item, i) => {
+      const div = document.createElement('div');
+      div.style.margin = '.9rem 0';
+      div.innerHTML = `<h4 style="margin:0 0 .5rem">${item.q}</h4>
+        <div class="options">
+          ${item.opts.map((o,j)=>`<label class="opt"><input type="radio" name="fmt${i}" value="${j}"><span>${o}</span></label>`).join('')}
+        </div>
+        <button class="btn small" type="button" data-fmt="${i}">Comprobar</button>
+        <div class="feedback" id="fmtFb${i}"></div>`;
+      cont.appendChild(div);
+    });
+    $$('#formativaContenedor button[data-fmt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.fmt);
+        const item = formativaData[i];
+        const selected = document.querySelector(`input[name="fmt${i}"]:checked`);
+        const fb = $('#fmtFb'+i);
+        fb.classList.remove('show','ok','bad');
+        if(!selected){
+          fb.textContent = 'Elige una alternativa antes de comprobar.';
+          fb.classList.add('show','bad');
+          return;
+        }
+        const ok = Number(selected.value) === item.correct;
+        fb.textContent = (ok ? '✅ ' : '🔎 ') + item.fb;
+        fb.classList.add('show', ok ? 'ok' : 'bad');
+      });
+    });
+  }
+  renderFormativa();
+
+  /* ---------- LABORATORIO 1: simulador de terminal ---------- */
+  const terminal = $('#labTerminal');
+  function appendLine(html){
+    const div = document.createElement('div');
+    div.className = 'line';
+    div.innerHTML = html;
+    terminal.appendChild(div);
+    terminal.scrollTop = terminal.scrollHeight;
+  }
+  function escapeHTML(s){
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function simularComando(cmd){
+    const c = cmd.trim().toLowerCase();
+    appendLine(`<span class="prompt">PS C:\\mi_proyecto&gt;</span> <span class="cmd">${escapeHTML(cmd)}</span>`);
+    if(c === 'python --version' || c === 'py --version'){
+      appendLine('<span class="ok">Python 3.12.7</span>');
+    } else if(c === 'where python' || c === 'where.exe python'){
+      appendLine('<span class="ok">C:\\mi_proyecto\\venv\\Scripts\\python.exe</span>');
+    } else if(c === 'python -m venv venv' || c === 'py -m venv venv'){
+      appendLine('<span class="ok">(Entorno virtual creado en .\\venv)</span>');
+    } else if(c === '.\\venv\\scripts\\activate.ps1' || c === 'activate'){
+      appendLine('<span class="ok">(venv) PS C:\\mi_proyecto&gt;</span>');
+    } else if(c === 'pip install flet'){
+      appendLine('<span class="ok">Collecting flet...</span>');
+      appendLine('<span class="ok">Successfully installed flet flet-cli flet-desktop flet-web</span>');
+    } else if(c === 'python -m pip install --upgrade pip' || c === 'pip install --upgrade pip'){
+      appendLine('<span class="ok">Requirement already satisfied: pip</span>');
+    } else if(c === 'flet --version'){
+      appendLine('<span class="ok">flet 0.x.x</span>');
+    } else if(c === 'flet doctor'){
+      appendLine('<span class="ok">[OK] Python 3.12.7</span>');
+      appendLine('<span class="ok">[OK] Flet 0.x.x</span>');
+      appendLine('<span class="ok">[--] Flutter SDK (pendiente para compilación Android)</span>');
+      appendLine('<span class="ok">[--] Android SDK (pendiente para compilación Android)</span>');
+    } else if(c === 'flet create mi_app' || c === 'flet create mi_app '){
+      appendLine('<span class="ok">Creating project mi_app...</span>');
+      appendLine('<span class="ok">Project created at C:\\mi_proyecto\\mi_app</span>');
+    } else if(c === 'flet run' || c === 'flet run main.py'){
+      appendLine('<span class="ok">Running app...</span>');
+    } else if(c === 'pip list'){
+      appendLine('<span class="ok">flet            0.x.x</span>');
+      appendLine('<span class="ok">flet-cli        0.x.x</span>');
+      appendLine('<span class="ok">flet-desktop    0.x.x</span>');
+      appendLine('<span class="ok">flet-web        0.x.x</span>');
+    } else if(c === 'import flet'){
+      appendLine('<span class="ok">(Esto se ejecuta dentro de Python o la Shell de Thonny, no en PowerShell)</span>');
+    } else if(c === ''){
+      appendLine('<span class="ok">Escribe un comando.</span>');
+    } else {
+      appendLine('<span class="ok">Comando no reconocido en este simulador. Prueba con: python --version, python -m venv venv, .\\venv\\Scripts\\Activate.ps1, pip install flet, flet --version, flet doctor, flet create mi_app.</span>');
+    }
+  }
+  $('#labRun').addEventListener('click', () => {
+    const cmd = $('#labCmd').value;
+    simularComando(cmd);
+    $('#labCmd').value = '';
+    $('#labCmd').focus();
+  });
+  $('#labCmd').addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ $('#labRun').click(); }
+  });
+  $('#labClear').addEventListener('click', () => {
+    terminal.innerHTML = '<div class="line"><span class="ok">Simulador listo. Escribe un comando.</span></div>';
+  });
+
+  /* ---------- LABORATORIO 2: checklist ---------- */
+  const checklistItems = [
+    'Verifiqué la versión de Windows (winver).',
+    'Confirmé que Windows es de 64 bits.',
+    'Comprobé la memoria RAM disponible.',
+    'Creé la carpeta de trabajo (por ejemplo, C:\\proyectos).',
+    'Instalé Python 3.10 o superior.',
+    'Activé "Add Python to PATH" durante la instalación.',
+    'Verifiqué python --version en PowerShell.',
+    'Instalé Thonny.',
+    'Configuré el idioma y la fuente de Thonny.',
+    'Creé un entorno virtual con python -m venv venv.',
+    'Activé el entorno virtual (.\\venv\\Scripts\\Activate.ps1).',
+    'Actualicé pip con python -m pip install --upgrade pip.',
+    'Instalé Flet con pip install flet.',
+    'Verifiqué Flet con flet --version y flet doctor.',
+    'Configuré Thonny para usar el intérprete del venv.',
+    'Creé un proyecto con flet create mi_app.',
+    'Abrí main.py en Thonny y lo ejecuté.',
+    'Importé flet en la Shell de Thonny sin errores.'
+  ];
+  function renderChecklist(){
+    const cont = $('#checklist');
+    cont.innerHTML = '';
+    checklistItems.forEach((txt, i) => {
+      const label = document.createElement('label');
+      label.className = 'opt';
+      label.style.marginBottom = '.45rem';
+      const saved = safeLoad('bc2_check_'+i) === '1';
+      label.innerHTML = `<input type="checkbox" data-check="${i}" ${saved ? 'checked' : ''}><span>${txt}</span>`;
+      cont.appendChild(label);
+    });
+    $$('#checklist input[type=checkbox]').forEach(cb => {
+      cb.addEventListener('change', () => {
+        const i = cb.dataset.check;
+        safeStore('bc2_check_'+i, cb.checked ? '1' : '0');
+        actualizarEstadoChecklist();
+      });
+    });
+    actualizarEstadoChecklist();
+  }
+  function actualizarEstadoChecklist(){
+    const total = checklistItems.length;
+    const done = $$('#checklist input[type=checkbox]').filter(c => c.checked).length;
+    const st = $('#checkEstado');
+    st.textContent = `Progreso: ${done} / ${total} pasos completados.`;
+    if(done === total){
+      st.textContent = `🎉 ¡Entorno completo! ${done} / ${total} pasos completados.`;
+      toast('¡Entorno Flet configurado!');
+    }
+  }
+  $('#checkReset').addEventListener('click', () => {
+    checklistItems.forEach((_, i) => safeStore('bc2_check_'+i, '0'));
+    renderChecklist();
+    toast('Lista reiniciada');
+  });
+  renderChecklist();
+
+  /* ---------- EVALUACIÓN LÚDICA FINAL ---------- */
+  const quizData = [
+    {
+      q: '¿Cuál es la versión mínima de Python requerida por Flet según el documento?',
+      opts: ['Python 3.6', 'Python 3.8', 'Python 3.10 o superior', 'Python 2.7'],
+      correct: 2,
+      fb: 'Flet requiere Python 3.10 o superior. Para el libro se recomienda 3.12 o 3.13 por su amplia compatibilidad.'
+    },
+    {
+      q: '¿Qué comando se utiliza para crear un entorno virtual en PowerShell?',
+      opts: ['pip install venv', 'python -m venv venv', 'flet create venv', 'python --venv'],
+      correct: 1,
+      fb: 'python -m venv venv crea la carpeta venv con el intérprete y los paquetes aislados del proyecto.'
+    },
+    {
+      q: 'Un estudiante instala Flet en la terminal, pero Thonny muestra ModuleNotFoundError. ¿Cuál es la causa más probable?',
+      opts: [
+        'Flet está corrupto',
+        'Thonny usa un intérprete distinto al entorno donde se instaló Flet',
+        'Windows no es de 64 bits',
+        'Thonny no soporta Flet'
+      ],
+      correct: 1,
+      fb: 'El error más común es que Thonny esté usando un intérprete diferente al entorno virtual donde se instaló Flet. Hay que configurar el intérprete del proyecto en Thonny.'
+    },
+    {
+      q: '¿Cuál es la diferencia entre Flet y Flet CLI?',
+      opts: [
+        'Son exactamente lo mismo',
+        'Flet es la biblioteca que se importa en el código; Flet CLI es la herramienta de comandos desde la terminal',
+        'Flet CLI se importa en el código; Flet es la herramienta de comandos',
+        'Flet es el editor y Flet CLI es el compilador'
+      ],
+      correct: 1,
+      fb: 'Flet es la biblioteca (import flet). Flet CLI es la herramienta de línea de comandos (flet run, flet build, flet create, flet doctor).'
+    },
+    {
+      q: 'Según el documento, ¿qué comando permite revisar el entorno de desarrollo y ver qué componentes están pendientes?',
+      opts: ['flet run', 'flet create', 'flet doctor', 'flet clean'],
+      correct: 2,
+      fb: 'flet doctor revisa el entorno de desarrollo. Es útil cuando posteriormente se instalan las herramientas para Android. Si aparece algún componente pendiente, no significa necesariamente que Flet no pueda ejecutarse en Windows.'
+    }
+  ];
+
+  let quizIdx = 0;
+  let quizPuntos = 0;
+  let quizRespondido = false;
+
+  function renderQuiz(){
+    const cont = $('#quizContenedor');
+    const item = quizData[quizIdx];
+    quizRespondido = false;
+    $('#quizProgresoTexto').textContent = `Pregunta ${quizIdx+1} de ${quizData.length}`;
+    $('#quizPuntosTexto').textContent = `Puntos: ${quizPuntos}`;
+    $('#quizBarra').style.width = ((quizIdx)/quizData.length*100) + '%';
+    $('#quizSiguiente').disabled = true;
+    $('#quizSiguiente').textContent = quizIdx === quizData.length - 1 ? 'Ver resultado' : 'Siguiente →';
+    cont.innerHTML = `
+      <div class="question">
+        <h4>${item.q}</h4>
+        <div class="options" role="radiogroup" aria-label="Pregunta ${quizIdx+1}">
+          ${item.opts.map((o,j)=>`
+            <label class="opt" data-opt="${j}">
+              <input type="radio" name="quiz${quizIdx}" value="${j}">
+              <span>${o}</span>
+            </label>`).join('')}
+        </div>
+        <div class="feedback" id="quizFb"></div>
+      </div>`;
+    $$(`input[name="quiz${quizIdx}"]`, cont).forEach(inp => {
+      inp.addEventListener('change', () => {
+        if(quizRespondido) return;
+        const val = Number(inp.value);
+        const ok = val === item.correct;
+        quizRespondido = true;
+        if(ok) quizPuntos++;
+        $('#quizPuntosTexto').textContent = `Puntos: ${quizPuntos}`;
+        $$('.opt', cont).forEach((lab, j) => {
+          const radio = lab.querySelector('input');
+          radio.disabled = true;
+          if(j === item.correct) lab.classList.add('correct');
+          if(j === val && !ok) lab.classList.add('wrong');
+        });
+        const fb = $('#quizFb');
+        fb.textContent = (ok ? '✅ ¡Correcto! ' : '🔎 No exactamente. ') + item.fb;
+        fb.classList.add('show', ok ? 'ok' : 'bad');
+        $('#quizSiguiente').disabled = false;
+      });
+    });
+  }
+
+  function siguienteQuiz(){
+    if(!quizRespondido) return;
+    if(quizIdx < quizData.length - 1){
+      quizIdx++;
+      renderQuiz();
+    } else {
+      mostrarResultado();
+    }
+  }
+
+  function mostrarResultado(){
+    $('#quizBarra').style.width = '100%';
+    const cont = $('#quizContenedor');
+    let msg;
+    if(quizPuntos === 5) msg = '¡Dominio excelente! Comprendiste requisitos, entornos virtuales, intérpretes y Flet CLI.';
+    else if(quizPuntos >= 4) msg = '¡Muy bien! Solo un detalle por afinar. Revisa el contenido y sigue configurando tu entorno.';
+    else if(quizPuntos >= 3) msg = 'Buen punto de partida. Relee las secciones correspondientes y vuelve a intentarlo.';
+    else msg = 'Este es un buen momento para repasar el contenido con calma. La perseverancia es parte del oficio.';
+    cont.innerHTML = `
+      <div class="result-box">
+        <div class="score">${quizPuntos} / ${quizData.length}</div>
+        <p style="color:var(--text);margin:.6rem 0">${msg}</p>
+        <p style="color:var(--muted);font-size:.9rem">Puedes reiniciar la evaluación para intentarlo de nuevo.</p>
+      </div>`;
+    $('#quizSiguiente').disabled = true;
+    $('#quizSiguiente').style.display = 'none';
+    $('#quizReiniciar').style.display = 'inline-flex';
+    $('#quizProgresoTexto').textContent = 'Evaluación completada';
+  }
+
+  $('#quizSiguiente').addEventListener('click', siguienteQuiz);
+  $('#quizReiniciar').addEventListener('click', () => {
+    quizIdx = 0; quizPuntos = 0; quizRespondido = false;
+    $('#quizSiguiente').style.display = 'inline-flex';
+    $('#quizReiniciar').style.display = 'none';
+    renderQuiz();
+    toast('Evaluación reiniciada');
+  });
+
+  renderQuiz();
+
+  /* ---------- DIARIO ---------- */
+  ['d1','d2','d3','d4'].forEach(id => {
+    const el = $('#'+id);
+    const saved = safeLoad('bc2_diary_'+id);
+    if(saved) el.value = saved;
+  });
+  $('#guardarDiario').addEventListener('click', () => {
+    let ok = true;
+    ['d1','d2','d3','d4'].forEach(id => {
+      if(!safeStore('bc2_diary_'+id, $('#'+id).value)) ok = false;
+    });
+    const st = $('#diarioEstado');
+    st.textContent = ok ? '✓ Diario guardado en tu navegador.' : 'No se pudo guardar (almacenamiento no disponible).';
+    toast(ok ? 'Diario guardado' : 'No se pudo guardar');
+  });
+
+})();
+</script>
+</body>
+</html>
