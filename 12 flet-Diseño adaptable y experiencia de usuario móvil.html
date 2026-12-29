@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle creativo · Diseño adaptable y UX móvil en Flet</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --surface:#121a2e;
+  --surface-2:#18223a;
+  --card:#1b2742;
+  --line:#2a3a5c;
+  --text:#e8eefc;
+  --muted:#a9b7d4;
+  --accent:#5b8cff;
+  --accent-2:#22d3ee;
+  --accent-3:#f59e0b;
+  --ok:#22c55e;
+  --bad:#ef4444;
+  --radius:16px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:
+    radial-gradient(1200px 600px at 10% -10%,rgba(91,140,255,.18),transparent 60%),
+    radial-gradient(900px 500px at 110% 10%,rgba(34,211,238,.12),transparent 55%),
+    var(--bg);
+  color:var(--text);font-family:var(--sans);line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent-2)}
+img{max-width:100%}
+.container{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* ===== Header ===== */
+header.top{
+  position:sticky;top:0;z-index:50;
+  background:rgba(11,16,32,.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{display:flex;align-items:center;gap:14px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
+.brand .logo{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;color:#06101f;font-weight:900;
+  box-shadow:0 6px 18px rgba(91,140,255,.45);
+}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.2px}
+.nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav a{
+  color:var(--muted);text-decoration:none;font-size:.86rem;padding:7px 11px;
+  border-radius:10px;border:1px solid transparent;transition:.2s;
+}
+.nav a:hover,.nav a:focus{color:var(--text);background:var(--surface-2);border-color:var(--line)}
+.menu-btn{display:none;margin-left:auto;background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:1.1rem;cursor:pointer}
+@media(max-width:900px){
+  .nav{display:none;position:absolute;top:60px;left:0;right:0;background:var(--surface);
+    border-bottom:1px solid var(--line);padding:12px;flex-direction:column}
+  .nav.open{display:flex}
+  .menu-btn{display:block}
+}
+
+/* ===== Progress bar ===== */
+#progressbar{position:fixed;top:0;left:0;height:3px;width:0;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));z-index:100;transition:width .1s}
+
+/* ===== Hero ===== */
+.hero{padding:64px 0 40px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent-2);border:1px solid var(--line);
+  background:var(--surface);padding:6px 12px;border-radius:999px}
+.hero h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;margin:16px 0 10px;font-weight:900}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+.hero .tagline{font-style:italic;color:var(--accent-3);margin-top:14px;font-size:.95rem}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;cursor:pointer;border:none;
+  padding:13px 22px;border-radius:12px;font-weight:700;font-size:.96rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#05101f;
+  box-shadow:0 10px 24px rgba(91,140,255,.35);transition:transform .15s,box-shadow .15s;
+  text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(91,140,255,.5)}
+.btn.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.secondary:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+.hero-art{
+  border-radius:22px;background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);padding:22px;box-shadow:var(--shadow);
+  display:grid;gap:12px;place-items:center;min-height:300px;
+}
+.hero-art .stack{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.hero-art .tile{
+  aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-size:1.7rem;
+  background:var(--card);border:1px solid var(--line);
+}
+.hero-art .tile:nth-child(1){background:linear-gradient(135deg,#1e3a8a,#2563eb)}
+.hero-art .tile:nth-child(2){background:linear-gradient(135deg,#0e7490,#22d3ee)}
+.hero-art .tile:nth-child(3){background:linear-gradient(135deg,#92400e,#f59e0b)}
+.hero-art .tile:nth-child(4){background:linear-gradient(135deg,#14532d,#22c55e)}
+.hero-art .tile:nth-child(5){background:linear-gradient(135deg,#4c1d95,#8b5cf6)}
+.hero-art .tile:nth-child(6){background:linear-gradient(135deg,#7f1d1d,#ef4444)}
+.hero-art .caption{color:var(--muted);font-size:.8rem;text-align:center}
+
+/* ===== Sections ===== */
+section{padding:44px 0;border-top:1px solid rgba(42,58,92,.55)}
+section h2{font-size:clamp(1.35rem,2.6vw,1.9rem);margin:0 0 6px;font-weight:850;display:flex;align-items:center;gap:12px}
+section h2 .num{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#05101f;font-weight:900;font-size:.9rem;flex:none;
+}
+.section-sub{color:var(--muted);margin:0 0 22px;max-width:80ch}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow);
+}
+.card h3{margin:0 0 8px;font-size:1.05rem}
+.card p{margin:.4rem 0;color:var(--muted)}
+.card ul,.card ol{margin:.4rem 0 .4rem 1.1rem;color:var(--muted)}
+.card li{margin:.25rem 0}
+
+/* ===== Micro-learning chips ===== */
+.chip{
+  display:block;border-radius:14px;padding:14px 16px;margin:14px 0;
+  border-left:5px solid var(--accent);background:var(--surface);
+}
+.chip .label{
+  display:inline-block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:800;margin-bottom:4px;color:var(--accent-2);
+}
+.chip.idea{border-left-color:var(--accent-2)}
+.chip.vida{border-left-color:var(--ok)}
+.chip.ojo{border-left-color:var(--bad)}
+.chip.piensa{border-left-color:#8b5cf6}
+.chip.conexion{border-left-color:var(--accent)}
+.chip.mentalidad{border-left-color:var(--accent-3)}
+.chip.reto{border-left-color:#f472b6}
+.chip.ojo .label{color:#fca5a5}
+.chip.vida .label{color:#86efac}
+.chip.piensa .label{color:#c4b5fd}
+.chip.mentalidad .label{color:#fcd34d}
+.chip.reto .label{color:#f9a8d4}
+.chip p{margin:0;color:var(--text);font-size:.95rem}
+
+/* ===== Code ===== */
+pre.code{
+  background:#070c18;border:1px solid var(--line);border-radius:12px;
+  padding:16px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.55;
+  color:#cfe0ff;margin:12px 0;
+}
+pre.code .c{color:#6b7fa8}
+pre.code .k{color:#7dd3fc}
+pre.code .s{color:#a5f3a0}
+pre.code .n{color:#fbbf24}
+code.inline{font-family:var(--mono);background:var(--surface-2);padding:2px 6px;border-radius:6px;font-size:.88em;color:#a5f3a0}
+
+/* ===== Tables ===== */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface-2);color:var(--text);font-weight:700;font-size:.84rem;letter-spacing:.02em}
+td{color:var(--muted)}
+tr:last-child td{border-bottom:none}
+
+/* ===== Accordion ===== */
+details{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  margin:10px 0;padding:0;overflow:hidden;
+}
+details summary{
+  cursor:pointer;padding:14px 16px;font-weight:700;color:var(--text);
+  list-style:none;display:flex;align-items:center;gap:10px;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{
+  content:"▸";color:var(--accent-2);font-size:1rem;transition:transform .2s;
+}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 16px;color:var(--muted)}
+details .body p{margin:.4rem 0}
+
+/* ===== Quiz ===== */
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.quiz-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.quiz-progress{font-size:.85rem;color:var(--muted)}
+.quiz-bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.quiz-bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+.q-title{font-size:1.08rem;font-weight:800;margin:0 0 12px}
+.q-options{display:grid;gap:10px}
+.q-opt{
+  text-align:left;background:var(--surface);border:1px solid var(--line);color:var(--text);
+  padding:13px 15px;border-radius:12px;cursor:pointer;font-size:.95rem;transition:.15s;
+  display:flex;align-items:center;gap:10px;
+}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:var(--surface-2)}
+.q-opt:disabled{cursor:not-allowed;opacity:.85}
+.q-opt .letter{
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;
+  background:var(--surface-2);border:1px solid var(--line);font-weight:800;font-size:.8rem;color:var(--muted);
+}
+.q-opt.correct{border-color:var(--ok);background:rgba(34,197,94,.12)}
+.q-opt.correct .letter{background:var(--ok);color:#052e16;border-color:var(--ok)}
+.q-opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.12)}
+.q-opt.wrong .letter{background:var(--bad);color:#fff;border-color:var(--bad)}
+.feedback{
+  margin-top:14px;padding:14px 16px;border-radius:12px;font-size:.93rem;
+  display:none;border:1px solid var(--line);background:var(--surface);
+}
+.feedback.show{display:block}
+.feedback.ok{border-color:var(--ok);background:rgba(34,197,94,.1)}
+.feedback.no{border-color:var(--bad);background:rgba(239,68,68,.1)}
+.feedback strong{display:block;margin-bottom:4px}
+.quiz-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.quiz-result{display:none;text-align:center;padding:10px 0}
+.quiz-result.show{display:block}
+.quiz-result .score{font-size:2.4rem;font-weight:900;background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+.quiz-result .msg{color:var(--muted);max-width:60ch;margin:0 auto 16px}
+.score-dots{display:flex;gap:8px;justify-content:center;margin:10px 0 18px}
+.score-dots i{width:14px;height:14px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line)}
+.score-dots i.on{background:var(--ok);border-color:var(--ok)}
+.score-dots i.off{background:var(--bad);border-color:var(--bad)}
+
+/* ===== Diagnostic ===== */
+.diag-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.diag-item p.q{font-weight:700;margin:0 0 8px}
+.diag-opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:6px 0;cursor:pointer;font-size:.92rem}
+.diag-opt:hover:not(:disabled){border-color:var(--accent)}
+.diag-opt:disabled{cursor:not-allowed}
+.diag-opt.ok{border-color:var(--ok);background:rgba(34,197,94,.12)}
+.diag-opt.no{border-color:var(--bad);background:rgba(239,68,68,.1)}
+.diag-fb{font-size:.88rem;margin-top:8px;padding:10px;border-radius:10px;background:var(--card);display:none}
+.diag-fb.show{display:block}
+.diag-summary{margin-top:14px;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:none}
+.diag-summary.show{display:block}
+
+/* ===== Lab ===== */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.lab-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.lab-layout{grid-template-columns:1fr}}
+.lab textarea{
+  width:100%;min-height:280px;background:#070c18;color:#cfe0ff;border:1px solid var(--line);
+  border-radius:12px;padding:14px;font-family:var(--mono);font-size:.82rem;line-height:1.5;resize:vertical;
+}
+.lab textarea:focus{outline:2px solid var(--accent);outline-offset:2px}
+.lab iframe{width:100%;min-height:340px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.lab-controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.lab-note{font-size:.85rem;color:var(--muted)}
+
+/* ===== Rubric ===== */
+.rubric td:first-child{font-weight:700;color:var(--text)}
+.rubric .lvl{font-weight:800;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.lvl.exc{color:#86efac}.lvl.sat{color:#7dd3fc}.lvl.pro{color:#fcd34d}.lvl.ini{color:#fca5a5}
+
+/* ===== Badges / mission ===== */
+.missions{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:16px 0}
+@media(max-width:820px){.missions{grid-template-columns:repeat(3,1fr)}}
+.mission{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;
+  font-size:.8rem;color:var(--muted);transition:.2s;
+}
+.mission .ic{font-size:1.4rem;display:block;margin-bottom:4px}
+.mission.done{border-color:var(--ok);color:var(--text);background:rgba(34,197,94,.1)}
+
+/* ===== Diary ===== */
+.diary textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:10px 12px;font-family:var(--sans);font-size:.92rem;resize:vertical;min-height:70px}
+.diary label{display:block;font-weight:700;margin:12px 0 6px;font-size:.93rem}
+
+/* ===== Teacher panel ===== */
+.teacher{background:linear-gradient(160deg,#101a33,#0d1526);border:1px dashed var(--accent);border-radius:var(--radius);padding:22px}
+.teacher h3{margin-top:0;color:var(--accent-2)}
+
+/* ===== Footer ===== */
+footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--muted);font-size:.88rem}
+footer .brandline{font-weight:800;color:var(--text);margin-bottom:4px}
+footer .foot-tag{font-style:italic;color:var(--accent-3);margin-bottom:6px}
+
+/* ===== Toast ===== */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--surface-2);border:1px solid var(--accent);color:var(--text);
+  padding:12px 20px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transition:.3s;z-index:200;font-size:.9rem}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+</style>
+</head>
+<body>
+
+<div id="progressbar" aria-hidden="true"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="top">
+  <div class="container top-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">B</div>
+      <div>
+        Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= PORTADA ================= -->
+<section id="portada" class="hero" style="border-top:none">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">Capítulo 12 · Flet para Android</span>
+      <h1>Diseño adaptable y <span>experiencia de usuario móvil</span></h1>
+      <p class="lead">
+        Una aplicación que se ve bien en un teléfono, en una tableta y en un computador no es
+        casualidad: es <strong>diseño adaptable</strong>. En este taller aprenderás a reorganizar tus
+        interfaces con <strong>ResponsiveRow</strong>, a usar puntos de ruptura, dimensiones flexibles,
+        áreas seguras y criterios de <strong>UX móvil</strong> para construir aplicaciones Flet cómodas,
+        accesibles y consistentes.
+      </p>
+      <p class="tagline">«Una aplicación no debe diseñarse pensando únicamente en una dimensión de pantalla.»</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px">
+        <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+        <a class="btn secondary" href="#laboratorio">Ir al laboratorio</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="stack">
+        <div class="tile">📱</div>
+        <div class="tile">📲</div>
+        <div class="tile">💻</div>
+        <div class="tile">🧭</div>
+        <div class="tile">👆</div>
+        <div class="tile">🎯</div>
+      </div>
+      <p class="caption">ResponsiveRow · Breakpoints · SafeArea · UX · Táctil · Navegación</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OBJETIVO ================= -->
+<section id="objetivo">
+  <div class="container">
+    <h2><span class="num">1</span> Objetivo de aprendizaje</h2>
+    <div class="card">
+      <p style="color:var(--text);font-size:1.02rem">
+        Diseñar y construir una aplicación educativa en Flet que reorganice automáticamente sus
+        componentes según el espacio disponible, aplicando <code class="inline">ResponsiveRow</code>,
+        puntos de ruptura, dimensiones flexibles, <code class="inline">SafeArea</code>, navegación móvil
+        y criterios de experiencia de usuario (simplicidad, consistencia, claridad, retroalimentación,
+        prevención de errores y accesibilidad), con el fin de ofrecer una experiencia de uso adecuada en
+        teléfonos, tabletas y computadores, fortaleciendo el pensamiento crítico, la creatividad, la
+        autonomía y la responsabilidad en el diseño de interfaces para el bachillerato ecuatoriano.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPETENCIA ================= -->
+<section id="competencia">
+  <div class="container">
+    <h2><span class="num">2</span> Competencia a desarrollar</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Competencia observable</h3>
+        <p>
+          El estudiante <strong>diseña, implementa y explica</strong> una interfaz Flet adaptable que
+          reorganiza sus tarjetas y secciones según el ancho disponible, utilizando <code class="inline">ResponsiveRow</code>
+          con puntos de ruptura, dimensiones flexibles (<code class="inline">expand</code>, <code class="inline">max_width</code>),
+          <code class="inline">SafeArea</code> y navegación móvil con <code class="inline">NavigationBar</code> y
+          <code class="inline">AppBar</code>, aplicando criterios de UX y accesibilidad, y justificando sus
+          decisiones de diseño con base en el espacio real y no en el nombre del dispositivo.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Dimensiones integradas</h3>
+        <ul>
+          <li><strong>Conceptual:</strong> diseño fijo, fluido, responsivo y adaptativo; breakpoints; UX móvil.</li>
+          <li><strong>Técnica:</strong> <code class="inline">ResponsiveRow</code>, <code class="inline">Row</code>, <code class="inline">Column</code>, <code class="inline">Container</code>, <code class="inline">SafeArea</code>, <code class="inline">NavigationBar</code>, <code class="inline">AppBar</code>.</li>
+          <li><strong>Práctica:</strong> construcción de tarjetas adaptables y estructura de proyecto.</li>
+          <li><strong>Resolución de problemas:</strong> dimensiones fijas que rompen la interfaz, orientación, zonas no seguras.</li>
+          <li><strong>Ética digital:</strong> accesibilidad, prevención de errores y respeto por el usuario.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVACIÓN ================= -->
+<section id="activacion">
+  <div class="container">
+    <h2><span class="num">3</span> Activación de conocimientos previos</h2>
+    <p class="section-sub">Antes de programar, conecta el tema con tu realidad.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>📖 Una historia para comenzar</h3>
+        <p>
+          En un colegio de Ambato, un equipo de estudiantes creó una aplicación Flet con tres tarjetas
+          de cursos. En el computador del laboratorio se veía perfecta: tres columnas, todo alineado.
+          Cuando la instalaron en el celular de una compañera, las tarjetas se salían de la pantalla y
+          el botón quedaba cortado. La aplicación «funcionaba», pero <strong>no se adaptaba</strong>.
+          Cambiar unas pocas propiedades y usar <code class="inline">ResponsiveRow</code> resolvió el problema:
+          ahora en el teléfono las tarjetas se apilan, en la tableta se muestran de dos en dos y en el
+          computador vuelven a las tres columnas.
+        </p>
+      </div>
+      <div class="card">
+        <h3>🤔 Situación contextualizada</h3>
+        <p>
+          Imagina que tu aplicación de refuerzo académico será usada por estudiantes de tu colegio en
+          sus propios celulares, algunos con pantallas pequeñas y otros con tabletas. ¿Cómo harías para
+          que todos puedan leer, tocar los botones y navegar sin confusiones? ¿Qué cambiarías según el
+          espacio disponible?
+        </p>
+      </div>
+    </div>
+    <div class="chip piensa">
+      <span class="label">Piensa un momento</span>
+      <p>
+        <strong>Pregunta detonante:</strong> ¿Qué pasaría si diseñaras toda tu aplicación con
+        <code class="inline">width=600</code> en cada contenedor? ¿Cómo se vería en un teléfono de 360 px
+        de ancho? ¿Y si el usuario gira el dispositivo?
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section id="diagnostico">
+  <div class="container">
+    <h2><span class="num">4</span> Diagnóstico inicial</h2>
+    <p class="section-sub">
+      No es una calificación: es un punto de partida. Responde con sinceridad; recibirás retroalimentación
+      inmediata en cada pregunta.
+    </p>
+    <div class="quiz" id="diag">
+      <div id="diagItems"></div>
+      <div class="diag-summary" id="diagSummary" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTENIDO ================= -->
+<section id="contenido">
+  <div class="container">
+    <h2><span class="num">5</span> Contenido y construcción del conocimiento</h2>
+    <p class="section-sub">Recorre los conceptos fundamentales del capítulo. Cada bloque incluye definición, explicación, ejemplos y advertencias.</p>
+
+    <div class="missions" id="missions" aria-label="Misiones de aprendizaje">
+      <div class="mission" data-m="1"><span class="ic">🔍</span>Descubre</div>
+      <div class="mission" data-m="2"><span class="ic">🧭</span>Explora</div>
+      <div class="mission" data-m="3"><span class="ic">🧪</span>Experimenta</div>
+      <div class="mission" data-m="4"><span class="ic">🧩</span>Resuelve</div>
+      <div class="mission" data-m="5"><span class="ic">🛠️</span>Construye</div>
+      <div class="mission" data-m="6"><span class="ic">🏁</span>Demuestra</div>
+    </div>
+
+    <!-- 12.1 y 12.3 -->
+    <details open>
+      <summary>12.1 · 12.3 — ¿Qué es el diseño adaptable? Diseño fijo, fluido, responsivo y adaptativo</summary>
+      <div class="body">
+        <p>
+          Las aplicaciones móviles se utilizan en dispositivos con características muy diferentes: un
+          teléfono tiene una pantalla relativamente pequeña, una tableta dispone de mayor espacio y un
+          computador puede aprovechar una ventana mucho más amplia. Por eso, una aplicación
+          <strong>no debe diseñarse pensando únicamente en una dimensión de pantalla</strong>.
+        </p>
+        <p>
+          El <strong>diseño adaptable (responsive design)</strong> permite que los componentes cambien su
+          distribución y dimensiones de acuerdo con el espacio disponible. Flet proporciona controles de
+          distribución que facilitan esta tarea: <code class="inline">ResponsiveRow</code>, <code class="inline">Row</code>,
+          <code class="inline">Column</code>, <code class="inline">Container</code> y <code class="inline">SafeArea</code>;
+          además, permite desarrollar interfaces adaptativas que ajustan determinados controles al sistema
+          operativo donde se ejecuta la aplicación.
+        </p>
+        <p>
+          Ejemplo: una aplicación educativa puede presentar tres tarjetas de cursos de la siguiente manera:
+        </p>
+        <ul>
+          <li><strong>Teléfono:</strong> una tarjeta debajo de otra.</li>
+          <li><strong>Tableta:</strong> dos tarjetas por fila.</li>
+          <li><strong>Computador:</strong> tres tarjetas por fila.</li>
+        </ul>
+        <p>El contenido sigue siendo el mismo; lo que cambia es su distribución.</p>
+
+        <h4>12.3.1 · Diseño fijo</h4>
+        <p>Utiliza dimensiones determinadas para los controles y contenedores.</p>
+<pre class="code">ft.Container(
+    width=<span class="n">350</span>,
+    height=<span class="n">200</span>,
+    content=ft.Text(<span class="s">"Contenido"</span>)
+)</pre>
+        <p>Puede funcionar en una pantalla determinada, pero presentar problemas cuando el espacio disponible es menor.</p>
+
+        <h4>12.3.2 · Diseño fluido</h4>
+        <p>Utiliza el espacio disponible para ajustar las dimensiones de los componentes.</p>
+<pre class="code">ft.Container(
+    expand=<span class="k">True</span>,
+    content=ft.Text(<span class="s">"Contenido"</span>)
+)</pre>
+        <p>El contenedor ocupa el espacio disponible que le proporciona su elemento padre.</p>
+
+        <h4>12.3.3 · Diseño responsivo</h4>
+        <p>Reorganiza los componentes cuando cambian las dimensiones de la pantalla:</p>
+        <ul>
+          <li>En teléfonos utiliza una columna.</li>
+          <li>En tabletas presenta dos columnas.</li>
+          <li>En computadores presenta tres o más columnas.</li>
+        </ul>
+        <p>Flet permite implementar este comportamiento mediante <code class="inline">ResponsiveRow</code> y sus puntos de ruptura.</p>
+
+        <h4>12.3.4 · Diseño adaptativo</h4>
+        <p>Modifica determinados aspectos de la interfaz según la plataforma donde se ejecuta la aplicación. Por ejemplo, algunos controles pueden presentar una apariencia de estilo Material en Android y una apariencia de estilo Cupertino en dispositivos Apple. Flet permite activar este comportamiento mediante la propiedad <code class="inline">adaptive</code>.</p>
+        <div class="chip idea">
+          <span class="label">Idea clave</span>
+          <p>Fijo = dimensiones determinadas. Fluido = ocupa el espacio del padre. Responsivo = reorganiza según el ancho. Adaptativo = cambia según la plataforma.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12.4 -->
+    <details>
+      <summary>12.4 — Características de los dispositivos móviles</summary>
+      <div class="body">
+        <h4>12.4.1 · Teléfonos inteligentes</h4>
+        <p>Pantallas relativamente pequeñas, normalmente en orientación vertical. Características principales:</p>
+        <ul>
+          <li>Espacio horizontal limitado.</li>
+          <li>Interacción mediante los dedos.</li>
+          <li>Uso frecuente del teclado virtual.</li>
+          <li>Cambios de orientación.</li>
+          <li>Diferentes resoluciones y densidades de pantalla.</li>
+          <li>Presencia de barras del sistema operativo.</li>
+        </ul>
+        <p>Se recomienda utilizar estructuras sencillas, controles accesibles y desplazamiento vertical cuando sea necesario.</p>
+
+        <h4>12.4.2 · Tabletas</h4>
+        <p>Ofrecen mayor espacio de visualización. Permiten:</p>
+        <ul>
+          <li>Presentar varias columnas.</li>
+          <li>Mostrar tarjetas en paralelo.</li>
+          <li>Distribuir formularios en secciones.</li>
+          <li>Incorporar paneles laterales.</li>
+          <li>Presentar más información simultáneamente.</li>
+        </ul>
+
+        <h4>12.4.3 · Computadores</h4>
+        <p>Aprovechan ventanas amplias y dispositivos de entrada como teclado y ratón. Se pueden utilizar:</p>
+        <ul>
+          <li>Menús laterales.</li>
+          <li>Tablas extensas.</li>
+          <li>Paneles de información.</li>
+          <li>Varias columnas.</li>
+          <li>Áreas de trabajo más amplias.</li>
+        </ul>
+
+        <h4>12.4.4 · Comparación de dispositivos</h4>
+        <table>
+          <thead><tr><th>Característica</th><th>Teléfono</th><th>Tableta</th><th>Computador</th></tr></thead>
+          <tbody>
+            <tr><td>Espacio horizontal</td><td>Reducido</td><td>Medio o amplio</td><td>Amplio</td></tr>
+            <tr><td>Distribución habitual</td><td>Una columna</td><td>Dos columnas</td><td>Varias columnas</td></tr>
+            <tr><td>Interacción</td><td>Táctil</td><td>Táctil o periféricos</td><td>Ratón y teclado</td></tr>
+            <tr><td>Navegación</td><td>Simplificada</td><td>Combinada</td><td>Menús y paneles</td></tr>
+            <tr><td>Formularios</td><td>Verticales</td><td>Por secciones</td><td>Varias columnas posibles</td></tr>
+            <tr><td>Contenido</td><td>Prioritario</td><td>Ampliado</td><td>Extenso</td></tr>
+          </tbody>
+        </table>
+        <div class="chip ojo">
+          <span class="label">Ojo con esto</span>
+          <p>Estas características son orientativas. La distribución definitiva debe depender del <strong>espacio real disponible</strong>, no solamente del nombre del dispositivo.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12.5 -->
+    <details>
+      <summary>12.5 — Diseño responsivo con ResponsiveRow</summary>
+      <div class="body">
+        <p>
+          <code class="inline">ResponsiveRow</code> es uno de los controles más importantes de Flet para construir
+          interfaces adaptables. Organiza los componentes mediante una <strong>cuadrícula virtual de doce columnas</strong>.
+          Cada componente puede ocupar una cantidad determinada de columnas mediante la propiedad <code class="inline">col</code>.
+        </p>
+
+        <h4>12.5.1 · Sintaxis básica</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    contenido = ft.ResponsiveRow(
+        controls=[
+            ft.Container(
+                content=ft.Text(<span class="s">"Sección 1"</span>),
+                bgcolor=ft.Colors.BLUE_100,
+                col=<span class="n">6</span>
+            ),
+            ft.Container(
+                content=ft.Text(<span class="s">"Sección 2"</span>),
+                bgcolor=ft.Colors.GREEN_100,
+                col=<span class="n">6</span>
+            )
+        ]
+    )
+    page.add(contenido)
+
+ft.run(main)</pre>
+        <p>Cada sección ocupa seis de las doce columnas; ambas pueden distribuirse en una misma fila cuando existe suficiente espacio.</p>
+
+        <h4>12.5.2 · La propiedad col</h4>
+        <table>
+          <thead><tr><th>Valor</th><th>Distribución</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">col=12</code></td><td>Ocupa todo el ancho disponible</td></tr>
+            <tr><td><code class="inline">col=6</code></td><td>Ocupa la mitad</td></tr>
+            <tr><td><code class="inline">col=4</code></td><td>Ocupa un tercio</td></tr>
+            <tr><td><code class="inline">col=3</code></td><td>Ocupa una cuarta parte</td></tr>
+          </tbody>
+        </table>
+<pre class="code">ft.ResponsiveRow(
+    controls=[
+        ft.Container(content=ft.Text(<span class="s">"Contenido A"</span>), col=<span class="n">4</span>),
+        ft.Container(content=ft.Text(<span class="s">"Contenido B"</span>), col=<span class="n">4</span>),
+        ft.Container(content=ft.Text(<span class="s">"Contenido C"</span>), col=<span class="n">4</span>)
+    ]
+)</pre>
+
+        <h4>12.5.3 · Distribución mediante puntos de ruptura</h4>
+        <p>Un punto de ruptura es un ancho de referencia a partir del cual se modifica la distribución de la interfaz. Puntos de ruptura predeterminados para <code class="inline">ResponsiveRow</code>:</p>
+        <table>
+          <thead><tr><th>Punto de ruptura</th><th>Ancho de referencia</th></tr></thead>
+          <tbody>
+            <tr><td>XS</td><td>Menor que 576 px</td></tr>
+            <tr><td>SM</td><td>Desde 576 px</td></tr>
+            <tr><td>MD</td><td>Desde 768 px</td></tr>
+            <tr><td>LG</td><td>Desde 992 px</td></tr>
+            <tr><td>XL</td><td>Desde 1200 px</td></tr>
+            <tr><td>XXL</td><td>Desde 1400 px</td></tr>
+          </tbody>
+        </table>
+        <p>Estos valores corresponden a la configuración predeterminada y pueden modificarse mediante la propiedad <code class="inline">breakpoints</code> de <code class="inline">ResponsiveRow</code>.</p>
+
+        <h4>12.5.4 · Ejemplo de distribución adaptable</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    <span class="k">def</span> crear_tarjeta(titulo, color):
+        <span class="k">return</span> ft.Container(
+            padding=<span class="n">20</span>, bgcolor=color, border_radius=<span class="n">12</span>,
+            content=ft.Text(titulo, size=<span class="n">18</span>, weight=ft.FontWeight.BOLD)
+        )
+
+    contenido = ft.ResponsiveRow(
+        controls=[
+            ft.Container(
+                content=crear_tarjeta(<span class="s">"Programación"</span>, ft.Colors.BLUE_100),
+                col={
+                    ft.ResponsiveRowBreakpoint.XS: <span class="n">12</span>,
+                    ft.ResponsiveRowBreakpoint.MD: <span class="n">6</span>,
+                    ft.ResponsiveRowBreakpoint.LG: <span class="n">4</span>
+                }
+            ),
+            ft.Container(
+                content=crear_tarjeta(<span class="s">"Bases de datos"</span>, ft.Colors.GREEN_100),
+                col={
+                    ft.ResponsiveRowBreakpoint.XS: <span class="n">12</span>,
+                    ft.ResponsiveRowBreakpoint.MD: <span class="n">6</span>,
+                    ft.ResponsiveRowBreakpoint.LG: <span class="n">4</span>
+                }
+            ),
+            ft.Container(
+                content=crear_tarjeta(<span class="s">"Aplicaciones móviles"</span>, ft.Colors.ORANGE_100),
+                col={
+                    ft.ResponsiveRowBreakpoint.XS: <span class="n">12</span>,
+                    ft.ResponsiveRowBreakpoint.MD: <span class="n">6</span>,
+                    ft.ResponsiveRowBreakpoint.LG: <span class="n">4</span>
+                }
+            )
+        ],
+        spacing=<span class="n">12</span>, run_spacing=<span class="n">12</span>
+    )
+    page.add(contenido)
+
+ft.run(main)</pre>
+        <p>Distribución resultante: XS una tarjeta por fila; MD dos columnas cuando el espacio lo permita; LG tres columnas.</p>
+        <div class="chip ojo">
+          <span class="label">Ojo con esto</span>
+          <p>Los puntos de ruptura describen el <strong>espacio disponible para la cuadrícula</strong>. No identifican directamente el modelo del dispositivo.</p>
+        </div>
+        <div class="chip conexion">
+          <span class="label">Conexión digital</span>
+          <p>Esta lógica de 12 columnas es la misma que usan marcos web como Bootstrap y sistemas de diseño móvil: si la comprendes en Flet, la reconocerás en muchas otras herramientas.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12.6 y 12.7 -->
+    <details>
+      <summary>12.6 · 12.7 — Distribución horizontal/vertical y dimensiones flexibles</summary>
+      <div class="body">
+        <h4>12.6.1 · Row</h4>
+<pre class="code">ft.Row(
+    controls=[
+        ft.Icon(ft.Icons.HOME), ft.Text(<span class="s">"Inicio"</span>),
+        ft.Icon(ft.Icons.SETTINGS), ft.Text(<span class="s">"Configuración"</span>)
+    ],
+    spacing=<span class="n">10</span>
+)</pre>
+        <p>Apropiado para barras de herramientas, botones relacionados, iconos y etiquetas, encabezados y elementos en paralelo.</p>
+
+        <h4>12.6.2 · Column</h4>
+<pre class="code">ft.Column(
+    controls=[
+        ft.Text(<span class="s">"Nombre"</span>),
+        ft.TextField(label=<span class="s">"Introduce tu nombre"</span>),
+        ft.Text(<span class="s">"Correo"</span>),
+        ft.TextField(label=<span class="s">"Introduce tu correo"</span>)
+    ],
+    spacing=<span class="n">12</span>
+)</pre>
+        <p>Apropiado para formularios móviles, menús verticales, listas, secciones de contenido y pantallas de registro.</p>
+
+        <h4>12.6.3 · Combinación de Row y Column</h4>
+<pre class="code">ft.Column(
+    controls=[
+        ft.Row(controls=[ft.Icon(ft.Icons.SCHOOL), ft.Text(<span class="s">"Aula Digital"</span>)]),
+        ft.Text(<span class="s">"Bienvenido"</span>),
+        ft.Row(
+            controls=[
+                ft.Button(content=<span class="s">"Cursos"</span>),
+                ft.Button(content=<span class="s">"Perfil"</span>)
+            ],
+            wrap=<span class="k">True</span>
+        )
+    ],
+    spacing=<span class="n">15</span>
+)</pre>
+        <p><code class="inline">wrap=True</code> permite que los componentes de una fila pasen a otra línea cuando el espacio horizontal es insuficiente.</p>
+
+        <h4>12.7 · Dimensiones flexibles</h4>
+        <p>Un error frecuente es asignar dimensiones fijas a todos los controles:</p>
+<pre class="code">ft.Container(width=<span class="n">600</span>, height=<span class="n">300</span>)  <span class="c"># puede ser demasiado ancho para un teléfono</span></pre>
+
+        <h5>Propiedad expand</h5>
+<pre class="code">ft.Container(
+    expand=<span class="k">True</span>,
+    bgcolor=ft.Colors.BLUE_100,
+    content=ft.Text(<span class="s">"Contenido adaptable"</span>)
+)</pre>
+
+        <h5>Propiedades min_width y max_width</h5>
+<pre class="code">ft.Container(
+    width=<span class="n">700</span>,
+    max_width=<span class="n">760</span>,
+    content=ft.Text(<span class="s">"Contenido centrado y limitado"</span>)
+)</pre>
+        <p>También se pueden usar <code class="inline">min_width</code>, <code class="inline">min_height</code> y <code class="inline">max_height</code>. Estas propiedades permiten controlar las dimensiones sin calcular manualmente el tamaño de la ventana cada vez que cambia.</p>
+
+        <h4>12.7.3 · Contenido con ancho máximo</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    contenido = ft.Column(
+        controls=[
+            ft.Text(<span class="s">"Mi aplicación educativa"</span>, size=<span class="n">24</span>, weight=ft.FontWeight.BOLD),
+            ft.Text(<span class="s">"Este contenido no superará el ancho máximo establecido."</span>)
+        ],
+        width=<span class="n">760</span>
+    )
+    page.add(
+        ft.Container(
+            alignment=ft.Alignment.TOP_CENTER,
+            content=ft.Container(max_width=<span class="n">760</span>, padding=<span class="n">20</span>, content=contenido)
+        )
+    )
+
+ft.run(main)</pre>
+        <p>Esta técnica evita que los textos se extiendan excesivamente en pantallas grandes.</p>
+        <div class="chip idea">
+          <span class="label">Idea clave</span>
+          <p>Antes de fijar un <code class="inline">width</code>, pregúntate: ¿qué pasa si la pantalla es más pequeña? Prefiere <code class="inline">expand</code> y <code class="inline">max_width</code>.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12.8 y 12.9 -->
+    <details>
+      <summary>12.8 · 12.9 — Orientación de pantalla y áreas seguras con SafeArea</summary>
+      <div class="body">
+        <h4>12.8.1 · Orientación vertical</h4>
+        <p>Es la más habitual en aplicaciones de uso cotidiano. Se recomienda:</p>
+        <ul>
+          <li>Utilizar una columna principal.</li>
+          <li>Presentar los formularios verticalmente.</li>
+          <li>Colocar las acciones principales en lugares visibles.</li>
+          <li>Evitar demasiadas columnas.</li>
+          <li>Permitir desplazamiento cuando sea necesario.</li>
+        </ul>
+
+        <h4>12.8.2 · Orientación horizontal</h4>
+        <p>Ofrece mayor espacio en el eje vertical y horizontal, según las dimensiones del dispositivo. Puede utilizarse para visualización de gráficos, reproducción de videos, presentaciones, paneles de información e interfaces de consulta.</p>
+
+        <h4>12.8.3 · Diseñar sin depender de una orientación</h4>
+        <p>Una buena práctica es permitir que la interfaz se reorganice según el espacio disponible, en lugar de depender de dimensiones rígidas. <code class="inline">ResponsiveRow</code> facilita esta tarea. La aplicación debe probarse en ambas orientaciones para comprobar que botones, textos y campos continúen siendo accesibles.</p>
+
+        <h4>12.9 · Áreas seguras con SafeArea</h4>
+        <p>Los dispositivos móviles tienen elementos del sistema operativo que pueden ocupar parte de la pantalla: barra de estado, indicadores de navegación, cámaras y recortes de pantalla, bordes especiales y zonas reservadas para gestos. El control <code class="inline">SafeArea</code> permite colocar contenido dentro de una región segura, evitando que se superponga con esos elementos.</p>
+<pre class="code">ft.SafeArea(content=ft.Text(<span class="s">"Contenido protegido"</span>))</pre>
+
+        <h4>12.9.2 · Ejemplo completo</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    contenido = ft.SafeArea(
+        expand=<span class="k">True</span>,
+        content=ft.Container(
+            padding=<span class="n">20</span>,
+            content=ft.Column(
+                controls=[
+                    ft.Text(<span class="s">"Aplicación móvil"</span>, size=<span class="n">24</span>),
+                    ft.Text(<span class="s">"Contenido dentro del área segura."</span>)
+                ]
+            )
+        )
+    )
+    page.add(contenido)
+
+ft.run(main)</pre>
+
+        <h4>12.9.3 · Configurar los márgenes seguros</h4>
+        <p>Se pueden controlar las zonas que deben evitarse mediante propiedades como:</p>
+        <ul>
+          <li><code class="inline">avoid_intrusions_top</code></li>
+          <li><code class="inline">avoid_intrusions_bottom</code></li>
+          <li><code class="inline">avoid_intrusions_left</code></li>
+          <li><code class="inline">avoid_intrusions_right</code></li>
+          <li><code class="inline">minimum_padding</code></li>
+        </ul>
+<pre class="code">ft.SafeArea(
+    minimum_padding=<span class="n">10</span>,
+    content=ft.Text(<span class="s">"Contenido de la aplicación"</span>)
+)</pre>
+        <div class="chip vida">
+          <span class="label">En la vida real</span>
+          <p>Si tu aplicación se usa en teléfonos con cámara frontal o gestos de navegación, <code class="inline">SafeArea</code> evita que el título quede tapado por la barra de estado o que el botón inferior quede debajo del indicador de gestos.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12.10 -->
+    <details>
+      <summary>12.10 — Interfaces adaptativas según la plataforma</summary>
+      <div class="body">
+        <p>Flet permite utilizar una misma base de código para desarrollar interfaces que se ajustan a las características de diferentes sistemas operativos. La propiedad <code class="inline">adaptive</code> puede utilizarse en la página y en controles compatibles.</p>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    page.adaptive = <span class="k">True</span>
+    page.add(
+        ft.Text(<span class="s">"Aplicación adaptable"</span>, size=<span class="n">24</span>),
+        ft.Checkbox(label=<span class="s">"Activar notificaciones"</span>, adaptive=<span class="k">True</span>)
+    )
+
+ft.run(main)</pre>
+        <p>Cuando un control admite esta propiedad, Flet puede presentar una implementación visual apropiada para la plataforma: algunos controles usan estilo Material o Cupertino según el sistema operativo.</p>
+        <div class="chip ojo">
+          <span class="label">Ojo con esto</span>
+          <p>No todos los controles tienen una variante visual específica. La propiedad <code class="inline">adaptive</code> debe utilizarse en los controles que la admiten.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12.11 -->
+    <details>
+      <summary>12.11 — Experiencia de usuario móvil (UX)</summary>
+      <div class="body">
+        <p>La <strong>experiencia de usuario (UX)</strong> comprende las percepciones y sensaciones que experimenta una persona al utilizar una aplicación. Una buena experiencia no depende exclusivamente de la apariencia visual: también considera facilidad de aprendizaje, eficiencia, claridad, accesibilidad y satisfacción durante el uso.</p>
+
+        <h4>12.11.1 · Simplicidad</h4>
+        <p>La interfaz debe presentar únicamente los elementos necesarios para realizar una tarea:</p>
+        <ul>
+          <li>Evitar información innecesaria.</li>
+          <li>Utilizar etiquetas claras.</li>
+          <li>Organizar los controles por secciones.</li>
+          <li>Mantener una estructura coherente.</li>
+          <li>Evitar menús demasiado complejos.</li>
+        </ul>
+
+        <h4>12.11.2 · Consistencia</h4>
+        <ul>
+          <li>Los botones principales deben conservar un estilo uniforme.</li>
+          <li>Los iconos deben mantener significados consistentes.</li>
+          <li>Los títulos deben utilizar una jerarquía tipográfica.</li>
+          <li>Los colores deben representar estados de manera coherente.</li>
+        </ul>
+
+        <h4>12.11.3 · Claridad</h4>
+        <ul>
+          <li>Utilizar títulos descriptivos.</li>
+          <li>Presentar instrucciones breves.</li>
+          <li>Identificar los campos de entrada.</li>
+          <li>Mostrar mensajes comprensibles.</li>
+          <li>Evitar abreviaturas poco conocidas.</li>
+        </ul>
+
+        <h4>12.11.4 · Retroalimentación</h4>
+        <p>Una aplicación debe informar al usuario cuando realiza una acción:</p>
+        <ul>
+          <li>Confirmar que un registro se completó.</li>
+          <li>Indicar que una operación está en proceso.</li>
+          <li>Mostrar advertencias cuando falta información.</li>
+          <li>Informar cuando no existe conexión.</li>
+          <li>Comunicar si una búsqueda no encontró resultados.</li>
+        </ul>
+        <p>La retroalimentación evita que el usuario tenga dudas sobre el resultado de sus acciones.</p>
+
+        <h4>12.11.5 · Prevención de errores</h4>
+        <ul>
+          <li>Validar los campos obligatorios.</li>
+          <li>Limitar los valores permitidos.</li>
+          <li>Solicitar confirmación para acciones importantes.</li>
+          <li>Utilizar opciones de selección cuando sea apropiado.</li>
+          <li>Presentar instrucciones junto a los campos.</li>
+        </ul>
+
+        <h4>12.11.6 · Accesibilidad</h4>
+        <ul>
+          <li>Utilizar tamaños de texto legibles.</li>
+          <li>Mantener un contraste suficiente.</li>
+          <li>No transmitir información únicamente mediante colores.</li>
+          <li>Incorporar descripciones semánticas.</li>
+          <li>Evitar controles demasiado pequeños.</li>
+          <li>Mantener un orden lógico de navegación.</li>
+          <li>Utilizar mensajes claros y comprensibles.</li>
+        </ul>
+        <div class="chip idea">
+          <span class="label">Idea clave</span>
+          <p>Una interfaz bonita que nadie entiende no es una buena interfaz. La UX se demuestra cuando el usuario completa su tarea sin dudar.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12.12 -->
+    <details>
+      <summary>12.12 — Diseño para interacción táctil</summary>
+      <div class="body">
+        <p>Las aplicaciones Android se utilizan principalmente mediante gestos y toques sobre la pantalla; por eso sus controles deben ser cómodos de utilizar.</p>
+
+        <h4>12.12.1 · Tamaño de los controles</h4>
+        <p>Como referencia de diseño móvil, se recomienda considerar áreas de interacción cercanas a <strong>48 × 48 píxeles lógicos</strong> para controles táctiles habituales. Esta referencia debe ajustarse al contexto y a las recomendaciones de accesibilidad de cada plataforma.</p>
+
+        <h4>12.12.2 · Separación entre botones</h4>
+        <p>Los botones que ejecutan acciones diferentes deben mantener una separación suficiente para reducir pulsaciones accidentales.</p>
+
+        <h4>12.12.3 · Botones claramente identificados</h4>
+        <p>Es preferible utilizar etiquetas como: Guardar, Cancelar, Continuar, Buscar, Registrar, Volver. Cuando se utiliza un icono sin texto, se debe proporcionar una descripción accesible y, cuando corresponda, una ayuda contextual.</p>
+
+        <h4>12.12.4 · Evitar acciones difíciles</h4>
+        <p>No es conveniente colocar funciones importantes en zonas difíciles de alcanzar ni exigir movimientos demasiado precisos. La navegación debe facilitar las tareas más frecuentes.</p>
+        <div class="chip mentalidad">
+          <span class="label">Mentalidad de programador</span>
+          <p>Diseñar para el dedo es diseñar para la persona. Antes de publicar, prueba tu aplicación usando solo una mano y con el pulgar.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12.13 -->
+    <details>
+      <summary>12.13 — Navegación móvil: NavigationBar, NavigationDrawer y AppBar</summary>
+      <div class="body">
+        <p>La navegación permite desplazarse entre las diferentes secciones de una aplicación. En dispositivos móviles es conveniente utilizar estructuras sencillas y consistentes. Flet dispone de controles como <code class="inline">NavigationBar</code>, <code class="inline">NavigationDrawer</code> y <code class="inline">AppBar</code>.</p>
+
+        <h4>12.13.1 · NavigationBar</h4>
+        <p>Permite presentar las secciones principales mediante una barra de navegación. Es apropiada para aplicaciones con pocas secciones principales y acceso frecuente a ellas.</p>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    <span class="k">def</span> cambiar_seccion(e):
+        seccion = e.control.selected_index
+        contenido.value = [<span class="s">"Página de inicio"</span>, <span class="s">"Mis cursos"</span>, <span class="s">"Mi perfil"</span>][seccion]
+        page.update()
+
+    contenido = ft.Text(<span class="s">"Página de inicio"</span>, size=<span class="n">24</span>)
+
+    page.navigation_bar = ft.NavigationBar(
+        selected_index=<span class="n">0</span>,
+        on_change=cambiar_seccion,
+        destinations=[
+            ft.NavigationBarDestination(icon=ft.Icons.HOME, label=<span class="s">"Inicio"</span>),
+            ft.NavigationBarDestination(icon=ft.Icons.BOOK, label=<span class="s">"Cursos"</span>),
+            ft.NavigationBarDestination(icon=ft.Icons.PERSON, label=<span class="s">"Perfil"</span>)
+        ]
+    )
+    page.add(contenido)
+
+ft.run(main)</pre>
+        <p>Este ejemplo modifica el contenido textual según la sección seleccionada. En una aplicación completa, cada opción podría mostrar una pantalla diferente.</p>
+
+        <h4>12.13.2 · NavigationDrawer</h4>
+        <p>Permite presentar un menú lateral con diferentes opciones. Es útil cuando la aplicación contiene más secciones de las que conviene mostrar en una barra inferior.</p>
+
+        <h4>12.13.3 · AppBar</h4>
+        <p>Permite presentar una barra superior que puede contener título, icono de navegación, acciones, botones y menús.</p>
+<pre class="code">page.appbar = ft.AppBar(
+    title=ft.Text(<span class="s">"Aula Digital"</span>),
+    actions=[
+        ft.IconButton(icon=ft.Icons.NOTIFICATIONS),
+        ft.IconButton(icon=ft.Icons.SETTINGS)
+    ]
+)</pre>
+        <p>La combinación de una barra superior y una barra de navegación inferior permite crear una estructura clara para aplicaciones móviles.</p>
+        <div class="chip reto">
+          <span class="label">Reto rápido</span>
+          <p>¿Qué control usarías si tu aplicación tuviera 8 secciones principales? ¿Por qué no conviene una <code class="inline">NavigationBar</code> con tantas opciones?</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 12.14 -->
+    <details>
+      <summary>12.14 — Pruebas de usabilidad</summary>
+      <div class="body">
+        <p>Una aplicación no debe considerarse terminada únicamente porque el código se ejecuta sin errores. También es necesario comprobar que las personas puedan utilizarla correctamente.</p>
+
+        <h4>12.14.1 · Pruebas de navegación</h4>
+        <p>Comprobar si el usuario puede identificar las secciones, encontrar las opciones principales, regresar a una pantalla anterior, comprender los botones y completar una tarea sin confusión.</p>
+
+        <h4>12.14.2 · Pruebas de adaptación</h4>
+        <p>Comprobar la presentación en pantalla pequeña, mediana, grande y en orientación vertical y horizontal.</p>
+
+        <h4>12.14.3 · Pruebas de accesibilidad</h4>
+        <p>Comprobar legibilidad de textos, contraste de colores, claridad de mensajes, descripciones de iconos e imágenes y facilidad de interacción con los controles.</p>
+
+        <h4>12.14.4 · Pruebas de rendimiento</h4>
+        <p>Comprobar tiempo de inicio, velocidad de respuesta, desplazamiento de pantallas, carga de imágenes, comportamiento con conexiones lentas y consumo de recursos.</p>
+      </div>
+    </details>
+
+    <!-- 12.15 -->
+    <details>
+      <summary>12.15 — Proyecto práctico: Aula Digital Adaptable</summary>
+      <div class="body">
+        <p>El objetivo es construir una interfaz que presente contenidos educativos mediante tarjetas y que reorganice automáticamente su distribución según el ancho disponible. La aplicación incluirá: encabezado, título y descripción, tarjetas de áreas de aprendizaje, iconos, botones interactivos, barra de navegación inferior, áreas seguras y distribución adaptable.</p>
+
+        <h4>12.15.1 · Estructura del proyecto</h4>
+<pre class="code">AulaDigitalAdaptable/
+│
+└── main.py</pre>
+
+        <h4>12.15.2 · Código completo</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    <span class="c"># CONFIGURACIÓN GENERAL</span>
+    page.title = <span class="s">"Aula Digital Adaptable"</span>
+    page.theme_mode = ft.ThemeMode.LIGHT
+    page.adaptive = <span class="k">True</span>
+    page.padding = <span class="n">0</span>
+    page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+
+    <span class="c"># ÁREA DE CONTENIDO</span>
+    contenido = ft.Column(spacing=<span class="n">15</span>, scroll=ft.ScrollMode.AUTO, expand=<span class="k">True</span>)
+
+    <span class="c"># FUNCIÓN PARA CREAR TARJETAS</span>
+    <span class="k">def</span> crear_tarjeta(titulo, descripcion, icono, color):
+        <span class="k">def</span> abrir(e):
+            page.open(ft.SnackBar(content=ft.Text(f<span class="s">"Seleccionaste: {titulo}"</span>)))
+        <span class="k">return</span> ft.Card(
+            content=ft.Container(
+                padding=<span class="n">18</span>,
+                content=ft.Column(
+                    controls=[
+                        ft.Icon(icono, size=<span class="n">42</span>, color=color),
+                        ft.Text(titulo, size=<span class="n">19</span>, weight=ft.FontWeight.BOLD),
+                        ft.Text(descripcion, size=<span class="n">14</span>),
+                        ft.Button(content=<span class="s">"Explorar"</span>, icon=ft.Icons.ARROW_FORWARD, on_click=abrir)
+                    ],
+                    spacing=<span class="n">12</span>
+                )
+            )
+        )
+
+    <span class="c"># CONTENIDO PRINCIPAL</span>
+    <span class="k">def</span> mostrar_inicio():
+        contenido.controls.clear()
+        contenido.controls.extend([
+            ft.Container(
+                padding=<span class="n">15</span>,
+                content=ft.Column(
+                    controls=[
+                        ft.Text(<span class="s">"Bienvenido a Aula Digital"</span>, size=<span class="n">25</span>,
+                                weight=ft.FontWeight.BOLD, color=ft.Colors.BLUE_900),
+                        ft.Text(<span class="s">"Explora los recursos y contenidos de aprendizaje disponibles."</span>)
+                    ],
+                    spacing=<span class="n">8</span>
+                )
+            ),
+            ft.ResponsiveRow(
+                controls=[
+                    ft.Container(
+                        content=crear_tarjeta(<span class="s">"Programación"</span>,
+                            <span class="s">"Aprende lógica y programación utilizando Python."</span>,
+                            ft.Icons.CODE, ft.Colors.BLUE),
+                        col={
+                            ft.ResponsiveRowBreakpoint.XS: <span class="n">12</span>,
+                            ft.ResponsiveRowBreakpoint.MD: <span class="n">6</span>,
+                            ft.ResponsiveRowBreakpoint.LG: <span class="n">4</span>
+                        }
+                    ),
+                    ft.Container(
+                        content=crear_tarjeta(<span class="s">"Bases de datos"</span>,
+                            <span class="s">"Organiza y administra información estructurada."</span>,
+                            ft.Icons.STORAGE, ft.Colors.GREEN),
+                        col={
+                            ft.ResponsiveRowBreakpoint.XS: <span class="n">12</span>,
+                            ft.ResponsiveRowBreakpoint.MD: <span class="n">6</span>,
+                            ft.ResponsiveRowBreakpoint.LG: <span class="n">4</span>
+                        }
+                    ),
+                    ft.Container(
+                        content=crear_tarjeta(<span class="s">"Aplicaciones móviles"</span>,
+                            <span class="s">"Desarrolla aplicaciones con Python y Flet."</span>,
+                            ft.Icons.PHONE_ANDROID, ft.Colors.ORANGE),
+                        col={
+                            ft.ResponsiveRowBreakpoint.XS: <span class="n">12</span>,
+                            ft.ResponsiveRowBreakpoint.MD: <span class="n">6</span>,
+                            ft.ResponsiveRowBreakpoint.LG: <span class="n">4</span>
+                        }
+                    )
+                ],
+                spacing=<span class="n">12</span>, run_spacing=<span class="n">12</span>
+            )
+        ])
+        page.update()
+
+    <span class="c"># OTRAS SECCIONES</span>
+    <span class="k">def</span> mostrar_cursos():
+        contenido.controls.clear()
+        contenido.controls.append(
+            ft.Column(
+                controls=[
+                    ft.Text(<span class="s">"Mis cursos"</span>, size=<span class="n">25</span>, weight=ft.FontWeight.BOLD),
+                    ft.Text(<span class="s">"Aquí se presentarán los cursos disponibles para el estudiante."</span>),
+                    ft.Icon(ft.Icons.BOOK, size=<span class="n">70</span>, color=ft.Colors.BLUE)
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=<span class="n">15</span>
+            )
+        )
+        page.update()
+
+    <span class="c"># (Continúa con mostrar_perfil, barra de navegación y SafeArea)</span></pre>
+        <div class="chip reto">
+          <span class="label">Reto rápido</span>
+          <p>Observa el diccionario <code class="inline">col</code> de cada tarjeta. ¿Qué pasaría si cambiaras <code class="inline">XS: 12</code> por <code class="inline">XS: 6</code>? ¿Cómo se vería en un teléfono de 360 px?</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= LABORATORIO ================= -->
+<section id="laboratorio">
+  <div class="container">
+    <h2><span class="num">6</span> Laboratorio práctico</h2>
+    <p class="section-sub">
+      Un entorno seguro para experimentar con la cuadrícula de 12 columnas y los puntos de ruptura.
+      El código se ejecuta aislado en un iframe; no se usa <code class="inline">eval</code> ni se ejecuta
+      código en el contexto principal.
+    </p>
+
+    <div class="lab">
+      <h3 style="margin-top:0">🧪 Laboratorio: simulación de ResponsiveRow</h3>
+      <p class="lab-note">
+        Objetivo: modificar los valores <code class="inline">col</code> por punto de ruptura y observar cómo
+        se reorganizan las tarjetas según el ancho disponible. Cambia los valores en el objeto
+        <code class="inline">COL</code> y ejecuta. También puedes cambiar el ancho de la vista con el control
+        deslizante.
+      </p>
+      <div class="lab-layout">
+        <div>
+          <label for="labCode" class="sr-only">Código editable del laboratorio</label>
+          <textarea id="labCode" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label class="sr-only">Resultado visual del laboratorio</label>
+          <iframe id="labFrame" sandbox="allow-same-origin" title="Resultado del laboratorio"></iframe>
+        </div>
+      </div>
+      <div class="lab-controls">
+        <button class="btn" id="labRun">▶ Ejecutar</button>
+        <button class="btn secondary" id="labReset">↺ Restablecer</button>
+        <button class="btn secondary" id="labPhone">📱 Simular teléfono</button>
+        <button class="btn secondary" id="labTablet">📲 Simular tableta</button>
+        <button class="btn secondary" id="labDesktop">💻 Simular computador</button>
+      </div>
+      <div class="chip piensa">
+        <span class="label">Preguntas de análisis</span>
+        <p>1) ¿Por qué las tarjetas se apilan en XS y se distribuyen en MD y LG? 2) ¿Qué diferencia hay entre cambiar el ancho de la ventana y cambiar el modelo del dispositivo? 3) ¿Cómo aplicarías <code class="inline">SafeArea</code> en esta simulación para evitar que el contenido quede debajo de la barra del sistema?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESAFÍO ================= -->
+<section id="desafio">
+  <div class="container">
+    <h2><span class="num">7</span> Desafío integrador</h2>
+    <div class="card">
+      <h3>🚀 Proyecto: «Mi aula digital adaptable»</h3>
+      <p><strong>Problema:</strong> Los estudiantes de tu colegio usan la aplicación en celulares, tabletas y computadores. La versión actual tiene dimensiones fijas y se rompe en pantallas pequeñas.</p>
+      <p><strong>Objetivo:</strong> Rediseñar la aplicación con <code class="inline">ResponsiveRow</code>, puntos de ruptura, dimensiones flexibles, <code class="inline">SafeArea</code> y navegación móvil, aplicando criterios de UX.</p>
+      <p><strong>Producto esperado:</strong> Aplicación Flet con encabezado (<code class="inline">AppBar</code>), al menos 4 tarjetas de áreas de aprendizaje que se apilen en teléfono, se muestren de dos en dos en tableta y de tres en tres en computador, barra de navegación inferior (<code class="inline">NavigationBar</code>), contenido dentro de <code class="inline">SafeArea</code> y retroalimentación al pulsar cada tarjeta.</p>
+      <h4>Instrucciones</h4>
+      <ol style="color:var(--muted)">
+        <li>Configura <code class="inline">page.adaptive = True</code> y <code class="inline">page.padding = 0</code>.</li>
+        <li>Envuelve el contenido principal en <code class="inline">ft.SafeArea</code>.</li>
+        <li>Crea una función reutilizable <code class="inline">crear_tarjeta</code>.</li>
+        <li>Usa un diccionario <code class="inline">col</code> con puntos XS, MD y LG.</li>
+        <li>Incorpora <code class="inline">NavigationBar</code> con al menos tres secciones.</li>
+        <li>Añade <code class="inline">AppBar</code> con título y una acción.</li>
+        <li>Evita <code class="inline">width</code> fijos en los contenedores principales; usa <code class="inline">expand</code> y <code class="inline">max_width</code>.</li>
+        <li>Prueba la aplicación en orientación vertical y horizontal.</li>
+      </ol>
+      <h4>Requisitos técnicos</h4>
+      <ul style="color:var(--muted)">
+        <li>Código Flet semántico y comentado.</li>
+        <li>Uso correcto de <code class="inline">ResponsiveRow</code>, <code class="inline">Row</code>, <code class="inline">Column</code>, <code class="inline">Container</code>.</li>
+        <li>Retroalimentación al usuario (<code class="inline">SnackBar</code> o mensaje visible).</li>
+        <li>Controles táctiles de al menos 48 × 48 px lógicos.</li>
+      </ul>
+      <h4>Evidencias</h4>
+      <ul style="color:var(--muted)">
+        <li>Código fuente completo con comentarios.</li>
+        <li>Capturas en teléfono, tableta y computador (o simulaciones de ancho).</li>
+        <li>Breve informe: decisiones de diseño, puntos de ruptura elegidos y criterios de UX aplicados.</li>
+      </ul>
+      <h4>Preguntas de reflexión</h4>
+      <ul style="color:var(--muted)">
+        <li>¿Qué problema de UX resolvió el uso de <code class="inline">ResponsiveRow</code>?</li>
+        <li>¿Qué error encontraste al probar en pantalla pequeña y cómo lo solucionaste?</li>
+        <li>¿Cómo aplicarías este conocimiento en una aplicación para un emprendimiento familiar?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN ================= -->
+<section id="evaluacion">
+  <div class="container">
+    <h2><span class="num">8</span> Evaluación lúdica final</h2>
+    <p class="section-sub">Cinco preguntas. Una sola respuesta correcta por pregunta. Retroalimentación inmediata y opción de reiniciar.</p>
+    <div class="quiz" id="quiz">
+      <div class="quiz-head">
+        <div class="quiz-progress" id="quizProgress">Pregunta 1 de 5</div>
+        <div class="quiz-progress" id="quizScore">Puntuación: 0</div>
+      </div>
+      <div class="quiz-bar"><i id="quizBar"></i></div>
+
+      <div id="quizBody">
+        <p class="q-title" id="qTitle"></p>
+        <div class="q-options" id="qOptions"></div>
+        <div class="feedback" id="qFeedback" role="status" aria-live="polite"></div>
+        <div class="quiz-actions">
+          <button class="btn" id="qNext" disabled>Avanzar ▸</button>
+        </div>
+      </div>
+
+      <div class="quiz-result" id="quizResult" role="status" aria-live="polite">
+        <div class="score-dots" id="scoreDots"></div>
+        <div class="score" id="finalScore">0 / 5</div>
+        <p class="msg" id="finalMsg"></p>
+        <button class="btn" id="qRestart">↺ Reiniciar evaluación</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RÚBRICA ================= -->
+<section id="rubrica">
+  <div class="container">
+    <h2><span class="num">9</span> Rúbrica de evaluación por competencias</h2>
+    <p class="section-sub">Orienta la mejora. Los porcentajes pueden adaptarse al proyecto.</p>
+    <table class="rubric">
+      <thead>
+        <tr>
+          <th>Criterio</th>
+          <th class="lvl exc">Excelente</th>
+          <th class="lvl sat">Satisfactorio</th>
+          <th class="lvl pro">En proceso</th>
+          <th class="lvl ini">Inicial</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Comprensión conceptual (20 %)</td>
+          <td>Distingue diseño fijo, fluido, responsivo y adaptativo; explica breakpoints y UX con precisión.</td>
+          <td>Explica los conceptos principales con algún vacío menor.</td>
+          <td>Reconoce conceptos aislados sin relacionarlos.</td>
+          <td>Presenta confusiones conceptuales básicas.</td>
+        </tr>
+        <tr>
+          <td>Aplicación técnica (30 %)</td>
+          <td>Implementa ResponsiveRow, SafeArea, NavigationBar y dimensiones flexibles correctamente.</td>
+          <td>Implementa la mayoría con detalles por corregir.</td>
+          <td>Implementa parcialmente con errores de propiedades o estructura.</td>
+          <td>No logra integrar los controles básicos.</td>
+        </tr>
+        <tr>
+          <td>Resolución de problemas (20 %)</td>
+          <td>Anticipa problemas de orientación y pantallas pequeñas; resuelve de forma autónoma.</td>
+          <td>Resuelve la mayoría de problemas con apoyo puntual.</td>
+          <td>Resuelve algunos problemas con guía constante.</td>
+          <td>No identifica ni resuelve los fallos.</td>
+        </tr>
+        <tr>
+          <td>Creatividad e innovación (15 %)</td>
+          <td>Propone soluciones propias y contextualizadas a su realidad.</td>
+          <td>Incorpora mejoras pertinentes.</td>
+          <td>Reproduce ejemplos con cambios mínimos.</td>
+          <td>No evidencia aportes propios.</td>
+        </tr>
+        <tr>
+          <td>Responsabilidad y presentación (15 %)</td>
+          <td>Aplica criterios de accesibilidad, consistencia y documentación clara.</td>
+          <td>Cumple la mayoría de las normas de organización y UX.</td>
+          <td>Cumple parcialmente.</td>
+          <td>No respeta la organización ni los criterios de UX.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= CIERRE ================= -->
+<section id="cierre">
+  <div class="container">
+    <h2><span class="num">10</span> Cierre pedagógico</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>🧠 Síntesis conceptual</h3>
+        <ul>
+          <li>El diseño adaptable reorganiza los componentes según el espacio disponible.</li>
+          <li>Fijo, fluido, responsivo y adaptativo son estrategias diferentes.</li>
+          <li><code class="inline">ResponsiveRow</code> usa una cuadrícula de 12 columnas y puntos de ruptura (XS, SM, MD, LG, XL, XXL).</li>
+          <li>Los breakpoints describen el espacio disponible, no el modelo del dispositivo.</li>
+          <li><code class="inline">Row</code>, <code class="inline">Column</code> y <code class="inline">wrap=True</code> organizan los elementos.</li>
+          <li><code class="inline">expand</code>, <code class="inline">min_width</code> y <code class="inline">max_width</code> evitan dimensiones rígidas.</li>
+          <li><code class="inline">SafeArea</code> protege el contenido de las barras del sistema.</li>
+          <li>La UX móvil integra simplicidad, consistencia, claridad, retroalimentación, prevención de errores y accesibilidad.</li>
+          <li>La interacción táctil exige controles cómodos y bien separados.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🌱 Habilidades desarrolladas</h3>
+        <ul>
+          <li>Diseño de interfaces adaptables.</li>
+          <li>Selección de puntos de ruptura.</li>
+          <li>Uso de dimensiones flexibles.</li>
+          <li>Navegación móvil con <code class="inline">NavigationBar</code> y <code class="inline">AppBar</code>.</li>
+          <li>Aplicación de criterios de UX y accesibilidad.</li>
+          <li>Pruebas de usabilidad y adaptación.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="chip mentalidad" style="margin-top:20px">
+      <span class="label">Mensaje inspirador</span>
+      <p>
+        Una buena aplicación no se mide por lo que se ve en tu computador, sino por lo que siente la
+        persona que la usa en su propio dispositivo. Diseña con empatía, prueba con humildad y mejora
+        con perseverancia. <strong>Aprender. Experimentar. Reflexionar. Crear.</strong>
+      </p>
+    </div>
+
+    <div class="card diary" style="margin-top:18px">
+      <h3>📓 Diario de aprendizaje (opcional)</h3>
+      <p style="color:var(--muted);font-size:.9rem">Tus respuestas se guardan solo en este dispositivo y no se envían a ningún servidor.</p>
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" placeholder="Escribe tu reflexión..."></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2"></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3"></textarea>
+      <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d4"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL DOCENTE ================= -->
+<section id="docente">
+  <div class="container">
+    <h2><span class="num">11</span> Recursos de apoyo para el docente</h2>
+    <div class="teacher">
+      <h3>Orientaciones metodológicas</h3>
+      <p>Propósito: desarrollar competencias en diseño adaptable y UX móvil con Flet, promoviendo la organización del espacio, la accesibilidad y la empatía con el usuario. Recomendaciones: acompañar la experimentación con cambios de ancho de ventana, fomentar la prueba en dispositivos reales cuando sea posible y reflexionar sobre errores de diseño.</p>
+      <h3>Planificación sugerida</h3>
+      <ul>
+        <li>Sesión 1: diseño fijo, fluido, responsivo y adaptativo; características de dispositivos (45 min).</li>
+        <li>Sesión 2: <code class="inline">ResponsiveRow</code>, <code class="inline">col</code> y puntos de ruptura (45 min).</li>
+        <li>Sesión 3: <code class="inline">Row</code>, <code class="inline">Column</code>, dimensiones flexibles, orientación y <code class="inline">SafeArea</code> (45 min).</li>
+        <li>Sesión 4: UX móvil, interacción táctil, navegación y proyecto práctico (45 min).</li>
+      </ul>
+      <h3>Evaluación</h3>
+      <p>Rúbrica por competencias, evidencias del desafío integrador y evaluación lúdica final.</p>
+      <h3>Adaptaciones</h3>
+      <p>Para estudiantes que requieren mayor acompañamiento: proporcionar el código base del proyecto y guiar paso a paso. Para conectividad limitada: trabajar con el laboratorio local sin recursos remotos y priorizar la simulación de anchos en el navegador.</p>
+      <h3>Extensiones</h3>
+      <p>Conectar con los capítulos de imágenes y recursos multimedia (capítulo 11) y con el empaquetado para Android. Proponer una prueba de usabilidad con compañeros de otro curso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="brandline">Bucle creativo</div>
+    <div class="foot-tag">Taller diseñado con el corazón de un docente y la mente de un programador.</div>
+    <div>Diseñado por: Edwin Méndez J.</div>
+    <div style="margin-top:8px;font-size:.8rem">Aprender · Experimentar · Reflexionar · Crear</div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   UTILIDADES
+============================================================ */
+const $ = (s, ctx=document) => ctx.querySelector(s);
+const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ============================================================
+   PROGRESO DE LECTURA + MENÚ
+============================================================ */
+const progressbar = $('#progressbar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight);
+  progressbar.style.width = (scrolled*100) + '%';
+}, {passive:true});
+
+const menuBtn = $('#menuBtn');
+const nav = $('#nav');
+menuBtn.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+$$('#nav a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open');
+  menuBtn.setAttribute('aria-expanded','false');
+}));
+
+/* ============================================================
+   DIAGNÓSTICO INICIAL (4 preguntas, sin calificación punitiva)
+============================================================ */
+const diagData = [
+  {
+    q: '¿Qué hace ResponsiveRow de forma predeterminada?',
+    options: [
+      'Crea una cuadrícula virtual de doce columnas.',
+      'Aplica colores automáticos a los controles.',
+      'Convierte la aplicación en web.',
+      'Elimina los márgenes de la página.'
+    ],
+    correct: 0,
+    fbOk: 'Exacto. ResponsiveRow organiza los componentes en una cuadrícula virtual de doce columnas.',
+    fbNo: 'Revisa 12.5: ResponsiveRow utiliza una cuadrícula virtual de doce columnas.'
+  },
+  {
+    q: '¿Qué significa col=6 en un control dentro de ResponsiveRow?',
+    options: [
+      'Que ocupa todo el ancho disponible.',
+      'Que ocupa la mitad del ancho disponible.',
+      'Que ocupa una cuarta parte.',
+      'Que ocupa una tercera parte.'
+    ],
+    correct: 1,
+    fbOk: 'Correcto. col=6 ocupa la mitad de las doce columnas.',
+    fbNo: 'Revisa 12.5.2: col=12 todo el ancho, col=6 la mitad, col=4 un tercio, col=3 una cuarta parte.'
+  },
+  {
+    q: '¿Para qué sirve SafeArea en una aplicación móvil?',
+    options: [
+      'Para cambiar el color de fondo de la página.',
+      'Para colocar contenido dentro de una región segura y evitar superposiciones con elementos del sistema.',
+      'Para ordenar las tarjetas en columnas.',
+      'Para reproducir videos.'
+    ],
+    correct: 1,
+    fbOk: 'Muy bien. SafeArea evita que el contenido se superponga con barras de estado, indicadores de navegación y recortes de pantalla.',
+    fbNo: 'Revisa 12.9: SafeArea coloca el contenido dentro de una región segura.'
+  },
+  {
+    q: '¿Cuál de estos principios pertenece a la experiencia de usuario móvil?',
+    options: [
+      'Asignar width=600 a todos los contenedores.',
+      'Mostrar la mayor cantidad de información posible en una sola pantalla.',
+      'Proporcionar retroalimentación cuando el usuario realiza una acción.',
+      'Ocultar los botones principales para simplificar.'
+    ],
+    correct: 2,
+    fbOk: 'Correcto. La retroalimentación es un principio de UX: informa al usuario sobre el resultado de sus acciones.',
+    fbNo: 'Revisa 12.11.4: la retroalimentación informa al usuario cuando realiza una acción.'
+  }
+];
+
+const diagItems = $('#diagItems');
+const diagSummary = $('#diagSummary');
+let diagCorrect = 0;
+let diagAnswered = 0;
+
+diagData.forEach((item, i) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'diag-item';
+  const p = document.createElement('p');
+  p.className = 'q';
+  p.textContent = `${i+1}. ${item.q}`;
+  wrap.appendChild(p);
+
+  const fb = document.createElement('div');
+  fb.className = 'diag-fb';
+  fb.setAttribute('role','status');
+
+  item.options.forEach((opt, j) => {
+    const btn = document.createElement('button');
+    btn.className = 'diag-opt';
+    btn.type = 'button';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      const ok = j === item.correct;
+      $$('.diag-opt', wrap).forEach(b => b.disabled = true);
+      if (ok) {
+        btn.classList.add('ok');
+        fb.textContent = '✔ ' + item.fbOk;
+        fb.style.borderLeft = '4px solid var(--ok)';
+        diagCorrect++;
+      } else {
+        btn.classList.add('no');
+        const correctBtn = $$('.diag-opt', wrap)[item.correct];
+        correctBtn.classList.add('ok');
+        fb.textContent = '✘ ' + item.fbNo;
+        fb.style.borderLeft = '4px solid var(--bad)';
+      }
+      fb.classList.add('show');
+      diagAnswered++;
+      if (diagAnswered === diagData.length) showDiagSummary();
+    });
+    wrap.appendChild(btn);
+  });
+
+  wrap.appendChild(fb);
+  diagItems.appendChild(wrap);
+});
+
+function showDiagSummary(){
+  diagSummary.classList.add('show');
+  let msg = '';
+  if (diagCorrect === diagData.length) {
+    msg = '🌟 ¡Excelente! Ya dominas los conceptos básicos. Recorre el contenido para profundizar y luego intenta el laboratorio.';
+  } else if (diagCorrect >= diagData.length/2) {
+    msg = '👍 Buen punto de partida. Revisa los conceptos que fallaron en la sección de contenido: son la base de este capítulo.';
+  } else {
+    msg = '🌱 Estás comenzando. No te preocupes: el contenido te guiará paso a paso. Lee con calma y vuelve a intentarlo cuando quieras.';
+  }
+  diagSummary.innerHTML = `<strong>Resultado del diagnóstico: ${diagCorrect} de ${diagData.length}</strong><p style="margin:6px 0 0;color:var(--muted)">${msg}</p>`;
+}
+
+/* ============================================================
+   MISIONES (gamificación)
+============================================================ */
+function markMission(n){
+  const el = $(`.mission[data-m="${n}"]`);
+  if (el) el.classList.add('done');
+}
+markMission(1);
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if (y > 900) markMission(2);
+  if (y > 1800) markMission(3);
+  if (y > 2800) markMission(4);
+  if (y > 3800) markMission(5);
+  if (y > 4600) markMission(6);
+}, {passive:true});
+
+/* ============================================================
+   LABORATORIO: simulación de ResponsiveRow en iframe aislado
+============================================================ */
+const labTemplate = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#eef3ff;padding:16px;color:#0f172a}
+  .marco{
+    max-width:100%;margin:0 auto;background:#fff;border-radius:16px;
+    box-shadow:0 10px 28px rgba(0,0,0,.12);padding:14px;transition:max-width .25s ease;
+  }
+  .barra{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .barra input[type=range]{flex:1}
+  .ancho{font-size:12px;color:#475569;min-width:74px;text-align:right}
+  .grid{
+    display:grid;grid-template-columns:repeat(12,1fr);gap:12px;
+  }
+  .tarjeta{
+    background:#f8fafc;border:1px solid #dbe4f5;border-radius:14px;padding:16px;
+    grid-column:span 12;
+  }
+  .tarjeta .icono{font-size:30px}
+  .tarjeta h3{margin:8px 0 4px;font-size:16px}
+  .tarjeta p{margin:0;font-size:13px;color:#475569}
+  .badge{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;
+    background:#2563eb;color:#fff;padding:3px 8px;border-radius:99px}
+  .tag{font-size:11px;color:#64748b;margin-bottom:8px}
+</style>
+</head>
+<body>
+  <div class="marco" id="marco">
+    <div class="barra">
+      <span class="tag">Ancho de vista:</span>
+      <input type="range" id="rng" min="320" max="1200" value="900" step="10" aria-label="Ancho de vista">
+      <span class="ancho" id="ancho">900 px</span>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+<script>
+  // ==== CONFIGURACIÓN EDITABLE ====
+  // Cambia estos valores para experimentar con los puntos de ruptura.
+  const COL = {
+    XS: 12,   // < 576 px
+    SM: 12,   // >= 576 px
+    MD: 6,    // >= 768 px
+    LG: 4,    // >= 992 px
+    XL: 4,    // >= 1200 px
+    XXL: 4    // >= 1400 px
+  };
+
+  const tarjetas = [
+    { icono:'💻', titulo:'Programación', desc:'Aprende lógica y programación con Python.' },
+    { icono:'🗄️', titulo:'Bases de datos', desc:'Organiza y administra información estructurada.' },
+    { icono:'📱', titulo:'Aplicaciones móviles', desc:'Desarrolla aplicaciones con Python y Flet.' },
+    { icono:'🌐', titulo:'Diseño web', desc:'Construye interfaces adaptables y accesibles.' }
+  ];
+
+  const grid = document.getElementById('grid');
+  const rng = document.getElementById('rng');
+  const anchoTxt = document.getElementById('ancho');
+  const marco = document.getElementById('marco');
+
+  function bp(w){
+    if (w < 576) return 'XS';
+    if (w < 768) return 'SM';
+    if (w < 992) return 'MD';
+    if (w < 1200) return 'LG';
+    if (w < 1400) return 'XL';
+    return 'XXL';
+  }
+
+  function render(w){
+    const punto = bp(w);
+    const span = COL[punto] || 12;
+    grid.innerHTML = '';
+    tarjetas.forEach(t => {
+      const d = document.createElement('div');
+      d.className = 'tarjeta';
+      d.style.gridColumn = 'span ' + span;
+      d.innerHTML = '<div class="icono">' + t.icono + '</div>' +
+                    '<h3>' + t.titulo + '</h3>' +
+                    '<p>' + t.desc + '</p>' +
+                    '<span class="badge">col=' + span + ' (' + punto + ')</span>';
+      grid.appendChild(d);
+    });
+    anchoTxt.textContent = w + ' px';
+    marco.style.maxWidth = w + 'px';
+  }
+
+  rng.addEventListener('input', () => render(parseInt(rng.value, 10)));
+  render(parseInt(rng.value, 10));
+<\/script>
+</body>
+</html>`;
+
+const labCode = $('#labCode');
+const labFrame = $('#labFrame');
+labCode.value = labTemplate;
+
+function runLab(html){
+  labFrame.srcdoc = html;
+}
+function runCurrent(){
+  runLab(labCode.value);
+  toast('Laboratorio ejecutado');
+}
+$('#labRun').addEventListener('click', runCurrent);
+$('#labReset').addEventListener('click', () => {
+  labCode.value = labTemplate;
+  runCurrent();
+  toast('Laboratorio restablecido');
+});
+function setWidthInCode(w){
+  // Reemplaza el valor inicial del slider dentro del código editable
+  labCode.value = labCode.value.replace(/value="\d+"/, 'value="' + w + '"');
+  runCurrent();
+  toast('Ancho simulado: ' + w + ' px');
+}
+$('#labPhone').addEventListener('click', () => setWidthInCode(380));
+$('#labTablet').addEventListener('click', () => setWidthInCode(820));
+$('#labDesktop').addEventListener('click', () => setWidthInCode(1100));
+runCurrent();
+
+/* ============================================================
+   EVALUACIÓN FINAL (5 preguntas, 4 opciones, 1 correcta)
+============================================================ */
+const quizData = [
+  {
+    q: '¿Qué diferencia principal existe entre diseño fluido y diseño responsivo?',
+    options: [
+      'El fluido reorganiza columnas; el responsivo solo cambia colores.',
+      'El fluido ajusta dimensiones al espacio del padre; el responsivo reorganiza los componentes cuando cambia el ancho.',
+      'Son exactamente lo mismo.',
+      'El responsivo solo funciona en computadores.'
+    ],
+    correct: 1,
+    explanation: 'El diseño fluido usa el espacio disponible (por ejemplo con expand=True). El responsivo reorganiza los componentes cuando cambian las dimensiones de la pantalla, como ocurre con ResponsiveRow.'
+  },
+  {
+    q: 'En ResponsiveRow, ¿qué valor de col hace que un control ocupe una tercera parte del ancho?',
+    options: [
+      'col=3',
+      'col=4',
+      'col=6',
+      'col=12'
+    ],
+    correct: 1,
+    explanation: 'col=12 ocupa todo el ancho, col=6 la mitad, col=4 un tercio y col=3 una cuarta parte.'
+  },
+  {
+    q: '¿Cuál es el punto de ruptura predeterminado de Flet para MD?',
+    options: [
+      'Menor que 576 px',
+      'Desde 576 px',
+      'Desde 768 px',
+      'Desde 1200 px'
+    ],
+    correct: 2,
+    explanation: 'Los puntos de ruptura predeterminados son: XS < 576 px, SM >= 576 px, MD >= 768 px, LG >= 992 px, XL >= 1200 px, XXL >= 1400 px.'
+  },
+  {
+    q: 'Necesitas que el contenido de tu aplicación no quede debajo de la barra de estado ni del indicador de gestos en un teléfono Android. ¿Qué control utilizas?',
+    options: [
+      'ft.Row',
+      'ft.SafeArea',
+      'ft.ResponsiveRow',
+      'ft.AppBar'
+    ],
+    correct: 1,
+    explanation: 'SafeArea coloca el contenido dentro de una región segura, evitando que se superponga con elementos del sistema operativo. Puedes ajustar sus márgenes con avoid_intrusions_* y minimum_padding.'
+  },
+  {
+    q: '¿Cuál de estas prácticas es más coherente con una buena experiencia de usuario móvil?',
+    options: [
+      'Colocar botones pequeños y muy juntos para ahorrar espacio.',
+      'No mostrar ningún mensaje cuando una operación falla.',
+      'Usar etiquetas claras, controles táctiles cómodos y proporcionar retroalimentación tras cada acción.',
+      'Diseñar solo para la orientación vertical sin probar la horizontal.'
+    ],
+    correct: 2,
+    explanation: 'La UX móvil recomienda simplicidad, claridad, consistencia, retroalimentación, prevención de errores y accesibilidad. Los controles táctiles deben ser cómodos (referencia cercana a 48×48 px lógicos) y bien separados.'
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+const userAnswers = [];
+
+const qTitle = $('#qTitle');
+const qOptions = $('#qOptions');
+const qFeedback = $('#qFeedback');
+const qNext = $('#qNext');
+const qProgress = $('#quizProgress');
+const qScore = $('#quizScore');
+const quizBar = $('#quizBar');
+const quizBody = $('#quizBody');
+const quizResult = $('#quizResult');
+
+function renderQuestion(){
+  const item = quizData[currentQ];
+  answered = false;
+  qTitle.textContent = `${currentQ+1}. ${item.q}`;
+  qOptions.innerHTML = '';
+  qFeedback.className = 'feedback';
+  qFeedback.textContent = '';
+  qNext.disabled = true;
+  qNext.textContent = currentQ === quizData.length - 1 ? 'Ver resultado ▸' : 'Avanzar ▸';
+
+  qProgress.textContent = `Pregunta ${currentQ+1} de ${quizData.length}`;
+  qScore.textContent = `Puntuación: ${score}`;
+  quizBar.style.width = ((currentQ) / quizData.length * 100) + '%';
+
+  item.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-opt';
+    btn.type = 'button';
+    btn.innerHTML = `<span class="letter">${'ABCD'[idx]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectOption(idx, btn));
+    qOptions.appendChild(btn);
+  });
+}
+
+function selectOption(idx, btn){
+  if (answered) return;
+  answered = true;
+  const item = quizData[currentQ];
+  const allBtns = $$('.q-opt', qOptions);
+  allBtns.forEach(b => b.disabled = true);
+
+  const isCorrect = idx === item.correct;
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score++;
+    qFeedback.className = 'feedback ok show';
+    qFeedback.innerHTML = `<strong>✔ ¡Correcto!</strong>${item.explanation}`;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[item.correct].classList.add('correct');
+    qFeedback.className = 'feedback no show';
+    qFeedback.innerHTML = `<strong>✘ Respuesta incorrecta</strong>${item.explanation}`;
+  }
+
+  userAnswers.push(isCorrect);
+  qScore.textContent = `Puntuación: ${score}`;
+  qNext.disabled = false;
+}
+
+qNext.addEventListener('click', () => {
+  if (!answered) return;
+  currentQ++;
+  if (currentQ < quizData.length) {
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+});
+
+function finishQuiz(){
+  quizBody.style.display = 'none';
+  quizResult.classList.add('show');
+  quizBar.style.width = '100%';
+
+  const dots = $('#scoreDots');
+  dots.innerHTML = '';
+  userAnswers.forEach(ok => {
+    const i = document.createElement('i');
+    i.className = ok ? 'on' : 'off';
+    dots.appendChild(i);
+  });
+
+  $('#finalScore').textContent = `${score} / ${quizData.length}`;
+
+  let msg = '';
+  if (score === quizData.length) {
+    msg = '🌟 ¡Dominio total! Estás listo para diseñar interfaces adaptables que funcionen en teléfonos, tabletas y computadores.';
+  } else if (score >= 3) {
+    msg = '👍 Buen trabajo. Repasa los conceptos donde falló y vuelve a intentarlo: cada intento fortalece tu comprensión.';
+  } else {
+    msg = '🌱 Este es un gran punto de partida. Vuelve al contenido, experimenta en el laboratorio y prueba de nuevo. La perseverancia es parte de programar.';
+  }
+  $('#finalMsg').textContent = msg;
+}
+
+$('#qRestart').addEventListener('click', () => {
+  currentQ = 0;
+  score = 0;
+  answered = false;
+  userAnswers.length = 0;
+  quizBody.style.display = 'block';
+  quizResult.classList.remove('show');
+  renderQuestion();
+  toast('Evaluación reiniciada');
+});
+
+renderQuestion();
+
+/* ============================================================
+   DIARIO: persistencia local opcional (sin cuentas ni servidores)
+============================================================ */
+['d1','d2','d3','d4'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  try {
+    const saved = localStorage.getItem('bucle_diario_12_'+id);
+    if (saved) el.value = saved;
+  } catch(e) {}
+  el.addEventListener('input', () => {
+    try { localStorage.setItem('bucle_diario_12_'+id, el.value); } catch(e) {}
+  });
+});
+</script>
+</body>
+</html>

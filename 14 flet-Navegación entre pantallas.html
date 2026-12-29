@@ -1,0 +1,1990 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle creativo · Navegación entre pantallas en Flet</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --surface:#121a2e;
+  --surface-2:#18223a;
+  --card:#1b2742;
+  --line:#2a3a5c;
+  --text:#e8eefc;
+  --muted:#a9b7d4;
+  --accent:#5b8cff;
+  --accent-2:#22d3ee;
+  --accent-3:#f59e0b;
+  --ok:#22c55e;
+  --bad:#ef4444;
+  --radius:16px;
+  --shadow:0 10px 30px rgba(0,0,0,.35);
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:'Segoe UI',system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:
+    radial-gradient(1200px 600px at 10% -10%,rgba(91,140,255,.18),transparent 60%),
+    radial-gradient(900px 500px at 110% 10%,rgba(34,211,238,.12),transparent 55%),
+    var(--bg);
+  color:var(--text);font-family:var(--sans);line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--accent-2)}
+img{max-width:100%}
+.container{max-width:1180px;margin:0 auto;padding:0 18px}
+
+/* ===== Header ===== */
+header.top{
+  position:sticky;top:0;z-index:50;
+  background:rgba(11,16,32,.82);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{display:flex;align-items:center;gap:14px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.3px}
+.brand .logo{
+  width:38px;height:38px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;color:#06101f;font-weight:900;
+  box-shadow:0 6px 18px rgba(91,140,255,.45);
+}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.2px}
+.nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav a{
+  color:var(--muted);text-decoration:none;font-size:.86rem;padding:7px 11px;
+  border-radius:10px;border:1px solid transparent;transition:.2s;
+}
+.nav a:hover,.nav a:focus{color:var(--text);background:var(--surface-2);border-color:var(--line)}
+.menu-btn{display:none;margin-left:auto;background:var(--surface-2);color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:1.1rem;cursor:pointer}
+@media(max-width:900px){
+  .nav{display:none;position:absolute;top:60px;left:0;right:0;background:var(--surface);
+    border-bottom:1px solid var(--line);padding:12px;flex-direction:column}
+  .nav.open{display:flex}
+  .menu-btn{display:block}
+}
+
+/* ===== Progress bar ===== */
+#progressbar{position:fixed;top:0;left:0;height:3px;width:0;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));z-index:100;transition:width .1s}
+
+/* ===== Hero ===== */
+.hero{padding:64px 0 40px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:34px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent-2);border:1px solid var(--line);
+  background:var(--surface);padding:6px 12px;border-radius:999px}
+.hero h1{font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;margin:16px 0 10px;font-weight:900}
+.hero h1 span{background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.lead{color:var(--muted);font-size:1.05rem;max-width:60ch}
+.hero .tagline{font-style:italic;color:var(--accent-3);margin-top:14px;font-size:.95rem}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;cursor:pointer;border:none;
+  padding:13px 22px;border-radius:12px;font-weight:700;font-size:.96rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#05101f;
+  box-shadow:0 10px 24px rgba(91,140,255,.35);transition:transform .15s,box-shadow .15s;
+  text-decoration:none;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(91,140,255,.5)}
+.btn.secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.secondary:hover{border-color:var(--accent)}
+.btn:focus-visible{outline:3px solid var(--accent-2);outline-offset:2px}
+.hero-art{
+  border-radius:22px;background:linear-gradient(160deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);padding:22px;box-shadow:var(--shadow);
+  display:grid;gap:12px;place-items:center;min-height:300px;
+}
+.hero-art .stack{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.hero-art .tile{
+  aspect-ratio:1;border-radius:14px;display:grid;place-items:center;font-size:1.7rem;
+  background:var(--card);border:1px solid var(--line);
+}
+.hero-art .tile:nth-child(1){background:linear-gradient(135deg,#1e3a8a,#2563eb)}
+.hero-art .tile:nth-child(2){background:linear-gradient(135deg,#0e7490,#22d3ee)}
+.hero-art .tile:nth-child(3){background:linear-gradient(135deg,#92400e,#f59e0b)}
+.hero-art .tile:nth-child(4){background:linear-gradient(135deg,#14532d,#22c55e)}
+.hero-art .tile:nth-child(5){background:linear-gradient(135deg,#4c1d95,#8b5cf6)}
+.hero-art .tile:nth-child(6){background:linear-gradient(135deg,#7f1d1d,#ef4444)}
+.hero-art .caption{color:var(--muted);font-size:.8rem;text-align:center}
+
+/* ===== Sections ===== */
+section{padding:44px 0;border-top:1px solid rgba(42,58,92,.55)}
+section h2{font-size:clamp(1.35rem,2.6vw,1.9rem);margin:0 0 6px;font-weight:850;display:flex;align-items:center;gap:12px}
+section h2 .num{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#05101f;font-weight:900;font-size:.9rem;flex:none;
+}
+.section-sub{color:var(--muted);margin:0 0 22px;max-width:80ch}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:820px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px;box-shadow:var(--shadow);
+}
+.card h3{margin:0 0 8px;font-size:1.05rem}
+.card p{margin:.4rem 0;color:var(--muted)}
+.card ul,.card ol{margin:.4rem 0 .4rem 1.1rem;color:var(--muted)}
+.card li{margin:.25rem 0}
+
+/* ===== Micro-learning chips ===== */
+.chip{
+  display:block;border-radius:14px;padding:14px 16px;margin:14px 0;
+  border-left:5px solid var(--accent);background:var(--surface);
+}
+.chip .label{
+  display:inline-block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;
+  font-weight:800;margin-bottom:4px;color:var(--accent-2);
+}
+.chip.idea{border-left-color:var(--accent-2)}
+.chip.vida{border-left-color:var(--ok)}
+.chip.ojo{border-left-color:var(--bad)}
+.chip.piensa{border-left-color:#8b5cf6}
+.chip.conexion{border-left-color:var(--accent)}
+.chip.mentalidad{border-left-color:var(--accent-3)}
+.chip.reto{border-left-color:#f472b6}
+.chip.ojo .label{color:#fca5a5}
+.chip.vida .label{color:#86efac}
+.chip.piensa .label{color:#c4b5fd}
+.chip.mentalidad .label{color:#fcd34d}
+.chip.reto .label{color:#f9a8d4}
+.chip p{margin:0;color:var(--text);font-size:.95rem}
+
+/* ===== Code ===== */
+pre.code{
+  background:#070c18;border:1px solid var(--line);border-radius:12px;
+  padding:16px;overflow-x:auto;font-family:var(--mono);font-size:.84rem;line-height:1.55;
+  color:#cfe0ff;margin:12px 0;
+}
+pre.code .c{color:#6b7fa8}
+pre.code .k{color:#7dd3fc}
+pre.code .s{color:#a5f3a0}
+pre.code .n{color:#fbbf24}
+code.inline{font-family:var(--mono);background:var(--surface-2);padding:2px 6px;border-radius:6px;font-size:.88em;color:#a5f3a0}
+
+/* ===== Tables ===== */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;background:var(--surface);border-radius:12px;overflow:hidden}
+th,td{padding:11px 13px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface-2);color:var(--text);font-weight:700;font-size:.84rem;letter-spacing:.02em}
+td{color:var(--muted)}
+tr:last-child td{border-bottom:none}
+
+/* ===== Accordion ===== */
+details{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  margin:10px 0;padding:0;overflow:hidden;
+}
+details summary{
+  cursor:pointer;padding:14px 16px;font-weight:700;color:var(--text);
+  list-style:none;display:flex;align-items:center;gap:10px;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{
+  content:"▸";color:var(--accent-2);font-size:1rem;transition:transform .2s;
+}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 16px;color:var(--muted)}
+details .body p{margin:.4rem 0}
+
+/* ===== Quiz ===== */
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.quiz-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.quiz-progress{font-size:.85rem;color:var(--muted)}
+.quiz-bar{height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.quiz-bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+.q-title{font-size:1.08rem;font-weight:800;margin:0 0 12px}
+.q-options{display:grid;gap:10px}
+.q-opt{
+  text-align:left;background:var(--surface);border:1px solid var(--line);color:var(--text);
+  padding:13px 15px;border-radius:12px;cursor:pointer;font-size:.95rem;transition:.15s;
+  display:flex;align-items:center;gap:10px;
+}
+.q-opt:hover:not(:disabled){border-color:var(--accent);background:var(--surface-2)}
+.q-opt:disabled{cursor:not-allowed;opacity:.85}
+.q-opt .letter{
+  width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none;
+  background:var(--surface-2);border:1px solid var(--line);font-weight:800;font-size:.8rem;color:var(--muted);
+}
+.q-opt.correct{border-color:var(--ok);background:rgba(34,197,94,.12)}
+.q-opt.correct .letter{background:var(--ok);color:#052e16;border-color:var(--ok)}
+.q-opt.wrong{border-color:var(--bad);background:rgba(239,68,68,.12)}
+.q-opt.wrong .letter{background:var(--bad);color:#fff;border-color:var(--bad)}
+.feedback{
+  margin-top:14px;padding:14px 16px;border-radius:12px;font-size:.93rem;
+  display:none;border:1px solid var(--line);background:var(--surface);
+}
+.feedback.show{display:block}
+.feedback.ok{border-color:var(--ok);background:rgba(34,197,94,.1)}
+.feedback.no{border-color:var(--bad);background:rgba(239,68,68,.1)}
+.feedback strong{display:block;margin-bottom:4px}
+.quiz-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.quiz-result{display:none;text-align:center;padding:10px 0}
+.quiz-result.show{display:block}
+.quiz-result .score{font-size:2.4rem;font-weight:900;background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0}
+.quiz-result .msg{color:var(--muted);max-width:60ch;margin:0 auto 16px}
+.score-dots{display:flex;gap:8px;justify-content:center;margin:10px 0 18px}
+.score-dots i{width:14px;height:14px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line)}
+.score-dots i.on{background:var(--ok);border-color:var(--ok)}
+.score-dots i.off{background:var(--bad);border-color:var(--bad)}
+
+/* ===== Diagnostic ===== */
+.diag-item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.diag-item p.q{font-weight:700;margin:0 0 8px}
+.diag-opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:6px 0;cursor:pointer;font-size:.92rem}
+.diag-opt:hover:not(:disabled){border-color:var(--accent)}
+.diag-opt:disabled{cursor:not-allowed}
+.diag-opt.ok{border-color:var(--ok);background:rgba(34,197,94,.12)}
+.diag-opt.no{border-color:var(--bad);background:rgba(239,68,68,.1)}
+.diag-fb{font-size:.88rem;margin-top:8px;padding:10px;border-radius:10px;background:var(--card);display:none}
+.diag-fb.show{display:block}
+.diag-summary{margin-top:14px;padding:14px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:none}
+.diag-summary.show{display:block}
+
+/* ===== Lab ===== */
+.lab{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.lab-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.lab-layout{grid-template-columns:1fr}}
+.lab textarea{
+  width:100%;min-height:320px;background:#070c18;color:#cfe0ff;border:1px solid var(--line);
+  border-radius:12px;padding:14px;font-family:var(--mono);font-size:.82rem;line-height:1.5;resize:vertical;
+}
+.lab textarea:focus{outline:2px solid var(--accent);outline-offset:2px}
+.lab iframe{width:100%;min-height:380px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.lab-controls{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.lab-note{font-size:.85rem;color:var(--muted)}
+
+/* ===== Rubric ===== */
+.rubric td:first-child{font-weight:700;color:var(--text)}
+.rubric .lvl{font-weight:800;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+.lvl.exc{color:#86efac}.lvl.sat{color:#7dd3fc}.lvl.pro{color:#fcd34d}.lvl.ini{color:#fca5a5}
+
+/* ===== Badges / mission ===== */
+.missions{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:16px 0}
+@media(max-width:820px){.missions{grid-template-columns:repeat(3,1fr)}}
+.mission{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;
+  font-size:.8rem;color:var(--muted);transition:.2s;
+}
+.mission .ic{font-size:1.4rem;display:block;margin-bottom:4px}
+.mission.done{border-color:var(--ok);color:var(--text);background:rgba(34,197,94,.1)}
+
+/* ===== Diary ===== */
+.diary textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:10px 12px;font-family:var(--sans);font-size:.92rem;resize:vertical;min-height:70px}
+.diary label{display:block;font-weight:700;margin:12px 0 6px;font-size:.93rem}
+
+/* ===== Teacher panel ===== */
+.teacher{background:linear-gradient(160deg,#101a33,#0d1526);border:1px dashed var(--accent);border-radius:var(--radius);padding:22px}
+.teacher h3{margin-top:0;color:var(--accent-2)}
+
+/* ===== Footer ===== */
+footer{border-top:1px solid var(--line);padding:28px 0;text-align:center;color:var(--muted);font-size:.88rem}
+footer .brandline{font-weight:800;color:var(--text);margin-bottom:4px}
+footer .foot-tag{font-style:italic;color:var(--accent-3);margin-bottom:6px}
+
+/* ===== Toast ===== */
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--surface-2);border:1px solid var(--accent);color:var(--text);
+  padding:12px 20px;border-radius:12px;box-shadow:var(--shadow);opacity:0;transition:.3s;z-index:200;font-size:.9rem}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+</style>
+</head>
+<body>
+
+<div id="progressbar" aria-hidden="true"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="top">
+  <div class="container top-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">B</div>
+      <div>
+        Bucle creativo
+        <small>Taller diseñado con el corazón de un docente y la mente de un programador.</small>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-label="Abrir menú de navegación" aria-expanded="false">☰</button>
+    <nav class="nav" id="nav" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#competencia">Competencia</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#rubrica">Rúbrica</a>
+      <a href="#cierre">Cierre</a>
+      <a href="#docente">Docente</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= PORTADA ================= -->
+<section id="portada" class="hero" style="border-top:none">
+  <div class="container hero-grid">
+    <div>
+      <span class="kicker">Capítulo 14 · Flet para Android</span>
+      <h1>Navegación <span>entre pantallas</span></h1>
+      <p class="lead">
+        Una aplicación completa suele tener varias pantallas: inicio, asignaturas, evaluaciones,
+        resultados, configuración. Para que el usuario se mueva entre ellas de forma
+        <strong>sencilla, ordenada y coherente</strong> necesitas un sistema de navegación.
+        En este taller aprenderás a usar <strong>rutas</strong>, <strong>vistas</strong>,
+        <strong>page.on_route_change</strong>, barras de navegación, menús laterales y rutas con parámetros.
+      </p>
+      <p class="tagline">«Una navegación bien diseñada facilita el uso de la aplicación y permite encontrar rápidamente sus funcionalidades.»</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:22px">
+        <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+        <a class="btn secondary" href="#laboratorio">Ir al laboratorio</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="stack">
+        <div class="tile">🏠</div>
+        <div class="tile">📚</div>
+        <div class="tile">🧪</div>
+        <div class="tile">👤</div>
+        <div class="tile">⚙️</div>
+        <div class="tile">🧭</div>
+      </div>
+      <p class="caption">Rutas · Vistas · on_route_change · NavigationBar · Drawer · Tabs · PageView</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OBJETIVO ================= -->
+<section id="objetivo">
+  <div class="container">
+    <h2><span class="num">1</span> Objetivo de aprendizaje</h2>
+    <div class="card">
+      <p style="color:var(--text);font-size:1.02rem">
+        Diseñar y desarrollar una aplicación educativa multipantalla en Flet que implemente un sistema
+        de navegación basado en rutas y vistas, utilizando <code class="inline">page.route</code>,
+        <code class="inline">page.views</code>, <code class="inline">page.on_route_change</code> y
+        <code class="inline">page.on_view_pop</code>, incorporando botones, barras de navegación inferior,
+        menús laterales, pestañas y rutas con parámetros, con el fin de ofrecer una experiencia de uso
+        clara, ordenada y coherente en dispositivos Android, fortaleciendo el pensamiento crítico, la
+        creatividad, la autonomía y la responsabilidad en el diseño de aplicaciones para el bachillerato
+        ecuatoriano.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COMPETENCIA ================= -->
+<section id="competencia">
+  <div class="container">
+    <h2><span class="num">2</span> Competencia a desarrollar</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>Competencia observable</h3>
+        <p>
+          El estudiante <strong>diseña, implementa y explica</strong> una aplicación Flet multipantalla
+          que gestiona rutas mediante <code class="inline">page.route</code> y
+          <code class="inline">page.on_route_change</code>, organiza sus pantallas con
+          <code class="inline">ft.View</code> y <code class="inline">page.views</code>, permite
+          regresar mediante <code class="inline">page.on_view_pop</code>, integra navegación con botones,
+          <code class="inline">NavigationBar</code>, <code class="inline">NavigationDrawer</code> y
+          <code class="inline">Tabs</code>, y utiliza rutas con parámetros
+          (<code class="inline">TemplateRoute</code> y <code class="inline">page.query</code>),
+          justificando sus decisiones de diseño y anticipando errores comunes.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Dimensiones integradas</h3>
+        <ul>
+          <li><strong>Conceptual:</strong> pantalla, vista, ruta, navegación, historial, pila de vistas.</li>
+          <li><strong>Técnica:</strong> <code class="inline">page.navigate()</code>, <code class="inline">page.push_route()</code>, <code class="inline">page.views</code>, <code class="inline">page.on_route_change</code>, <code class="inline">page.on_view_pop</code>, <code class="inline">can_pop</code>.</li>
+          <li><strong>Práctica:</strong> menú principal con botones, barra inferior, menú lateral, pestañas, PageView.</li>
+          <li><strong>Resolución de problemas:</strong> rutas no implementadas, vistas que no se actualizan, regreso desde la vista raíz.</li>
+          <li><strong>Ética digital:</strong> coherencia, accesibilidad y claridad en la navegación.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ACTIVACIÓN ================= -->
+<section id="activacion">
+  <div class="container">
+    <h2><span class="num">3</span> Activación de conocimientos previos</h2>
+    <p class="section-sub">Antes de programar, conecta el tema con tu realidad.</p>
+    <div class="grid-2">
+      <div class="card">
+        <h3>📖 Una historia para comenzar</h3>
+        <p>
+          En un colegio de Manta, un equipo de estudiantes construyó una aplicación educativa con
+          cuatro secciones: inicio, asignaturas, evaluaciones y perfil. Al principio todo estaba en
+          una sola pantalla larga: el usuario tenía que desplazarse mucho y se perdía. Decidieron
+          dividirla en <strong>pantallas independientes</strong> y añadir una barra de navegación
+          inferior. El cambio fue notable: ahora cada sección tiene su propia ruta, el botón de
+          regresar del teléfono funciona correctamente y el usuario siempre sabe dónde está.
+        </p>
+      </div>
+      <div class="card">
+        <h3>🤔 Situación contextualizada</h3>
+        <p>
+          Piensa en una aplicación que uses a diario: el chat, la tienda, el banco o el correo.
+          ¿Cuántas pantallas tiene? ¿Cómo sabes en cuál estás? ¿Qué ocurre cuando pulsas el botón
+          de regresar del teléfono? ¿Cómo crees que la aplicación recuerda el camino que has recorrido?
+        </p>
+      </div>
+    </div>
+    <div class="chip piensa">
+      <span class="label">Piensa un momento</span>
+      <p>
+        <strong>Pregunta detonante:</strong> Si tu aplicación tiene cinco secciones y cada una muestra
+        información distinta, ¿cómo harías para que el usuario pueda moverse entre ellas sin perderse
+        y sin tener que reiniciar la aplicación?
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIAGNÓSTICO ================= -->
+<section id="diagnostico">
+  <div class="container">
+    <h2><span class="num">4</span> Diagnóstico inicial</h2>
+    <p class="section-sub">
+      No es una calificación: es un punto de partida. Responde con sinceridad; recibirás retroalimentación
+      inmediata en cada pregunta.
+    </p>
+    <div class="quiz" id="diag">
+      <div id="diagItems"></div>
+      <div class="diag-summary" id="diagSummary" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTENIDO ================= -->
+<section id="contenido">
+  <div class="container">
+    <h2><span class="num">5</span> Contenido y construcción del conocimiento</h2>
+    <p class="section-sub">Recorre los conceptos fundamentales del capítulo. Cada bloque incluye definición, explicación, ejemplos y advertencias.</p>
+
+    <div class="missions" id="missions" aria-label="Misiones de aprendizaje">
+      <div class="mission" data-m="1"><span class="ic">🔍</span>Descubre</div>
+      <div class="mission" data-m="2"><span class="ic">🧭</span>Explora</div>
+      <div class="mission" data-m="3"><span class="ic">🧪</span>Experimenta</div>
+      <div class="mission" data-m="4"><span class="ic">🧩</span>Resuelve</div>
+      <div class="mission" data-m="5"><span class="ic">🛠️</span>Construye</div>
+      <div class="mission" data-m="6"><span class="ic">🏁</span>Demuestra</div>
+    </div>
+
+    <!-- 14.2 -->
+    <details open>
+      <summary>14.2 — Conceptos fundamentales: pantalla, vista, ruta y navegación</summary>
+      <div class="body">
+        <p>
+          Una aplicación móvil completa suele estar formada por varias pantallas que presentan diferentes
+          funcionalidades. Por ejemplo, una aplicación educativa puede disponer de una pantalla de inicio,
+          una sección de asignaturas, un espacio de evaluaciones, una pantalla de resultados y un apartado
+          de configuración. Para organizar estas secciones, es necesario implementar un sistema de
+          <strong>navegación entre pantallas</strong> que permita al usuario desplazarse de una sección
+          a otra de manera sencilla, ordenada y coherente.
+        </p>
+        <p>Flet proporciona diferentes mecanismos para gestionar la navegación: rutas, enrutamiento mediante <code class="inline">page.route</code>, el evento <code class="inline">page.on_route_change</code>, las vistas y los controles de navegación.</p>
+
+        <h4>14.2.1 · Pantalla</h4>
+        <p>Una <strong>pantalla</strong> es una sección visual de la aplicación que presenta información y controles relacionados con una funcionalidad determinada. Ejemplos:</p>
+        <ul>
+          <li>Pantalla de bienvenida.</li>
+          <li>Pantalla de inicio de sesión.</li>
+          <li>Pantalla principal.</li>
+          <li>Pantalla de registro.</li>
+          <li>Pantalla de configuración.</li>
+          <li>Pantalla de resultados.</li>
+        </ul>
+
+        <h4>14.2.2 · Vista</h4>
+        <p>Una <strong>vista (View)</strong> es un componente de Flet que representa una pantalla dentro de una aplicación. Se utiliza para organizar los controles que pertenecen a una sección determinada.</p>
+<pre class="code">ft.View(
+    route=<span class="s">"/inicio"</span>,
+    controls=[
+        ft.Text(<span class="s">"Pantalla principal"</span>)
+    ]
+)</pre>
+        <p>La propiedad <code class="inline">route</code> identifica la ruta asociada a esa vista.</p>
+
+        <h4>14.2.3 · Ruta</h4>
+        <p>Una <strong>ruta (Route)</strong> es una dirección lógica que identifica una sección de la aplicación. Se representa mediante una cadena de texto que normalmente comienza con <code class="inline">/</code>.</p>
+        <table>
+          <thead><tr><th>Ruta</th><th>Pantalla</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">/</code></td><td>Inicio</td></tr>
+            <tr><td><code class="inline">/login</code></td><td>Inicio de sesión</td></tr>
+            <tr><td><code class="inline">/inicio</code></td><td>Panel principal</td></tr>
+            <tr><td><code class="inline">/asignaturas</code></td><td>Asignaturas</td></tr>
+            <tr><td><code class="inline">/evaluaciones</code></td><td>Evaluaciones</td></tr>
+            <tr><td><code class="inline">/perfil</code></td><td>Perfil del usuario</td></tr>
+            <tr><td><code class="inline">/configuracion</code></td><td>Configuración</td></tr>
+          </tbody>
+        </table>
+        <p>Las rutas permiten identificar las pantallas de manera independiente de su diseño visual.</p>
+
+        <h4>14.2.4 · Navegación</h4>
+        <p>La <strong>navegación</strong> es el proceso mediante el cual el usuario se desplaza entre las diferentes pantallas de una aplicación.</p>
+<pre class="code">Pantalla de bienvenida
+        ↓
+Pantalla de inicio
+        ↓
+Asignaturas → Evaluaciones → Perfil → Configuración</pre>
+        <p>Una navegación bien diseñada facilita el uso de la aplicación y permite encontrar rápidamente sus funcionalidades.</p>
+        <div class="chip idea">
+          <span class="label">Idea clave</span>
+          <p>Pantalla = contenido visual. Vista = componente Flet que representa una pantalla. Ruta = dirección lógica que identifica la sección. Navegación = desplazamiento entre pantallas.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 14.3 -->
+    <details>
+      <summary>14.3 — Modelo de navegación de Flet</summary>
+      <div class="body">
+        <p>La navegación actual de Flet se organiza alrededor de cuatro elementos principales:</p>
+        <table>
+          <thead><tr><th>Elemento</th><th>Función</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">page.route</code></td><td>Identifica la ruta actual</td></tr>
+            <tr><td><code class="inline">page.views</code></td><td>Contiene la pila de vistas activas</td></tr>
+            <tr><td><code class="inline">page.on_route_change</code></td><td>Detecta los cambios de ruta y permite reconstruir las vistas</td></tr>
+            <tr><td><code class="inline">page.on_view_pop</code></td><td>Gestiona la acción de regresar y retirar una vista de la pila</td></tr>
+          </tbody>
+        </table>
+        <p>Este modelo permite mantener sincronizados la pantalla visible, la ruta y el historial de navegación.</p>
+
+        <h4>14.3.1 · La propiedad page.route</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    page.title = <span class="s">"Rutas en Flet"</span>
+    page.add(
+        ft.Text(f<span class="s">"Ruta actual: {page.route}"</span>, size=<span class="n">22</span>)
+    )
+
+ft.run(main)</pre>
+        <p>Si la aplicación se inicia sin una ruta específica, normalmente utiliza <code class="inline">/</code> como ruta inicial.</p>
+
+        <h4>14.3.2 · Cambiar de ruta con page.navigate()</h4>
+        <p>Para navegar desde una función síncrona, como un evento <code class="inline">on_click</code>, se utiliza <code class="inline">page.navigate()</code>.</p>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    <span class="k">def</span> abrir_asignaturas(e):
+        page.navigate(<span class="s">"/asignaturas"</span>)
+
+    page.add(
+        ft.Text(<span class="s">"Pantalla principal"</span>),
+        ft.Button(content=<span class="s">"Ver asignaturas"</span>, on_click=abrir_asignaturas)
+    )
+
+ft.run(main)</pre>
+        <div class="chip ojo">
+          <span class="label">Ojo con esto</span>
+          <p>Cambiar la ruta <strong>no significa que automáticamente se haya diseñado la pantalla correspondiente</strong>. Es necesario implementar el manejador de rutas y construir las vistas que debe mostrar la aplicación.</p>
+        </div>
+
+        <h4>14.3.3 · El método page.push_route()</h4>
+        <p>Flet también proporciona <code class="inline">page.push_route()</code>, que es una operación asíncrona para agregar una nueva ruta al historial de navegación.</p>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    <span class="k">async def</span> abrir_perfil(e):
+        <span class="k">await</span> page.push_route(<span class="s">"/perfil"</span>)
+
+    page.add(
+        ft.Button(content=<span class="s">"Abrir perfil"</span>, on_click=abrir_perfil)
+    )
+
+ft.run(main)</pre>
+        <p>Se puede utilizar <code class="inline">page.navigate()</code> en funciones síncronas y <code class="inline">await page.push_route()</code> en funciones asíncronas.</p>
+      </div>
+    </details>
+
+    <!-- 14.4 -->
+    <details>
+      <summary>14.4 — Gestionar los cambios de ruta con page.on_route_change</summary>
+      <div class="body">
+        <p>El evento <code class="inline">page.on_route_change</code> permite detectar cuándo cambia la ruta de la aplicación. Se utiliza para decidir qué vistas deben construirse y cuáles deben permanecer en la pila de navegación.</p>
+
+        <h4>14.4.1 · Ejemplo de detección de rutas</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    resultado = ft.Text()
+
+    <span class="k">def</span> cambiar_ruta(e):
+        resultado.value = f<span class="s">"Nueva ruta: {e.route}"</span>
+
+    page.on_route_change = cambiar_ruta
+    page.add(resultado)
+    page.update()
+
+ft.run(main)</pre>
+        <p>Cuando se produce un cambio de ruta, Flet ejecuta la función <code class="inline">cambiar_ruta()</code> y proporciona el objeto del evento. La propiedad <code class="inline">e.route</code> permite consultar la nueva dirección.</p>
+
+        <h4>14.4.2 · Construir las vistas según la ruta</h4>
+        <p>El procedimiento habitual consiste en:</p>
+        <ol style="color:var(--muted)">
+          <li>Limpiar la pila de vistas.</li>
+          <li>Construir la vista principal.</li>
+          <li>Comprobar la ruta actual.</li>
+          <li>Agregar la vista correspondiente.</li>
+          <li>Actualizar la interfaz.</li>
+        </ol>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    page.title = <span class="s">"Navegación básica"</span>
+
+    <span class="k">def</span> cambiar_ruta(e):
+        page.views.clear()
+
+        <span class="c"># Vista principal</span>
+        page.views.append(
+            ft.View(
+                route=<span class="s">"/"</span>,
+                controls=[
+                    ft.AppBar(title=ft.Text(<span class="s">"Inicio"</span>)),
+                    ft.Text(<span class="s">"Bienvenido a la aplicación"</span>, size=<span class="n">22</span>),
+                    ft.Button(
+                        content=<span class="s">"Abrir asignaturas"</span>,
+                        on_click=<span class="k">lambda</span> e: page.navigate(<span class="s">"/asignaturas"</span>)
+                    )
+                ]
+            )
+        )
+
+        <span class="c"># Vista de asignaturas</span>
+        <span class="k">if</span> page.route == <span class="s">"/asignaturas"</span>:
+            page.views.append(
+                ft.View(
+                    route=<span class="s">"/asignaturas"</span>,
+                    controls=[
+                        ft.AppBar(title=ft.Text(<span class="s">"Asignaturas"</span>)),
+                        ft.Text(<span class="s">"Programación"</span>),
+                        ft.Text(<span class="s">"Matemáticas"</span>),
+                        ft.Text(<span class="s">"Bases de datos"</span>),
+                        ft.Button(
+                            content=<span class="s">"Volver al inicio"</span>,
+                            on_click=<span class="k">lambda</span> e: page.navigate(<span class="s">"/"</span>)
+                        )
+                    ]
+                )
+            )
+        page.update()
+
+    page.on_route_change = cambiar_ruta
+    cambiar_ruta(<span class="k">None</span>)
+
+ft.run(main)</pre>
+        <p><strong>Análisis:</strong></p>
+        <ul>
+          <li><code class="inline">page.views.clear()</code> elimina las vistas anteriores de la pila.</li>
+          <li>La primera vista representa la pantalla principal.</li>
+          <li>La segunda vista se agrega cuando la ruta es <code class="inline">/asignaturas</code>.</li>
+          <li><code class="inline">page.navigate()</code> solicita el cambio de ruta.</li>
+          <li><code class="inline">page.update()</code> actualiza la interfaz.</li>
+        </ul>
+        <p>Este ejemplo introduce el patrón de navegación basado en rutas. En aplicaciones más grandes conviene centralizar toda la construcción de vistas en una función manejadora.</p>
+      </div>
+    </details>
+
+    <!-- 14.5 -->
+    <details>
+      <summary>14.5 — Gestionar la navegación hacia atrás</summary>
+      <div class="body">
+        <p>En una aplicación móvil, el usuario debe poder regresar a la pantalla anterior. Por ejemplo, después de abrir la sección de asignaturas, puede regresar al inicio mediante el botón de retroceso del dispositivo o la flecha de la barra superior.</p>
+        <p>Flet proporciona el evento <code class="inline">page.on_view_pop</code> para gestionar esta operación.</p>
+
+        <h4>14.5.1 · El evento on_view_pop</h4>
+        <p>El evento se ejecuta cuando el usuario solicita retirar la vista superior de la pila de navegación.</p>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    <span class="k">def</span> cambiar_ruta(e):
+        page.views.clear()
+        page.views.append(
+            ft.View(
+                route=<span class="s">"/"</span>,
+                controls=[
+                    ft.AppBar(title=ft.Text(<span class="s">"Inicio"</span>)),
+                    ft.Button(
+                        content=<span class="s">"Abrir perfil"</span>,
+                        on_click=<span class="k">lambda</span> e: page.navigate(<span class="s">"/perfil"</span>)
+                    )
+                ]
+            )
+        )
+        <span class="k">if</span> page.route == <span class="s">"/perfil"</span>:
+            page.views.append(
+                ft.View(
+                    route=<span class="s">"/perfil"</span>,
+                    controls=[
+                        ft.AppBar(title=ft.Text(<span class="s">"Perfil"</span>)),
+                        ft.Text(<span class="s">"Información del usuario"</span>)
+                    ]
+                )
+            )
+        page.update()
+
+    <span class="k">async def</span> regresar(e):
+        <span class="k">if</span> e.view <span class="k">is not</span> <span class="k">None</span>:
+            page.views.remove(e.view)
+            vista_actual = page.views[-<span class="n">1</span>]
+            <span class="k">await</span> page.push_route(vista_actual.route)
+
+    page.on_route_change = cambiar_ruta
+    page.on_view_pop = regresar
+    cambiar_ruta(<span class="k">None</span>)
+
+ft.run(main)</pre>
+        <p>La función <code class="inline">regresar()</code> elimina la vista superior y solicita volver a la ruta de la vista que queda en la pila. En una aplicación real, también es necesario comprobar que exista una vista anterior antes de intentar retirarla. La vista raíz debe permanecer disponible.</p>
+
+        <h4>14.5.2 · La propiedad can_pop</h4>
+        <p>La propiedad <code class="inline">can_pop</code> de <code class="inline">View</code> permite controlar si una vista puede retirarse mediante la acción de regresar.</p>
+<pre class="code">ft.View(
+    route=<span class="s">"/inicio"</span>,
+    can_pop=<span class="k">False</span>,
+    controls=[
+        ft.Text(<span class="s">"Pantalla principal"</span>)
+    ]
+)</pre>
+        <p>Puede utilizarse para impedir que una pantalla fundamental sea retirada accidentalmente. La gestión de retroceso debe probarse tanto con la flecha de la barra superior como con el mecanismo de regreso del dispositivo.</p>
+        <div class="chip mentalidad">
+          <span class="label">Mentalidad de programador</span>
+          <p>Probar el botón de regresar del dispositivo es tan importante como probar los botones de la interfaz. Muchos errores solo aparecen cuando el usuario usa el mecanismo nativo del sistema.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 14.6 -->
+    <details>
+      <summary>14.6 — Navegación mediante botones</summary>
+      <div class="body">
+        <p>Los botones son uno de los mecanismos más sencillos para desplazarse entre pantallas. Se pueden colocar en tarjetas, barras superiores, menús o secciones de contenido.</p>
+
+        <h4>14.6.1 · Menú principal</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    page.title = <span class="s">"Menú principal"</span>
+
+    <span class="k">def</span> abrir_seccion(ruta):
+        page.navigate(ruta)
+
+    page.add(
+        ft.Text(<span class="s">"Panel principal"</span>, size=<span class="n">26</span>, weight=ft.FontWeight.BOLD),
+        ft.Button(
+            content=<span class="s">"Asignaturas"</span>,
+            icon=ft.Icons.BOOK,
+            on_click=<span class="k">lambda</span> e: abrir_seccion(<span class="s">"/asignaturas"</span>)
+        ),
+        ft.Button(
+            content=<span class="s">"Evaluaciones"</span>,
+            icon=ft.Icons.QUIZ,
+            on_click=<span class="k">lambda</span> e: abrir_seccion(<span class="s">"/evaluaciones"</span>)
+        ),
+        ft.Button(
+            content=<span class="s">"Perfil"</span>,
+            icon=ft.Icons.PERSON,
+            on_click=<span class="k">lambda</span> e: abrir_seccion(<span class="s">"/perfil"</span>)
+        )
+    )
+
+ft.run(main)</pre>
+        <p>Este ejemplo muestra cómo utilizar una función común para simplificar la navegación. Sin embargo, para que las rutas funcionen completamente, deben estar implementadas dentro del sistema de vistas de la aplicación.</p>
+        <div class="chip conexion">
+          <span class="label">Conexión digital</span>
+          <p>Los botones de navegación son equivalentes a los enlaces de una página web. La diferencia es que en Flet las rutas se gestionan internamente con <code class="inline">page.navigate()</code> y <code class="inline">page.views</code>.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 14.7 -->
+    <details>
+      <summary>14.7 — Barra de navegación inferior (NavigationBar)</summary>
+      <div class="body">
+        <p>La barra de navegación inferior es un componente habitual en aplicaciones móviles. Permite acceder rápidamente a las principales secciones sin tener que abrir un menú lateral. En Flet se implementa mediante <code class="inline">NavigationBar</code> y <code class="inline">NavigationBarDestination</code>.</p>
+        <table>
+          <thead><tr><th>Propiedad</th><th>Función</th></tr></thead>
+          <tbody>
+            <tr><td><code class="inline">destinations</code></td><td>Define las secciones disponibles</td></tr>
+            <tr><td><code class="inline">selected_index</code></td><td>Indica el elemento seleccionado</td></tr>
+            <tr><td><code class="inline">on_change</code></td><td>Detecta el cambio de sección</td></tr>
+            <tr><td><code class="inline">bgcolor</code></td><td>Establece el color de fondo</td></tr>
+            <tr><td><code class="inline">indicator_color</code></td><td>Define el color del indicador de selección</td></tr>
+          </tbody>
+        </table>
+
+        <h4>14.7.1 · Ejemplo de NavigationBar</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    contenido = ft.Text(<span class="s">"Bienvenido"</span>, size=<span class="n">24</span>)
+
+    <span class="k">def</span> cambiar_seccion(e):
+        indice = e.control.selected_index
+        secciones = [<span class="s">"Pantalla de inicio"</span>, <span class="s">"Mis asignaturas"</span>, <span class="s">"Mi perfil"</span>]
+        contenido.value = secciones[indice]
+
+    barra = ft.NavigationBar(
+        selected_index=<span class="n">0</span>,
+        destinations=[
+            ft.NavigationBarDestination(
+                icon=ft.Icons.HOME_OUTLINED,
+                selected_icon=ft.Icons.HOME,
+                label=<span class="s">"Inicio"</span>
+            ),
+            ft.NavigationBarDestination(
+                icon=ft.Icons.BOOK_OUTLINED,
+                selected_icon=ft.Icons.BOOK,
+                label=<span class="s">"Cursos"</span>
+            ),
+            ft.NavigationBarDestination(
+                icon=ft.Icons.PERSON_OUTLINED,
+                selected_icon=ft.Icons.PERSON,
+                label=<span class="s">"Perfil"</span>
+            )
+        ],
+        on_change=cambiar_seccion
+    )
+    page.navigation_bar = barra
+    page.add(
+        ft.Container(content=contenido, expand=<span class="k">True</span>, alignment=ft.Alignment.CENTER)
+    )
+
+ft.run(main)</pre>
+        <p>Este ejemplo cambia el contenido central cuando se selecciona una sección. La barra puede utilizarse como navegación entre destinos principales. Para aplicaciones que necesitan mantener rutas e historial independientes, conviene conectar cada destino con el sistema de rutas.</p>
+        <p>La documentación oficial presenta <code class="inline">NavigationBar</code> como un componente de Material Design 3 para cambiar entre destinos principales.</p>
+      </div>
+    </details>
+
+    <!-- 14.8 -->
+    <details>
+      <summary>14.8 — Menú lateral de navegación (NavigationDrawer)</summary>
+      <div class="body">
+        <p>El menú lateral, también denominado <strong>Navigation Drawer</strong>, permite presentar varias secciones en un panel que se despliega desde uno de los extremos de la pantalla. Es apropiado para aplicaciones que disponen de numerosas opciones: Inicio, Cursos, Estudiantes, Evaluaciones, Reportes, Configuración, Ayuda.</p>
+
+        <h4>14.8.1 · Crear un menú lateral</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    <span class="k">def</span> mostrar_seccion(e):
+        indice = e.control.selected_index
+        nombres = [<span class="s">"Inicio"</span>, <span class="s">"Cursos"</span>, <span class="s">"Evaluaciones"</span>, <span class="s">"Configuración"</span>]
+        page.add(ft.Text(f<span class="s">"Sección seleccionada: {nombres[indice]}"</span>))
+
+    page.drawer = ft.NavigationDrawer(
+        controls=[
+            ft.NavigationDrawerDestination(icon=ft.Icons.HOME_OUTLINED, label=<span class="s">"Inicio"</span>),
+            ft.NavigationDrawerDestination(icon=ft.Icons.BOOK_OUTLINED, label=<span class="s">"Cursos"</span>),
+            ft.NavigationDrawerDestination(icon=ft.Icons.QUIZ_OUTLINED, label=<span class="s">"Evaluaciones"</span>),
+            ft.NavigationDrawerDestination(icon=ft.Icons.SETTINGS_OUTLINED, label=<span class="s">"Configuración"</span>)
+        ],
+        on_change=mostrar_seccion
+    )
+
+    <span class="k">async def</span> abrir_menu(e):
+        <span class="k">await</span> page.show_drawer()
+
+    page.add(
+        ft.AppBar(
+            title=ft.Text(<span class="s">"Aplicación educativa"</span>),
+            leading=ft.IconButton(icon=ft.Icons.MENU, on_click=abrir_menu)
+        ),
+        ft.Text(<span class="s">"Contenido principal"</span>)
+    )
+
+ft.run(main)</pre>
+        <p>En este ejemplo, el botón de menú abre el panel lateral y el evento <code class="inline">on_change</code> detecta la selección. La propiedad <code class="inline">page.drawer</code> permite asociar el menú a la página. Los métodos <code class="inline">page.show_drawer()</code> y <code class="inline">page.close_drawer()</code> permiten abrirlo y cerrarlo mediante operaciones asíncronas.</p>
+        <div class="chip ojo">
+          <span class="label">Ojo con esto</span>
+          <p>En aplicaciones multipantalla, cada opción del menú lateral debe <strong>navegar a una ruta definida</strong>, en lugar de limitarse a agregar nuevos controles al contenido.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 14.9 -->
+    <details>
+      <summary>14.9 — Navegación mediante pestañas (Tabs)</summary>
+      <div class="body">
+        <p>Las pestañas (<code class="inline">Tabs</code>) permiten organizar diferentes contenidos dentro de una misma pantalla. El usuario puede cambiar de sección seleccionando una pestaña. Son apropiadas cuando las secciones están relacionadas y no necesitan funcionar como pantallas completamente independientes.</p>
+
+        <h4>14.9.1 · Crear una interfaz con pestañas</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    contenido = ft.Text(<span class="s">"Selecciona una pestaña"</span>)
+
+    <span class="k">def</span> cambiar_pestana(e):
+        indice = e.control.selected_index
+        textos = [
+            <span class="s">"Información general del curso"</span>,
+            <span class="s">"Material de estudio"</span>,
+            <span class="s">"Actividades y tareas"</span>
+        ]
+        contenido.value = textos[indice]
+
+    pestanas = ft.Tabs(
+        selected_index=<span class="n">0</span>,
+        length=<span class="n">3</span>,
+        on_change=cambiar_pestana,
+        tabs=[
+            ft.Tab(label=<span class="s">"Información"</span>),
+            ft.Tab(label=<span class="s">"Material"</span>),
+            ft.Tab(label=<span class="s">"Actividades"</span>)
+        ]
+    )
+    page.add(
+        ft.Column(
+            controls=[
+                ft.Text(<span class="s">"Aula virtual"</span>, size=<span class="n">24</span>, weight=ft.FontWeight.BOLD),
+                pestanas,
+                contenido
+            ],
+            expand=<span class="k">True</span>
+        )
+    )
+
+ft.run(main)</pre>
+        <p>Las pestañas permiten cambiar el contenido visible sin necesidad de construir una ruta independiente para cada sección. Su configuración debe corresponder a la API de <code class="inline">Tabs</code> de la versión instalada.</p>
+      </div>
+    </details>
+
+    <!-- 14.10 -->
+    <details>
+      <summary>14.10 — Navegación mediante PageView</summary>
+      <div class="body">
+        <p><code class="inline">PageView</code> es un control que presenta una página a la vez y permite desplazarse horizontalmente entre sus contenidos. Es especialmente útil para:</p>
+        <ul>
+          <li>Pantallas de bienvenida.</li>
+          <li>Tutoriales iniciales.</li>
+          <li>Presentaciones.</li>
+          <li>Galerías de imágenes.</li>
+          <li>Recorridos explicativos.</li>
+          <li>Secuencias de instrucciones.</li>
+        </ul>
+
+        <h4>14.10.1 · Crear una presentación deslizable</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    indicador = ft.Text(<span class="s">"Página 1 de 3"</span>)
+
+    <span class="k">def</span> cambiar_pagina(e):
+        indice = e.control.selected_index
+        indicador.value = f<span class="s">"Página {indice + 1} de 3"</span>
+
+    paginas = ft.PageView(
+        controls=[
+            ft.Container(
+                content=ft.Text(<span class="s">"Bienvenido a la aplicación"</span>, size=<span class="n">24</span>),
+                bgcolor=ft.Colors.BLUE_100,
+                alignment=ft.Alignment.CENTER
+            ),
+            ft.Container(
+                content=ft.Text(<span class="s">"Aprende programación"</span>, size=<span class="n">24</span>),
+                bgcolor=ft.Colors.GREEN_100,
+                alignment=ft.Alignment.CENTER
+            ),
+            ft.Container(
+                content=ft.Text(<span class="s">"Comienza a practicar"</span>, size=<span class="n">24</span>),
+                bgcolor=ft.Colors.ORANGE_100,
+                alignment=ft.Alignment.CENTER
+            )
+        ],
+        on_change=cambiar_pagina,
+        expand=<span class="k">True</span>
+    )
+    page.add(
+        ft.Column(controls=[paginas, indicador], expand=<span class="k">True</span>)
+    )
+
+ft.run(main)</pre>
+        <p>La propiedad <code class="inline">on_change</code> detecta el cambio de página y <code class="inline">selected_index</code> permite identificar el contenido que está visible. También es posible cambiar de página mediante los métodos <code class="inline">go_to_page()</code> y <code class="inline">jump_to_page()</code>. El primero permite realizar una transición animada y el segundo cambia directamente a la página indicada.</p>
+        <div class="chip reto">
+          <span class="label">Reto rápido</span>
+          <p>¿Qué control usarías para una pantalla de bienvenida con tres diapositivas deslizables: <code class="inline">NavigationBar</code>, <code class="inline">Tabs</code> o <code class="inline">PageView</code>? ¿Por qué?</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 14.11 -->
+    <details>
+      <summary>14.11 — Rutas con parámetros (TemplateRoute)</summary>
+      <div class="body">
+        <p>En aplicaciones reales, algunas pantallas necesitan recibir información para mostrar un registro determinado. Por ejemplo:</p>
+        <ul>
+          <li><code class="inline">/estudiantes/25</code></li>
+          <li><code class="inline">/productos/104</code></li>
+          <li><code class="inline">/cursos/3</code></li>
+          <li><code class="inline">/libros/18</code></li>
+        </ul>
+        <p>En estas rutas, el último segmento puede representar el identificador de un registro.</p>
+
+        <h4>14.11.1 · Utilizar TemplateRoute</h4>
+        <p>Flet proporciona <code class="inline">TemplateRoute</code> para identificar rutas que contienen parámetros variables.</p>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    ruta = ft.TemplateRoute(<span class="s">"/estudiantes/25"</span>)
+    <span class="k">if</span> ruta.match(<span class="s">"/estudiantes/:id"</span>):
+        print(<span class="s">"Identificador:"</span>, ruta.id)
+    page.add(ft.Text(<span class="s">"Consulta de estudiante"</span>))
+
+ft.run(main)</pre>
+        <p>En este ejemplo, <code class="inline">:id</code> representa un parámetro de la ruta.</p>
+
+        <h4>14.11.2 · Obtener un identificador desde la ruta actual</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    <span class="k">def</span> cambiar_ruta(e):
+        ruta = ft.TemplateRoute(page.route)
+        <span class="k">if</span> ruta.match(<span class="s">"/cursos/:id"</span>):
+            identificador = ruta.id
+            page.add(ft.Text(f<span class="s">"Curso seleccionado: {identificador}"</span>))
+
+    page.on_route_change = cambiar_ruta
+    page.add(
+        ft.Button(
+            content=<span class="s">"Abrir curso 15"</span>,
+            on_click=<span class="k">lambda</span> e: page.navigate(<span class="s">"/cursos/15"</span>)
+        )
+    )
+
+ft.run(main)</pre>
+        <p>Los parámetros permiten reutilizar una misma estructura visual para mostrar diferentes registros. Por ejemplo, una sola pantalla de detalle puede utilizarse para consultar todos los cursos, cambiando únicamente el identificador recibido.</p>
+        <div class="chip idea">
+          <span class="label">Idea clave</span>
+          <p>Una ruta con parámetros evita duplicar pantallas: <code class="inline">/cursos/1</code>, <code class="inline">/cursos/2</code> y <code class="inline">/cursos/3</code> pueden usar la misma vista cambiando solo el identificador.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 14.12 -->
+    <details>
+      <summary>14.12 — Parámetros de consulta en las rutas</summary>
+      <div class="body">
+        <p>Además de los parámetros incluidos en el camino de una ruta, es posible enviar información adicional mediante <strong>parámetros de consulta</strong> (query parameters). Ejemplo:</p>
+<pre class="code">/buscar?tema=python&nivel=basico</pre>
+        <p>En este caso, <code class="inline">tema</code> contiene el valor <code class="inline">python</code> y <code class="inline">nivel</code> contiene el valor <code class="inline">basico</code>.</p>
+
+        <h4>14.12.1 · Navegar enviando parámetros</h4>
+<pre class="code"><span class="k">import</span> flet <span class="k">as</span> ft
+
+<span class="k">def</span> main(page: ft.Page):
+    <span class="k">def</span> buscar(e):
+        page.navigate(<span class="s">"/buscar"</span>, tema=<span class="s">"python"</span>, nivel=<span class="s">"basico"</span>)
+
+    page.add(ft.Button(content=<span class="s">"Buscar cursos"</span>, on_click=buscar))
+
+    <span class="k">def</span> cambiar_ruta(e):
+        <span class="k">if</span> page.query.path == <span class="s">"/buscar"</span>:
+            tema = page.query.get(<span class="s">"tema"</span>)
+            nivel = page.query.get(<span class="s">"nivel"</span>)
+            page.add(ft.Text(f<span class="s">"Tema: {tema} - Nivel: {nivel}"</span>))
+
+    page.on_route_change = cambiar_ruta
+
+ft.run(main)</pre>
+        <p>La propiedad <code class="inline">page.query</code> permite consultar los parámetros de la ruta actual. Cuando un parámetro es opcional, se puede utilizar:</p>
+<pre class="code">tema = page.query.to_dict.get(<span class="s">"tema"</span>)</pre>
+        <p>Así se evita generar un error cuando el parámetro no existe. Los valores recibidos mediante <code class="inline">page.query</code> son cadenas de texto, por lo que deben convertirse cuando se necesiten números u otros tipos de datos.</p>
+        <div class="chip ojo">
+          <span class="label">Ojo con esto</span>
+          <p>Los valores de <code class="inline">page.query</code> siempre son cadenas de texto. Si necesitas un número, conviértelo con <code class="inline">int()</code>. Si el parámetro es opcional, usa <code class="inline">to_dict.get()</code> para evitar errores.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- 14.13 -->
+    <details>
+      <summary>14.13 — Router: sistema declarativo de navegación (introducción)</summary>
+      <div class="body">
+        <p>Flet incorpora un sistema declarativo de navegación denominado <strong>Router</strong>, que permite organizar las rutas y sus vistas de forma más estructurada. En lugar de construir manualmente cada <code class="inline">ft.View</code> dentro de <code class="inline">on_route_change</code>, el Router permite declarar las rutas y asociarles componentes o funciones que construyen la vista correspondiente.</p>
+        <p>El Router es especialmente útil en aplicaciones grandes, donde el número de rutas crece y la lógica de construcción de vistas se vuelve compleja. Sin embargo, para aplicaciones pequeñas y medianas, el patrón basado en <code class="inline">page.route</code>, <code class="inline">page.views</code> y <code class="inline">page.on_route_change</code> estudiado en este capítulo es suficiente y didácticamente claro.</p>
+        <p>Se recomienda consultar la documentación oficial de Flet para conocer la sintaxis y las funcionalidades del Router en la versión instalada, ya que su API puede evolucionar entre versiones.</p>
+        <div class="chip conexion">
+          <span class="label">Conexión digital</span>
+          <p>El Router de Flet se inspira en los sistemas de enrutamiento de frameworks web como React Router o Flask. Si alguna vez has definido rutas en una aplicación web, reconocerás la misma idea: una dirección lógica asociada a una vista.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= LABORATORIO ================= -->
+<section id="laboratorio">
+  <div class="container">
+    <h2><span class="num">6</span> Laboratorio práctico</h2>
+    <p class="section-sub">
+      Un entorno seguro para experimentar con rutas, vistas y navegación. El código se ejecuta aislado
+      en un iframe; no se usa <code class="inline">eval</code> ni se ejecuta código en el contexto principal.
+    </p>
+
+    <div class="lab">
+      <h3 style="margin-top:0">🧪 Laboratorio: simulador de navegación con rutas</h3>
+      <p class="lab-note">
+        Objetivo: modificar un simulador de navegación que imita el modelo de Flet
+        (<code class="inline">page.route</code>, <code class="inline">page.views</code>,
+        <code class="inline">on_route_change</code>, <code class="inline">on_view_pop</code>).
+        Cambia las rutas, añade nuevas pantallas o modifica los textos y observa cómo se actualiza
+        la pila de vistas y el historial.
+      </p>
+      <div class="lab-layout">
+        <div>
+          <label for="labCode" class="sr-only">Código editable del laboratorio</label>
+          <textarea id="labCode" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label class="sr-only">Resultado visual del laboratorio</label>
+          <iframe id="labFrame" sandbox="allow-same-origin" title="Resultado del laboratorio"></iframe>
+        </div>
+      </div>
+      <div class="lab-controls">
+        <button class="btn" id="labRun">▶ Ejecutar</button>
+        <button class="btn secondary" id="labReset">↺ Restablecer</button>
+        <button class="btn secondary" id="labAddRoute">＋ Añadir ruta /ayuda</button>
+      </div>
+      <div class="chip piensa">
+        <span class="label">Preguntas de análisis</span>
+        <p>1) ¿Qué ocurre en la pila de vistas cuando navegas a una ruta nueva? 2) ¿Qué pasa si intentas regresar cuando solo hay una vista en la pila? 3) ¿Cómo implementarías <code class="inline">can_pop=False</code> en la vista raíz para impedir que se retire?</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DESAFÍO ================= -->
+<section id="desafio">
+  <div class="container">
+    <h2><span class="num">7</span> Desafío integrador</h2>
+    <div class="card">
+      <h3>🚀 Proyecto: «Aula multipantalla»</h3>
+      <p><strong>Problema:</strong> Los estudiantes de tu colegio necesitan una aplicación educativa con varias secciones: inicio, asignaturas, evaluaciones, perfil y configuración. La aplicación debe permitir navegar entre ellas de forma clara, regresar a la pantalla anterior y mostrar detalles de cada asignatura.</p>
+      <p><strong>Objetivo:</strong> Construir una aplicación Flet multipantalla con rutas, vistas, <code class="inline">NavigationBar</code>, <code class="inline">NavigationDrawer</code> y rutas con parámetros, aplicando criterios de coherencia y accesibilidad.</p>
+      <p><strong>Producto esperado:</strong> Aplicación funcional con:</p>
+      <ul style="color:var(--muted)">
+        <li>Al menos cinco pantallas: inicio (<code class="inline">/</code>), asignaturas (<code class="inline">/asignaturas</code>), detalle de asignatura (<code class="inline">/asignaturas/:id</code>), evaluaciones (<code class="inline">/evaluaciones</code>) y perfil (<code class="inline">/perfil</code>).</li>
+        <li>Uso de <code class="inline">page.route</code>, <code class="inline">page.views</code> y <code class="inline">page.on_route_change</code>.</li>
+        <li>Gestión del regreso con <code class="inline">page.on_view_pop</code> y <code class="inline">can_pop</code>.</li>
+        <li>Una <code class="inline">NavigationBar</code> con al menos tres destinos principales.</li>
+        <li>Un <code class="inline">NavigationDrawer</code> con las secciones adicionales.</li>
+        <li>Rutas con parámetros usando <code class="inline">TemplateRoute</code> para mostrar el detalle de una asignatura.</li>
+        <li>Al menos una ruta con parámetros de consulta (<code class="inline">page.query</code>).</li>
+      </ul>
+      <h4>Instrucciones</h4>
+      <ol style="color:var(--muted)">
+        <li>Define la lista de rutas y sus vistas en una función <code class="inline">cambiar_ruta</code>.</li>
+        <li>Limpia la pila con <code class="inline">page.views.clear()</code> antes de reconstruirla.</li>
+        <li>Agrega la vista raíz siempre; agrega las demás según <code class="inline">page.route</code>.</li>
+        <li>Conecta los botones de navegación con <code class="inline">page.navigate()</code>.</li>
+        <li>Implementa <code class="inline">on_view_pop</code> para retirar la vista superior y volver a la anterior.</li>
+        <li>Marca la vista raíz con <code class="inline">can_pop=False</code>.</li>
+        <li>Prueba el regreso con la flecha de la barra superior y con el botón del dispositivo.</li>
+        <li>Verifica que las rutas con parámetros muestren el identificador correcto.</li>
+      </ol>
+      <h4>Requisitos técnicos</h4>
+      <ul style="color:var(--muted)">
+        <li>Código Flet semántico y comentado.</li>
+        <li>Uso correcto de <code class="inline">ft.View</code>, <code class="inline">page.views</code>, <code class="inline">page.navigate()</code>, <code class="inline">TemplateRoute</code>.</li>
+        <li>Navegación coherente: cada opción lleva a una ruta definida.</li>
+        <li>Mensajes claros cuando una ruta no existe (vista de error).</li>
+      </ul>
+      <h4>Evidencias</h4>
+      <ul style="color:var(--muted)">
+        <li>Código fuente completo con comentarios.</li>
+        <li>Capturas de cada pantalla y del regreso entre ellas.</li>
+        <li>Breve informe: decisiones de navegación, errores encontrados y soluciones aplicadas.</li>
+      </ul>
+      <h4>Preguntas de reflexión</h4>
+      <ul style="color:var(--muted)">
+        <li>¿Qué diferencia hay entre <code class="inline">page.navigate()</code> y <code class="inline">page.push_route()</code>?</li>
+        <li>¿Qué error encontraste al implementar el regreso y cómo lo solucionaste?</li>
+        <li>¿Cómo aplicarías este sistema de navegación en una aplicación para un emprendimiento familiar?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVALUACIÓN ================= -->
+<section id="evaluacion">
+  <div class="container">
+    <h2><span class="num">8</span> Evaluación lúdica final</h2>
+    <p class="section-sub">Cinco preguntas. Una sola respuesta correcta por pregunta. Retroalimentación inmediata y opción de reiniciar.</p>
+    <div class="quiz" id="quiz">
+      <div class="quiz-head">
+        <div class="quiz-progress" id="quizProgress">Pregunta 1 de 5</div>
+        <div class="quiz-progress" id="quizScore">Puntuación: 0</div>
+      </div>
+      <div class="quiz-bar"><i id="quizBar"></i></div>
+
+      <div id="quizBody">
+        <p class="q-title" id="qTitle"></p>
+        <div class="q-options" id="qOptions"></div>
+        <div class="feedback" id="qFeedback" role="status" aria-live="polite"></div>
+        <div class="quiz-actions">
+          <button class="btn" id="qNext" disabled>Avanzar ▸</button>
+        </div>
+      </div>
+
+      <div class="quiz-result" id="quizResult" role="status" aria-live="polite">
+        <div class="score-dots" id="scoreDots"></div>
+        <div class="score" id="finalScore">0 / 5</div>
+        <p class="msg" id="finalMsg"></p>
+        <button class="btn" id="qRestart">↺ Reiniciar evaluación</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= RÚBRICA ================= -->
+<section id="rubrica">
+  <div class="container">
+    <h2><span class="num">9</span> Rúbrica de evaluación por competencias</h2>
+    <p class="section-sub">Orienta la mejora. Los porcentajes pueden adaptarse al proyecto.</p>
+    <table class="rubric">
+      <thead>
+        <tr>
+          <th>Criterio</th>
+          <th class="lvl exc">Excelente</th>
+          <th class="lvl sat">Satisfactorio</th>
+          <th class="lvl pro">En proceso</th>
+          <th class="lvl ini">Inicial</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Comprensión conceptual (20 %)</td>
+          <td>Distingue pantalla, vista, ruta y navegación; explica el modelo de <code class="inline">page.route</code>, <code class="inline">page.views</code>, <code class="inline">on_route_change</code> y <code class="inline">on_view_pop</code> con precisión.</td>
+          <td>Explica los conceptos principales con algún vacío menor.</td>
+          <td>Reconoce conceptos aislados sin relacionarlos.</td>
+          <td>Presenta confusiones conceptuales básicas.</td>
+        </tr>
+        <tr>
+          <td>Aplicación técnica (30 %)</td>
+          <td>Implementa rutas, vistas, <code class="inline">NavigationBar</code>, <code class="inline">NavigationDrawer</code> y rutas con parámetros correctamente.</td>
+          <td>Implementa la mayoría con detalles por corregir.</td>
+          <td>Implementa parcialmente con errores de rutas o vistas.</td>
+          <td>No logra implementar la navegación básica.</td>
+        </tr>
+        <tr>
+          <td>Resolución de problemas (20 %)</td>
+          <td>Anticipa errores de regreso y rutas inexistentes; resuelve de forma autónoma.</td>
+          <td>Resuelve la mayoría de problemas con apoyo puntual.</td>
+          <td>Resuelve algunos problemas con guía constante.</td>
+          <td>No identifica ni resuelve los fallos.</td>
+        </tr>
+        <tr>
+          <td>Creatividad e innovación (15 %)</td>
+          <td>Propone soluciones de navegación propias y contextualizadas a su realidad.</td>
+          <td>Incorpora mejoras pertinentes.</td>
+          <td>Reproduce ejemplos con cambios mínimos.</td>
+          <td>No evidencia aportes propios.</td>
+        </tr>
+        <tr>
+          <td>Responsabilidad y presentación (15 %)</td>
+          <td>Aplica coherencia, accesibilidad y documentación clara.</td>
+          <td>Cumple la mayoría de las normas de organización y UX.</td>
+          <td>Cumple parcialmente.</td>
+          <td>No respeta la organización ni los criterios de UX.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ================= CIERRE ================= -->
+<section id="cierre">
+  <div class="container">
+    <h2><span class="num">10</span> Cierre pedagógico</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3>🧠 Síntesis conceptual</h3>
+        <ul>
+          <li>Una aplicación completa está formada por varias pantallas que presentan diferentes funcionalidades.</li>
+          <li>Pantalla es la sección visual; vista es el componente Flet que la representa; ruta es la dirección lógica que la identifica.</li>
+          <li>El modelo de navegación de Flet se organiza alrededor de <code class="inline">page.route</code>, <code class="inline">page.views</code>, <code class="inline">page.on_route_change</code> y <code class="inline">page.on_view_pop</code>.</li>
+          <li><code class="inline">page.navigate()</code> cambia la ruta en funciones síncronas; <code class="inline">await page.push_route()</code> agrega una ruta al historial en funciones asíncronas.</li>
+          <li>El patrón habitual en <code class="inline">on_route_change</code>: limpiar la pila, construir la vista principal, comprobar la ruta actual, agregar la vista correspondiente y actualizar la interfaz.</li>
+          <li><code class="inline">on_view_pop</code> gestiona el regreso retirando la vista superior y volviendo a la anterior.</li>
+          <li><code class="inline">can_pop=False</code> impide que una vista fundamental sea retirada.</li>
+          <li>Los botones, <code class="inline">NavigationBar</code>, <code class="inline">NavigationDrawer</code>, <code class="inline">Tabs</code> y <code class="inline">PageView</code> ofrecen diferentes mecanismos de navegación.</li>
+          <li><code class="inline">TemplateRoute</code> permite rutas con parámetros (<code class="inline">:id</code>) y <code class="inline">page.query</code> permite parámetros de consulta.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>🌱 Habilidades desarrolladas</h3>
+        <ul>
+          <li>Diseño de aplicaciones multipantalla.</li>
+          <li>Gestión de rutas y vistas.</li>
+          <li>Manejo del historial de navegación.</li>
+          <li>Uso de <code class="inline">NavigationBar</code> y <code class="inline">NavigationDrawer</code>.</li>
+          <li>Organización de contenidos con <code class="inline">Tabs</code> y <code class="inline">PageView</code>.</li>
+          <li>Rutas con parámetros y parámetros de consulta.</li>
+          <li>Pruebas de regreso con el botón del dispositivo.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="chip mentalidad" style="margin-top:20px">
+      <span class="label">Mensaje inspirador</span>
+      <p>
+        Una buena navegación es invisible: el usuario siempre sabe dónde está, cómo llegó y cómo volver.
+        Diseñar eso requiere pensar en la persona que usará tu aplicación, no solo en el código.
+        <strong>Aprender. Experimentar. Reflexionar. Crear.</strong>
+      </p>
+    </div>
+
+    <div class="card diary" style="margin-top:18px">
+      <h3>📓 Diario de aprendizaje (opcional)</h3>
+      <p style="color:var(--muted);font-size:.9rem">Tus respuestas se guardan solo en este dispositivo y no se envían a ningún servidor.</p>
+      <label for="d1">¿Qué aprendí?</label>
+      <textarea id="d1" placeholder="Escribe tu reflexión..."></textarea>
+      <label for="d2">¿Qué fue lo más difícil?</label>
+      <textarea id="d2"></textarea>
+      <label for="d3">¿Qué error cometí y cómo lo solucioné?</label>
+      <textarea id="d3"></textarea>
+      <label for="d4">¿Cómo aplicaría este conocimiento?</label>
+      <textarea id="d4"></textarea>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PANEL DOCENTE ================= -->
+<section id="docente">
+  <div class="container">
+    <h2><span class="num">11</span> Recursos de apoyo para el docente</h2>
+    <div class="teacher">
+      <h3>Orientaciones metodológicas</h3>
+      <p>Propósito: desarrollar competencias en la construcción de aplicaciones multipantalla con Flet, promoviendo el uso correcto de rutas, vistas y controles de navegación. Recomendaciones: acompañar la experimentación con ejemplos progresivos, fomentar la prueba del botón de regresar del dispositivo y reflexionar sobre la coherencia de la navegación.</p>
+      <h3>Planificación sugerida</h3>
+      <ul>
+        <li>Sesión 1: conceptos de pantalla, vista, ruta y navegación; modelo de navegación de Flet (45 min).</li>
+        <li>Sesión 2: <code class="inline">page.route</code>, <code class="inline">page.navigate()</code>, <code class="inline">page.push_route()</code>, <code class="inline">on_route_change</code>, <code class="inline">page.views</code> (45 min).</li>
+        <li>Sesión 3: <code class="inline">on_view_pop</code>, <code class="inline">can_pop</code>, botones, <code class="inline">NavigationBar</code>, <code class="inline">NavigationDrawer</code> (45 min).</li>
+        <li>Sesión 4: <code class="inline">Tabs</code>, <code class="inline">PageView</code>, rutas con parámetros y parámetros de consulta; proyecto práctico (45 min).</li>
+      </ul>
+      <h3>Evaluación</h3>
+      <p>Rúbrica por competencias, evidencias del desafío integrador y evaluación lúdica final.</p>
+      <h3>Adaptaciones</h3>
+      <p>Para estudiantes que requieren mayor acompañamiento: proporcionar el código base de una aplicación con dos pantallas y guiar la ampliación paso a paso. Para conectividad limitada: trabajar con el laboratorio local y priorizar la simulación de rutas en el navegador.</p>
+      <h3>Extensiones</h3>
+      <p>Conectar con los capítulos de eventos (capítulo 13) y de diseño adaptable (capítulo 12). Proponer una prueba de usabilidad con compañeros de otro curso para evaluar la claridad de la navegación.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="container">
+    <div class="brandline">Bucle creativo</div>
+    <div class="foot-tag">Taller diseñado con el corazón de un docente y la mente de un programador.</div>
+    <div>Diseñado por: Edwin Méndez J.</div>
+    <div style="margin-top:8px;font-size:.8rem">Aprender · Experimentar · Reflexionar · Crear</div>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   UTILIDADES
+============================================================ */
+const $ = (s, ctx=document) => ctx.querySelector(s);
+const $$ = (s, ctx=document) => Array.from(ctx.querySelectorAll(s));
+
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ============================================================
+   PROGRESO DE LECTURA + MENÚ
+============================================================ */
+const progressbar = $('#progressbar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight);
+  progressbar.style.width = (scrolled*100) + '%';
+}, {passive:true});
+
+const menuBtn = $('#menuBtn');
+const nav = $('#nav');
+menuBtn.addEventListener('click', () => {
+  const open = nav.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+$$('#nav a').forEach(a => a.addEventListener('click', () => {
+  nav.classList.remove('open');
+  menuBtn.setAttribute('aria-expanded','false');
+}));
+
+/* ============================================================
+   DIAGNÓSTICO INICIAL (4 preguntas, sin calificación punitiva)
+============================================================ */
+const diagData = [
+  {
+    q: '¿Qué es una ruta en Flet?',
+    options: [
+      'Un tipo de imagen.',
+      'Una dirección lógica que identifica una sección de la aplicación.',
+      'Un archivo de configuración.',
+      'Un componente de estilo.'
+    ],
+    correct: 1,
+    fbOk: 'Exacto. Una ruta es una dirección lógica que identifica una sección de la aplicación.',
+    fbNo: 'Revisa 14.2.3: una ruta es una dirección lógica que identifica una sección de la aplicación.'
+  },
+  {
+    q: '¿Qué propiedad de Flet almacena la ruta actual de la aplicación?',
+    options: [
+      'page.title',
+      'page.route',
+      'page.theme',
+      'page.padding'
+    ],
+    correct: 1,
+    fbOk: 'Correcto. page.route almacena la ruta actual de la aplicación.',
+    fbNo: 'Revisa 14.3.1: page.route almacena la ruta actual.'
+  },
+  {
+    q: '¿Qué evento de Flet permite detectar cuándo cambia la ruta de la aplicación?',
+    options: [
+      'page.on_click',
+      'page.on_route_change',
+      'page.on_resize',
+      'page.on_keyboard_event'
+    ],
+    correct: 1,
+    fbOk: 'Muy bien. page.on_route_change detecta los cambios de ruta y permite reconstruir las vistas.',
+    fbNo: 'Revisa 14.4: page.on_route_change permite detectar cuándo cambia la ruta.'
+  },
+  {
+    q: '¿Qué método se utiliza para navegar desde una función síncrona, como un evento on_click?',
+    options: [
+      'page.navigate()',
+      'page.push_route()',
+      'page.show_drawer()',
+      'page.update()'
+    ],
+    correct: 0,
+    fbOk: 'Correcto. page.navigate() se utiliza en funciones síncronas.',
+    fbNo: 'Revisa 14.3.2: page.navigate() se utiliza para navegar desde una función síncrona.'
+  }
+];
+
+const diagItems = $('#diagItems');
+const diagSummary = $('#diagSummary');
+let diagCorrect = 0;
+let diagAnswered = 0;
+
+diagData.forEach((item, i) => {
+  const wrap = document.createElement('div');
+  wrap.className = 'diag-item';
+  const p = document.createElement('p');
+  p.className = 'q';
+  p.textContent = `${i+1}. ${item.q}`;
+  wrap.appendChild(p);
+
+  const fb = document.createElement('div');
+  fb.className = 'diag-fb';
+  fb.setAttribute('role','status');
+
+  item.options.forEach((opt, j) => {
+    const btn = document.createElement('button');
+    btn.className = 'diag-opt';
+    btn.type = 'button';
+    btn.textContent = opt;
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      const ok = j === item.correct;
+      $$('.diag-opt', wrap).forEach(b => b.disabled = true);
+      if (ok) {
+        btn.classList.add('ok');
+        fb.textContent = '✔ ' + item.fbOk;
+        fb.style.borderLeft = '4px solid var(--ok)';
+        diagCorrect++;
+      } else {
+        btn.classList.add('no');
+        const correctBtn = $$('.diag-opt', wrap)[item.correct];
+        correctBtn.classList.add('ok');
+        fb.textContent = '✘ ' + item.fbNo;
+        fb.style.borderLeft = '4px solid var(--bad)';
+      }
+      fb.classList.add('show');
+      diagAnswered++;
+      if (diagAnswered === diagData.length) showDiagSummary();
+    });
+    wrap.appendChild(btn);
+  });
+
+  wrap.appendChild(fb);
+  diagItems.appendChild(wrap);
+});
+
+function showDiagSummary(){
+  diagSummary.classList.add('show');
+  let msg = '';
+  if (diagCorrect === diagData.length) {
+    msg = '🌟 ¡Excelente! Ya dominas los conceptos básicos. Recorre el contenido para profundizar y luego intenta el laboratorio.';
+  } else if (diagCorrect >= diagData.length/2) {
+    msg = '👍 Buen punto de partida. Revisa los conceptos que fallaron en la sección de contenido: son la base de este capítulo.';
+  } else {
+    msg = '🌱 Estás comenzando. No te preocupes: el contenido te guiará paso a paso. Lee con calma y vuelve a intentarlo cuando quieras.';
+  }
+  diagSummary.innerHTML = `<strong>Resultado del diagnóstico: ${diagCorrect} de ${diagData.length}</strong><p style="margin:6px 0 0;color:var(--muted)">${msg}</p>`;
+}
+
+/* ============================================================
+   MISIONES (gamificación)
+============================================================ */
+function markMission(n){
+  const el = $(`.mission[data-m="${n}"]`);
+  if (el) el.classList.add('done');
+}
+markMission(1);
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if (y > 900) markMission(2);
+  if (y > 1800) markMission(3);
+  if (y > 2800) markMission(4);
+  if (y > 3800) markMission(5);
+  if (y > 4600) markMission(6);
+}, {passive:true});
+
+/* ============================================================
+   LABORATORIO: simulador de navegación con rutas (iframe aislado)
+============================================================ */
+const labTemplate = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Segoe UI,system-ui,sans-serif;background:#eef3ff;padding:16px;color:#0f172a}
+  .marco{max-width:560px;margin:0 auto;background:#fff;border-radius:16px;
+    box-shadow:0 10px 28px rgba(0,0,0,.12);overflow:hidden}
+  .appbar{background:#2563eb;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}
+  .appbar .volver{background:transparent;border:none;color:#fff;font-size:18px;cursor:pointer;padding:0 6px}
+  .appbar .titulo{font-weight:700;font-size:16px}
+  .contenido{padding:18px;min-height:260px}
+  .contenido h2{margin:0 0 10px;font-size:20px}
+  .contenido p{margin:6px 0;color:#475569}
+  .btn{
+    background:#2563eb;color:#fff;border:none;border-radius:10px;padding:10px 14px;
+    font-weight:700;cursor:pointer;font-size:14px;margin:6px 6px 0 0;
+  }
+  .btn.sec{background:#e2e8f0;color:#0f172a}
+  .nav-bar{display:flex;border-top:1px solid #e2e8f0;background:#f8fafc}
+  .nav-bar button{
+    flex:1;background:transparent;border:none;padding:10px 6px;cursor:pointer;
+    font-size:12px;color:#475569;font-weight:700;
+  }
+  .nav-bar button.on{color:#2563eb}
+  .pila{padding:12px 16px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;color:#475569}
+  .pila code{background:#e2e8f0;padding:2px 6px;border-radius:6px;margin-right:6px;display:inline-block}
+  .estado{padding:8px 16px;background:#e0f2fe;color:#075985;font-size:12px}
+</style>
+</head>
+<body>
+  <div class="marco">
+    <div class="appbar">
+      <button class="volver" id="btnVolver" title="Regresar" aria-label="Regresar">←</button>
+      <span class="titulo" id="titulo">Inicio</span>
+    </div>
+    <div class="contenido" id="contenido"></div>
+    <div class="nav-bar">
+      <button data-route="/" class="on">Inicio</button>
+      <button data-route="/asignaturas">Asignaturas</button>
+      <button data-route="/perfil">Perfil</button>
+    </div>
+    <div class="pila" id="pila"></div>
+    <div class="estado" id="estado"></div>
+  </div>
+
+<script>
+  // ==== SIMULACIÓN DEL MODELO DE NAVEGACIÓN DE FLET ====
+  // page.route      -> ruta actual
+  // page.views      -> pila de vistas activas
+  // on_route_change -> reconstruye la pila cuando cambia la ruta
+  // on_view_pop     -> retira la vista superior
+  const page = {
+    route: '/',
+    views: []
+  };
+
+  const titulo = document.getElementById('titulo');
+  const contenido = document.getElementById('contenido');
+  const pila = document.getElementById('pila');
+  const estado = document.getElementById('estado');
+  const btnVolver = document.getElementById('btnVolver');
+  const navBtns = document.querySelectorAll('.nav-bar button');
+
+  // ==== DEFINICIÓN DE RUTAS Y VISTAS ====
+  function construirVista(ruta){
+    if (ruta === '/') {
+      return {
+        route: '/',
+        titulo: 'Inicio',
+        html: '<h2>Bienvenido a Aula Digital</h2>' +
+              '<p>Explora los contenidos de aprendizaje disponibles.</p>' +
+              '<button class="btn" data-go="/asignaturas">Abrir asignaturas</button>' +
+              '<button class="btn sec" data-go="/perfil">Abrir perfil</button>'
+      };
+    }
+    if (ruta === '/asignaturas') {
+      return {
+        route: '/asignaturas',
+        titulo: 'Asignaturas',
+        html: '<h2>Asignaturas</h2>' +
+              '<p>Selecciona una asignatura para ver su detalle.</p>' +
+              '<button class="btn" data-go="/asignaturas/1">Programación</button>' +
+              '<button class="btn" data-go="/asignaturas/2">Bases de datos</button>' +
+              '<button class="btn" data-go="/asignaturas/3">Aplicaciones móviles</button>'
+      };
+    }
+    if (ruta.startsWith('/asignaturas/')) {
+      const id = ruta.split('/')[2];
+      const nombres = { '1': 'Programación', '2': 'Bases de datos', '3': 'Aplicaciones móviles' };
+      const nombre = nombres[id] || 'Asignatura desconocida';
+      return {
+        route: ruta,
+        titulo: 'Detalle de asignatura',
+        html: '<h2>' + nombre + '</h2>' +
+              '<p>Identificador recibido por la ruta: <strong>' + id + '</strong></p>' +
+              '<p>Esta vista se reutiliza para todas las asignaturas.</p>' +
+              '<button class="btn sec" data-go="/asignaturas">Volver a asignaturas</button>'
+      };
+    }
+    if (ruta === '/perfil') {
+      return {
+        route: '/perfil',
+        titulo: 'Perfil',
+        html: '<h2>Perfil del usuario</h2>' +
+              '<p>Aquí se mostrará la información del estudiante.</p>' +
+              '<button class="btn sec" data-go="/">Volver al inicio</button>'
+      };
+    }
+    return {
+      route: ruta,
+      titulo: 'Ruta no encontrada',
+      html: '<h2>404 — Ruta no encontrada</h2>' +
+            '<p>La ruta <code>' + ruta + '</code> no está implementada.</p>' +
+            '<button class="btn" data-go="/">Ir al inicio</button>'
+    };
+  }
+
+  // ==== on_route_change ====
+  function onRouteChange(nuevaRuta){
+    page.route = nuevaRuta;
+    page.views = [construirVista(nuevaRuta)];
+    render();
+  }
+
+  // ==== page.navigate ====
+  function navigate(ruta){
+    onRouteChange(ruta);
+  }
+
+  // ==== on_view_pop ====
+  function onViewPop(){
+    if (page.views.length > 1) {
+      page.views.pop();
+      const vistaActual = page.views[page.views.length - 1];
+      page.route = vistaActual.route;
+      render();
+      estado.textContent = 'Se retiró la vista superior. Ruta actual: ' + page.route;
+    } else {
+      estado.textContent = 'No hay una vista anterior. La vista raíz debe permanecer disponible.';
+    }
+  }
+
+  // ==== RENDER ====
+  function render(){
+    const vista = page.views[page.views.length - 1];
+    if (!vista) return;
+    titulo.textContent = vista.titulo;
+    contenido.innerHTML = vista.html;
+
+    // Botones de navegación dentro del contenido
+    contenido.querySelectorAll('[data-go]').forEach(btn => {
+      btn.addEventListener('click', () => navigate(btn.dataset.go));
+    });
+
+    // Pila de vistas
+    pila.innerHTML = 'page.views = ' + page.views.map(v =>
+      '<code>' + v.route + '</code>'
+    ).join('');
+
+    // Estado
+    estado.textContent = 'page.route = ' + page.route +
+      '  ·  vistas en la pila: ' + page.views.length;
+
+    // Botón de volver
+    btnVolver.disabled = page.views.length <= 1;
+    btnVolver.style.opacity = page.views.length <= 1 ? 0.4 : 1;
+
+    // Barra inferior
+    navBtns.forEach(b => {
+      b.classList.toggle('on', b.dataset.route === page.route);
+    });
+  }
+
+  // ==== EVENTOS ====
+  btnVolver.addEventListener('click', onViewPop);
+  navBtns.forEach(b => {
+    b.addEventListener('click', () => navigate(b.dataset.route));
+  });
+
+  // ==== INICIO ====
+  onRouteChange('/');
+<\/script>
+</body>
+</html>`;
+
+const labCode = $('#labCode');
+const labFrame = $('#labFrame');
+labCode.value = labTemplate;
+
+function runLab(html){
+  labFrame.srcdoc = html;
+}
+function runCurrent(){
+  runLab(labCode.value);
+  toast('Laboratorio ejecutado');
+}
+$('#labRun').addEventListener('click', runCurrent);
+$('#labReset').addEventListener('click', () => {
+  labCode.value = labTemplate;
+  runCurrent();
+  toast('Laboratorio restablecido');
+});
+$('#labAddRoute').addEventListener('click', () => {
+  if (labCode.value.includes("ruta === '/ayuda'")) {
+    toast('La ruta /ayuda ya existe');
+    return;
+  }
+  // Añade una nueva ruta en construirVista
+  labCode.value = labCode.value.replace(
+    "if (ruta === '/perfil') {",
+    "if (ruta === '/ayuda') {\n      return {\n        route: '/ayuda',\n        titulo: 'Ayuda',\n        html: '<h2>Ayuda</h2><p>Sección de ayuda añadida desde el laboratorio.</p><button class=\"btn sec\" data-go=\"/\">Volver al inicio</button>'\n      };\n    }\n    if (ruta === '/perfil') {"
+  );
+  // Añade un botón en la barra inferior
+  labCode.value = labCode.value.replace(
+    '<button data-route="/perfil">Perfil</button>',
+    '<button data-route="/perfil">Perfil</button>\n      <button data-route="/ayuda">Ayuda</button>'
+  );
+  runCurrent();
+  toast('Ruta /ayuda añadida');
+});
+runCurrent();
+
+/* ============================================================
+   EVALUACIÓN FINAL (5 preguntas, 4 opciones, 1 correcta)
+============================================================ */
+const quizData = [
+  {
+    q: '¿Cuál es la diferencia principal entre una pantalla, una vista y una ruta en Flet?',
+    options: [
+      'Son exactamente lo mismo.',
+      'La pantalla es la sección visual; la vista es el componente Flet que la representa; la ruta es la dirección lógica que la identifica.',
+      'La ruta es el diseño; la vista es el color; la pantalla es el texto.',
+      'Solo existen en aplicaciones web.'
+    ],
+    correct: 1,
+    explanation: 'La pantalla es una sección visual de la aplicación; la vista (View) es el componente Flet que representa una pantalla; la ruta (Route) es una dirección lógica que identifica una sección.'
+  },
+  {
+    q: '¿Qué evento permite detectar cuándo cambia la ruta de la aplicación y reconstruir las vistas?',
+    options: [
+      'page.on_click',
+      'page.on_route_change',
+      'page.on_view_pop',
+      'page.on_keyboard_event'
+    ],
+    correct: 1,
+    explanation: 'page.on_route_change detecta los cambios de ruta y permite reconstruir las vistas. Es el lugar donde se decide qué vistas se construyen y cuáles permanecen en la pila.'
+  },
+  {
+    q: '¿Qué evento se utiliza para gestionar la acción de regresar y retirar una vista de la pila?',
+    options: [
+      'page.on_route_change',
+      'page.on_view_pop',
+      'page.on_click',
+      'page.on_submit'
+    ],
+    correct: 1,
+    explanation: 'page.on_view_pop se ejecuta cuando el usuario solicita retirar la vista superior de la pila de navegación. Dentro del manejador se retira la vista y se vuelve a la ruta de la vista anterior.'
+  },
+  {
+    q: '¿Qué permite la propiedad can_pop de una vista?',
+    options: [
+      'Cambiar el color de la vista.',
+      'Controlar si una vista puede retirarse mediante la acción de regresar.',
+      'Definir el título de la vista.',
+      'Agregar controles a la vista.'
+    ],
+    correct: 1,
+    explanation: 'La propiedad can_pop de View permite controlar si una vista puede retirarse mediante la acción de regresar. Se utiliza para impedir que una pantalla fundamental sea retirada accidentalmente.'
+  },
+  {
+    q: 'Necesitas mostrar el detalle de un curso según su identificador (por ejemplo, /cursos/15) reutilizando una misma vista. ¿Qué mecanismo usarías?',
+    options: [
+      'Crear una vista diferente para cada curso.',
+      'Usar TemplateRoute con un parámetro como /cursos/:id para obtener el identificador.',
+      'Usar page.query.get("id") únicamente.',
+      'Cambiar el color de la vista según el curso.'
+    ],
+    correct: 1,
+    explanation: 'TemplateRoute permite identificar rutas con parámetros variables. Con ft.TemplateRoute(page.route) y ruta.match("/cursos/:id") se obtiene el identificador con ruta.id, reutilizando una misma vista para diferentes registros.'
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+const userAnswers = [];
+
+const qTitle = $('#qTitle');
+const qOptions = $('#qOptions');
+const qFeedback = $('#qFeedback');
+const qNext = $('#qNext');
+const qProgress = $('#quizProgress');
+const qScore = $('#quizScore');
+const quizBar = $('#quizBar');
+const quizBody = $('#quizBody');
+const quizResult = $('#quizResult');
+
+function renderQuestion(){
+  const item = quizData[currentQ];
+  answered = false;
+  qTitle.textContent = `${currentQ+1}. ${item.q}`;
+  qOptions.innerHTML = '';
+  qFeedback.className = 'feedback';
+  qFeedback.textContent = '';
+  qNext.disabled = true;
+  qNext.textContent = currentQ === quizData.length - 1 ? 'Ver resultado ▸' : 'Avanzar ▸';
+
+  qProgress.textContent = `Pregunta ${currentQ+1} de ${quizData.length}`;
+  qScore.textContent = `Puntuación: ${score}`;
+  quizBar.style.width = ((currentQ) / quizData.length * 100) + '%';
+
+  item.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-opt';
+    btn.type = 'button';
+    btn.innerHTML = `<span class="letter">${'ABCD'[idx]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectOption(idx, btn));
+    qOptions.appendChild(btn);
+  });
+}
+
+function selectOption(idx, btn){
+  if (answered) return;
+  answered = true;
+  const item = quizData[currentQ];
+  const allBtns = $$('.q-opt', qOptions);
+  allBtns.forEach(b => b.disabled = true);
+
+  const isCorrect = idx === item.correct;
+  if (isCorrect) {
+    btn.classList.add('correct');
+    score++;
+    qFeedback.className = 'feedback ok show';
+    qFeedback.innerHTML = `<strong>✔ ¡Correcto!</strong>${item.explanation}`;
+  } else {
+    btn.classList.add('wrong');
+    allBtns[item.correct].classList.add('correct');
+    qFeedback.className = 'feedback no show';
+    qFeedback.innerHTML = `<strong>✘ Respuesta incorrecta</strong>${item.explanation}`;
+  }
+
+  userAnswers.push(isCorrect);
+  qScore.textContent = `Puntuación: ${score}`;
+  qNext.disabled = false;
+}
+
+qNext.addEventListener('click', () => {
+  if (!answered) return;
+  currentQ++;
+  if (currentQ < quizData.length) {
+    renderQuestion();
+  } else {
+    finishQuiz();
+  }
+});
+
+function finishQuiz(){
+  quizBody.style.display = 'none';
+  quizResult.classList.add('show');
+  quizBar.style.width = '100%';
+
+  const dots = $('#scoreDots');
+  dots.innerHTML = '';
+  userAnswers.forEach(ok => {
+    const i = document.createElement('i');
+    i.className = ok ? 'on' : 'off';
+    dots.appendChild(i);
+  });
+
+  $('#finalScore').textContent = `${score} / ${quizData.length}`;
+
+  let msg = '';
+  if (score === quizData.length) {
+    msg = '🌟 ¡Dominio total! Estás listo para construir aplicaciones multipantalla con navegación clara y coherente.';
+  } else if (score >= 3) {
+    msg = '👍 Buen trabajo. Repasa los conceptos donde falló y vuelve a intentarlo: cada intento fortalece tu comprensión.';
+  } else {
+    msg = '🌱 Este es un gran punto de partida. Vuelve al contenido, experimenta en el laboratorio y prueba de nuevo. La perseverancia es parte de programar.';
+  }
+  $('#finalMsg').textContent = msg;
+}
+
+$('#qRestart').addEventListener('click', () => {
+  currentQ = 0;
+  score = 0;
+  answered = false;
+  userAnswers.length = 0;
+  quizBody.style.display = 'block';
+  quizResult.classList.remove('show');
+  renderQuestion();
+  toast('Evaluación reiniciada');
+});
+
+renderQuestion();
+
+/* ============================================================
+   DIARIO: persistencia local opcional (sin cuentas ni servidores)
+============================================================ */
+['d1','d2','d3','d4'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  try {
+    const saved = localStorage.getItem('bucle_diario_14_'+id);
+    if (saved) el.value = saved;
+  } catch(e) {}
+  el.addEventListener('input', () => {
+    try { localStorage.setItem('bucle_diario_14_'+id, el.value); } catch(e) {}
+  });
+});
+</script>
+</body>
+</html>
