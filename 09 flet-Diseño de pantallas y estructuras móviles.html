@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Diseño de pantallas y estructuras móviles en Flet</title>
+<style>
+:root{
+  --bg:#0e1420; --bg2:#131b2b; --surface:#1a2335; --surface2:#212c42;
+  --line:#2c3a55; --txt:#e8eef9; --muted:#9fb0c9;
+  --accent:#4dd4ac; --accent2:#5aa9f5; --accent3:#f5b95a; --danger:#f2726f;
+  --radius:16px; --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 20% -10%,#1b2a44 0%,var(--bg) 55%) fixed;
+  color:var(--txt);line-height:1.65;font-size:16px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 1em}
+a{color:var(--accent2)}
+code,pre{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+code{background:#0b1220;padding:.1em .4em;border-radius:6px;color:#9fe8cf;font-size:.92em}
+pre{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.88rem;color:#cfe3ff;line-height:1.55}
+pre code{background:none;padding:0;color:inherit}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+  background:rgba(14,20,32,.82);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand strong{font-size:1.15rem;letter-spacing:.3px;color:var(--accent)}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.spacer{flex:1}
+nav.menu{display:flex;gap:6px;flex-wrap:wrap}
+nav.menu a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:6px 10px;border-radius:999px;border:1px solid transparent}
+nav.menu a:hover,nav.menu a:focus{color:var(--txt);border-color:var(--line);background:var(--surface)}
+.burger{display:none;background:var(--surface);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:8px}
+  nav.menu.open{display:flex}
+  .burger{display:block}
+}
+#progressWrap{height:4px;background:#0a101b}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+
+/* Contenedor */
+main{max-width:1000px;margin:0 auto;padding:26px 18px 80px}
+section{background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;margin:0 0 26px;box-shadow:var(--shadow);scroll-margin-top:86px}
+section h2{font-size:1.45rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+section h2 .num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#062018;font-weight:800;font-size:.85rem;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+h3{font-size:1.08rem;color:var(--accent);margin-top:20px}
+h4{font-size:.98rem;color:var(--accent2);margin-top:16px}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+
+/* Hero */
+.hero{text-align:center;padding:46px 24px;
+  background:radial-gradient(600px 260px at 50% 0%,rgba(77,212,172,.16),transparent 70%),
+    linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%)}
+.hero .kicker{color:var(--accent);letter-spacing:2px;font-size:.78rem;text-transform:uppercase}
+.hero h1{font-size:2.1rem;margin:10px 0 6px}
+.hero h1 em{color:var(--accent2);font-style:normal}
+.hero .tag{font-size:1.05rem;color:var(--muted);max-width:620px;margin:0 auto 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:.95rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover,.btn:focus{transform:translateY(-2px);box-shadow:0 8px 22px rgba(77,212,172,.28);outline:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:8px 16px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Grids y tarjetas */
+.grid{display:grid;gap:14px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h4{margin-top:0}
+
+/* Cápsulas */
+.capsule{border-left:4px solid var(--accent);background:#152033;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:.94rem}
+.capsule b{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.capsule.idea{border-color:var(--accent)} .capsule.idea b{color:var(--accent)}
+.capsule.vida{border-color:var(--accent2)} .capsule.vida b{color:var(--accent2)}
+.capsule.ojo{border-color:var(--danger)} .capsule.ojo b{color:var(--danger)}
+.capsule.piensa{border-color:var(--accent3)} .capsule.piensa b{color:var(--accent3)}
+.capsule.digital{border-color:#a78bfa} .capsule.digital b{color:#a78bfa}
+.capsule.mental{border-color:#f472b6} .capsule.mental b{color:#f472b6}
+.capsule.reto{border-color:#34d399} .capsule.reto b{color:#34d399}
+
+/* Tablas */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--accent)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+/* Acordeones */
+details{background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--accent);transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 14px;border-top:1px solid var(--line)}
+
+/* Laboratorio */
+.lab{background:#0d1626;border:1px dashed var(--accent);border-radius:14px;padding:16px;margin:16px 0}
+.lab .lab-title{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.lab textarea{width:100%;min-height:260px;background:#08101c;color:#cfe3ff;border:1px solid var(--line);border-radius:10px;padding:12px;
+  font-family:"Cascadia Code",Consolas,monospace;font-size:.85rem;resize:vertical}
+.lab .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lab-output{margin-top:12px;background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:70px}
+.status{font-size:.82rem;margin-top:8px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--accent3)}
+.status.err{color:var(--danger)}
+
+/* Árbol de pantalla */
+.stree{background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"Cascadia Code",Consolas,monospace;font-size:.82rem;color:#cfe3ff;line-height:1.55;white-space:pre;overflow-x:auto}
+.stree .page{color:#5aa9f5;font-weight:700}
+.stree .ctrl{color:#9fe8cf}
+.stree .prop{color:#f5b95a}
+
+/* Quiz */
+.quiz-q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.quiz-q h4{margin-top:0}
+.option{display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:all .15s;background:#152033}
+.option:hover{border-color:var(--accent2)}
+.option input{margin-right:10px}
+.option.correct{border-color:var(--accent);background:rgba(77,212,172,.15)}
+.option.incorrect{border-color:var(--danger);background:rgba(242,114,111,.15)}
+.option.locked{cursor:not-allowed;opacity:.85}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(77,212,172,.12);border:1px solid var(--accent);color:#b9f3de}
+.feedback.bad{background:rgba(242,114,111,.12);border:1px solid var(--danger);color:#ffc9c7}
+.feedback.warn{background:rgba(245,185,90,.12);border:1px solid var(--accent3);color:#f7dfae}
+.progress-pill{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+
+/* Rúbrica */
+.rubric td{font-size:.85rem}
+
+/* Diario */
+.journal textarea{width:100%;min-height:70px;background:#08101c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:.9rem;resize:vertical}
+.journal label{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--muted)}
+
+/* Footer */
+footer.foot{text-align:center;padding:30px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer.foot strong{color:var(--accent)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tagline{font-style:italic;color:var(--muted)}
+
+/* Esquema de pantalla */
+.screen-mock{background:#08101c;border:2px solid var(--line);border-radius:22px;padding:12px;max-width:320px;margin:14px auto}
+.screen-mock .status-bar{height:14px;background:var(--line);border-radius:8px;margin-bottom:8px}
+.screen-mock .app-bar{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;padding:10px 14px;border-radius:10px;font-weight:700;font-size:.85rem;display:flex;justify-content:space-between;align-items:center}
+.screen-mock .content{background:var(--surface2);border-radius:10px;padding:12px;margin:8px 0;min-height:80px;font-size:.82rem;color:#cfe3ff}
+.screen-mock .nav-bar{background:var(--surface2);border-radius:10px;padding:10px;display:flex;justify-content:space-around;font-size:.72rem;color:var(--muted)}
+.screen-mock .nav-bar .active{color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+</header>
+
+<main>
+
+<!-- ===================== PORTADA ===================== -->
+<section id="portada" class="hero">
+  <div class="kicker">Capítulo 9 · Flet · Bachillerato</div>
+  <h1>Diseño de pantallas<br><em>y estructuras móviles</em></h1>
+  <p class="tag">Una aplicación puede tener el mejor código del mundo, pero si sus pantallas están desordenadas, la gente se pierde. Hoy vas a aprender a construir el mapa: barra superior, contenido, navegación y área segura, todo en su lugar.</p>
+  <p class="tagline">“Aprender. Experimentar. Reflexionar. Crear.”</p>
+  <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+</section>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section id="objetivo">
+  <h2><span class="num">2</span> Objetivo de aprendizaje</h2>
+  <p>Diseñar pantallas móviles organizadas, funcionales y adaptables utilizando los controles de distribución y composición de Flet —Column, Row, Container, Stack, ResponsiveRow, SafeArea, AppBar, NavigationBar, NavigationDrawer y navegación por rutas— para construir aplicaciones con varias secciones, encabezados coherentes, áreas de contenido bien delimitadas y navegación intuitiva, desarrollando pensamiento computacional, criterio de diseño de interfaz y responsabilidad técnica aplicables a proyectos educativos del contexto ecuatoriano.</p>
+  <div class="capsule idea"><b>Idea clave</b>Diseñar pantallas es decidir qué ve primero el usuario, qué puede hacer en cada momento y cómo se mueve entre secciones sin perderse.</div>
+</section>
+
+<!-- ===================== COMPETENCIA ===================== -->
+<section id="competencia">
+  <h2><span class="num">3</span> Competencia a desarrollar</h2>
+  <p>El estudiante diseña y construye pantallas móviles Flet aplicando los controles de composición (Column, Row, Container, Stack), las estructuras adaptables (ResponsiveRow, SafeArea), los componentes de navegación (AppBar, NavigationBar, NavigationDrawer) y los mecanismos de navegación por rutas (View, page.route, push_route, pop_route), demostrando criterio de diseño, capacidad de organización jerárquica y responsabilidad técnica en la construcción de aplicaciones con múltiples secciones.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Saber</h4><p class="muted">Características de una buena pantalla móvil, áreas de la pantalla, controles de organización, navegación por barra/drawer/rutas.</p></div>
+    <div class="card"><h4>Saber hacer</h4><p class="muted">Construir pantallas con encabezado, contenido y navegación; implementar cambio de secciones; centralizar la construcción de vistas en el manejador de rutas.</p></div>
+    <div class="card"><h4>Saber ser</h4><p class="muted">Pensar en el usuario móvil, mantener consistencia, reutilizar componentes, organizar el código para que otros puedan mantenerlo.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ACTIVACIÓN ===================== -->
+<section id="activacion">
+  <h2><span class="num">4</span> Activación de conocimientos previos</h2>
+  <h3>El centro comercial y sus pisos</h3>
+  <p>Entra a un centro comercial grande. En la entrada hay un cartel que dice dónde estás y qué encuentras en cada piso. Arriba hay señalización para orientarte; en el medio, los locales; abajo, las salidas y los servicios. Si todo eso estuviera mezclado en un solo piso, no sabrías dónde ir y te irías sin comprar nada.</p>
+  <p>Las aplicaciones móviles funcionan igual. La <strong>barra superior</strong> (AppBar) es el cartel de entrada: dice en qué sección estás. El <strong>área de contenido</strong> son los locales: lo que realmente viniste a ver. La <strong>barra de navegación inferior</strong> (NavigationBar) son los pisos: te permite moverte entre secciones principales. La <strong>zona segura</strong> (SafeArea) es el espacio donde no hay columnas ni escaleras que estorben tu paso.</p>
+  <div class="capsule vida"><b>En la vida real</b>Cuando usas WhatsApp o una app bancaria, la barra de arriba te dice en qué pantalla estás, la de abajo te lleva a Inicio/Chats/Estados, y el contenido cambia según dónde toques. Esa estructura se llama diseño de pantalla móvil, y hoy vas a aprender a construirla.</div>
+  <h3>Pregunta detonante</h3>
+  <p><strong>¿Cómo le dices al usuario, sin palabras, en qué sección está, qué puede hacer ahí y cómo volver, usando solo la organización de la pantalla?</strong></p>
+  <p class="muted">Escribe tu primera hipótesis antes de continuar. La revisaremos al llegar a la sección de navegación (9.12).</p>
+</section>
+
+<!-- ===================== DIAGNÓSTICO ===================== -->
+<section id="diagnostico">
+  <h2><span class="num">5</span> Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. No hay nota: solo queremos saber desde dónde partes.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="feedback"></div>
+</section>
+
+<!-- ===================== CONTENIDO ===================== -->
+<section id="contenido">
+  <h2><span class="num">6</span> Contenido y construcción del conocimiento</h2>
+
+  <h3>9.1 ¿Qué es una pantalla móvil?</h3>
+  <p>Una pantalla móvil es el espacio visual donde se presenta una parte específica de la aplicación. Puede mostrar información, formularios, imágenes, listas, botones, opciones de configuración o herramientas de trabajo.</p>
+  <p>En una aplicación educativa podemos tener: <strong>Inicio</strong> (nombre y opciones principales), <strong>Asignaturas</strong> (materias disponibles), <strong>Actividades</strong> (tareas y ejercicios), <strong>Perfil</strong> (información del estudiante) y <strong>Configuración</strong> (preferencias).</p>
+  <p>Cada pantalla debe tener una finalidad concreta. <strong>No es recomendable colocar todas las funciones en una sola vista</strong>, porque dificulta la navegación y sobrecarga la interfaz.</p>
+
+  <h4>9.1.1 Características de una buena pantalla móvil</h4>
+  <table>
+    <tr><th>Característica</th><th>Descripción</th></tr>
+    <tr><td>Claridad</td><td>El usuario identifica fácilmente la función de la pantalla.</td></tr>
+    <tr><td>Simplicidad</td><td>Contiene los elementos necesarios, sin información innecesaria.</td></tr>
+    <tr><td>Organización</td><td>Los controles están agrupados de acuerdo con su función.</td></tr>
+    <tr><td>Consistencia</td><td>Mantiene colores, tipografías, márgenes y estilos comunes.</td></tr>
+    <tr><td>Adaptabilidad</td><td>Se ajusta a diferentes tamaños y orientaciones.</td></tr>
+    <tr><td>Accesibilidad</td><td>Facilita la lectura y la interacción.</td></tr>
+    <tr><td>Navegabilidad</td><td>Permite desplazarse entre las secciones de manera intuitiva.</td></tr>
+  </table>
+
+  <h4>9.1.2 Estructura general de una pantalla</h4>
+  <p>Una aplicación móvil puede organizarse mediante estas áreas:</p>
+  <ol>
+    <li><strong>Barra superior:</strong> muestra el título, el logotipo o las acciones principales.</li>
+    <li><strong>Área de contenido:</strong> presenta la información y los controles de la pantalla.</li>
+    <li><strong>Área de acciones:</strong> contiene botones o herramientas relacionadas con la actividad.</li>
+    <li><strong>Barra de navegación inferior:</strong> permite cambiar entre las secciones principales.</li>
+    <li><strong>Área segura:</strong> evita que el contenido importante quede debajo de elementos del sistema, como la barra de estado o los indicadores de navegación.</li>
+  </ol>
+  <p class="muted">No todas las aplicaciones necesitan mostrar estas cinco áreas simultáneamente. Su utilización depende de las características y necesidades del proyecto.</p>
+
+  <div class="screen-mock" aria-label="Esquema visual de una pantalla móvil">
+    <div class="status-bar"></div>
+    <div class="app-bar"><span>Aula Digital</span><span>👤</span></div>
+    <div class="content">Contenido principal</div>
+    <div class="nav-bar"><span class="active">🏠 Inicio</span><span>📚 Cursos</span><span>👤 Perfil</span></div>
+  </div>
+
+  <h3>9.2 Organización jerárquica de los componentes</h3>
+  <p>Flet permite construir interfaces mediante la combinación de controles. Cada control puede contener otros controles, lo que permite crear estructuras jerárquicas.</p>
+  <div class="stree"><span class="page">Pantalla principal</span>
+├── <span class="ctrl">Encabezado</span>
+│   ├── <span class="ctrl">Icono</span>
+│   └── <span class="ctrl">Título</span>
+├── <span class="ctrl">Contenido</span>
+│   ├── <span class="ctrl">Tarjeta informativa</span>
+│   │   ├── <span class="ctrl">Imagen</span>
+│   │   ├── <span class="ctrl">Texto</span>
+│   │   └── <span class="ctrl">Botón</span>
+│   └── <span class="ctrl">Lista de opciones</span>
+└── <span class="ctrl">Navegación inferior</span>
+    ├── <span class="ctrl">Inicio</span>
+    ├── <span class="ctrl">Actividades</span>
+    └── <span class="ctrl">Perfil</span></div>
+  <p>Esta organización permite dividir una interfaz compleja en secciones más pequeñas y fáciles de desarrollar.</p>
+
+  <h3>9.3 El control Column: organización vertical</h3>
+  <p><code>ft.Column</code> organiza sus controles uno debajo de otro. Es uno de los elementos más utilizados para diseñar pantallas móviles.</p>
+  <pre><code>ft.Column(
+    controls=[
+        ft.Text("Bienvenido"),
+        ft.Text("Selecciona una opción"),
+        ft.Button("Continuar")
+    ]
+)</code></pre>
+  <table>
+    <tr><th>Parámetro</th><th>Función</th></tr>
+    <tr><td><code>controls</code></td><td>Lista de controles que se mostrarán.</td></tr>
+    <tr><td><code>spacing</code></td><td>Espacio entre los controles.</td></tr>
+    <tr><td><code>alignment</code></td><td>Alineación vertical del contenido.</td></tr>
+    <tr><td><code>horizontal_alignment</code></td><td>Alineación horizontal de los controles.</td></tr>
+    <tr><td><code>scroll</code></td><td>Configura el desplazamiento del contenido.</td></tr>
+    <tr><td><code>expand</code></td><td>Permite ocupar el espacio disponible.</td></tr>
+    <tr><td><code>wrap</code></td><td>Permite distribuir los controles en varias líneas cuando corresponde.</td></tr>
+  </table>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Mi aplicación móvil"
+    page.padding = 20
+
+    contenido = ft.Column(
+        controls=[
+            ft.Icon(ft.Icons.SCHOOL, size=70, color=ft.Colors.BLUE),
+            ft.Text("Aula Digital", size=28, weight=ft.FontWeight.BOLD),
+            ft.Text("Aprende desde cualquier lugar"),
+            ft.Button("Comenzar")
+        ],
+        spacing=15,
+        horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+        alignment=ft.MainAxisAlignment.CENTER,
+        expand=True
+    )
+
+    page.add(contenido)
+
+ft.run(main)</code></pre>
+  <p>Los controles se organizan verticalmente y se alinean en el centro de la pantalla.</p>
+
+  <h3>9.4 El control Row: organización horizontal</h3>
+  <p><code>ft.Row</code> permite colocar controles uno al lado del otro. Es útil para crear encabezados, agrupaciones de botones, indicadores y tarjetas con información distribuida horizontalmente.</p>
+  <pre><code>ft.Row(
+    controls=[
+        ft.Icon(ft.Icons.HOME),
+        ft.Text("Página de inicio"),
+        ft.Icon(ft.Icons.NOTIFICATIONS)
+    ],
+    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+    vertical_alignment=ft.CrossAxisAlignment.CENTER
+)</code></pre>
+  <table>
+    <tr><th>Parámetro</th><th>Función</th></tr>
+    <tr><td><code>controls</code></td><td>Controles que forman la fila.</td></tr>
+    <tr><td><code>spacing</code></td><td>Separación horizontal.</td></tr>
+    <tr><td><code>alignment</code></td><td>Distribución horizontal.</td></tr>
+    <tr><td><code>vertical_alignment</code></td><td>Alineación vertical.</td></tr>
+    <tr><td><code>wrap</code></td><td>Permite que los elementos pasen a otra línea cuando sea necesario.</td></tr>
+    <tr><td><code>scroll</code></td><td>Configura el desplazamiento horizontal.</td></tr>
+  </table>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    encabezado = ft.Row(
+        controls=[
+            ft.Row(
+                controls=[
+                    ft.Icon(ft.Icons.SCHOOL, color=ft.Colors.BLUE, size=30),
+                    ft.Text("Aula Digital", size=22, weight=ft.FontWeight.BOLD)
+                ],
+                spacing=10
+            ),
+            ft.IconButton(icon=ft.Icons.ACCOUNT_CIRCLE, tooltip="Perfil")
+        ],
+        alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
+        vertical_alignment=ft.CrossAxisAlignment.CENTER
+    )
+    page.add(encabezado)
+
+ft.run(main)</code></pre>
+
+  <h3>9.5 Combinación de Row y Column</h3>
+  <p>Las interfaces móviles reales requieren combinar estructuras horizontales y verticales. Una fila puede contener varias columnas y una columna puede contener varias filas. Por ejemplo, una tarjeta de asignatura puede tener un icono a la izquierda y una columna de textos a la derecha.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    tarjeta = ft.Container(
+        content=ft.Row(
+            controls=[
+                ft.Icon(ft.Icons.COMPUTER, size=40, color=ft.Colors.BLUE),
+                ft.Column(
+                    controls=[
+                        ft.Text("Programación", size=18, weight=ft.FontWeight.BOLD),
+                        ft.Text("Aprende a desarrollar aplicaciones")
+                    ],
+                    spacing=5,
+                    expand=True
+                )
+            ],
+            spacing=15,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER
+        ),
+        padding=15,
+        border_radius=12,
+        bgcolor=ft.Colors.BLUE_50
+    )
+    page.add(tarjeta)
+
+ft.run(main)</code></pre>
+  <p>La combinación de Row y Column permite construir estructuras complejas sin necesidad de programar manualmente las posiciones de cada elemento.</p>
+
+  <h3>9.6 El control Container: agrupación y presentación</h3>
+  <p><code>ft.Container</code> permite agrupar un control y aplicar propiedades de presentación como fondo, dimensiones, bordes, márgenes, relleno y alineación. Es especialmente útil para construir tarjetas, paneles, bloques informativos y secciones diferenciadas.</p>
+  <pre><code>ft.Container(
+    content=ft.Text("Información del estudiante"),
+    width=300,
+    padding=20,
+    bgcolor=ft.Colors.BLUE_50,
+    border_radius=15,
+    alignment=ft.Alignment.CENTER
+)</code></pre>
+  <table>
+    <tr><th>Propiedad</th><th>Función</th></tr>
+    <tr><td><code>content</code></td><td>Control que se introduce dentro del contenedor.</td></tr>
+    <tr><td><code>width</code></td><td>Ancho del contenedor.</td></tr>
+    <tr><td><code>height</code></td><td>Alto del contenedor.</td></tr>
+    <tr><td><code>padding</code></td><td>Espacio interior.</td></tr>
+    <tr><td><code>margin</code></td><td>Espacio exterior.</td></tr>
+    <tr><td><code>bgcolor</code></td><td>Color de fondo.</td></tr>
+    <tr><td><code>border</code></td><td>Borde del contenedor.</td></tr>
+    <tr><td><code>border_radius</code></td><td>Redondeo de las esquinas.</td></tr>
+    <tr><td><code>alignment</code></td><td>Alineación del contenido.</td></tr>
+    <tr><td><code>expand</code></td><td>Ocupa el espacio disponible.</td></tr>
+  </table>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    tarjeta = ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Icon(ft.Icons.BOOK, size=45, color=ft.Colors.BLUE),
+                ft.Text("Biblioteca digital", size=20, weight=ft.FontWeight.BOLD),
+                ft.Text("Consulta libros y materiales de estudio."),
+                ft.Button("Explorar")
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=10
+        ),
+        padding=20,
+        bgcolor=ft.Colors.BLUE_50,
+        border_radius=15,
+        width=280
+    )
+
+    page.add(ft.Row(controls=[tarjeta], alignment=ft.MainAxisAlignment.CENTER))
+
+ft.run(main)</code></pre>
+
+  <h3>9.7 El control Stack: superposición de elementos</h3>
+  <p><code>ft.Stack</code> permite colocar controles unos encima de otros. Se utiliza para colocar etiquetas sobre imágenes, mostrar indicadores de notificaciones, añadir botones flotantes sobre una imagen, crear composiciones visuales o superponer elementos decorativos.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    imagen = ft.Stack(
+        controls=[
+            ft.Container(width=300, height=180, bgcolor=ft.Colors.BLUE_200, border_radius=15),
+            ft.Container(
+                content=ft.Text("CURSO DESTACADO", color=ft.Colors.WHITE, weight=ft.FontWeight.BOLD),
+                bgcolor=ft.Colors.BLUE,
+                padding=10,
+                border_radius=8,
+                left=10,
+                top=10
+            )
+        ]
+    )
+    page.add(imagen)
+
+ft.run(main)</code></pre>
+  <p>Una etiqueta se coloca sobre un contenedor que representa el fondo de una imagen.</p>
+  <div class="capsule ojo"><b>Ojo con esto</b>Stack es útil solo cuando hay una necesidad real de superposición. Para distribuir controles convencionalmente, prefiere Row, Column o ResponsiveRow: son más fáciles de leer y mantener.</div>
+
+  <h3>9.8 Diseño de pantallas con desplazamiento</h3>
+  <p>El espacio disponible en un teléfono es limitado. Cuando una pantalla contiene muchos elementos, es necesario permitir que el usuario se desplace para consultar el contenido. Flet permite configurar el desplazamiento en <code>Column</code>, <code>Row</code>, <code>ListView</code> y <code>GridView</code>.</p>
+  <h4>9.8.1 Desplazamiento vertical</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    contenido = ft.Column(
+        controls=[ft.Text(f"Elemento {i}", size=18) for i in range(1, 31)],
+        scroll=ft.ScrollMode.AUTO,
+        expand=True
+    )
+    page.add(contenido)
+
+ft.run(main)</code></pre>
+  <h4>9.8.2 Desplazamiento horizontal</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    categorias = ft.Row(
+        controls=[
+            ft.Container(
+                content=ft.Text(nombre, color=ft.Colors.WHITE),
+                bgcolor=ft.Colors.BLUE,
+                padding=15,
+                border_radius=10
+            )
+            for nombre in ["Matemática", "Programación", "Inglés", "Ciencias", "Historia"]
+        ],
+        scroll=ft.ScrollMode.AUTO,
+        spacing=10
+    )
+    page.add(categorias)
+
+ft.run(main)</code></pre>
+  <h4>9.8.3 Uso de ListView</h4>
+  <p>Cuando una aplicación necesita presentar una lista extensa, <code>ft.ListView</code> es más apropiado que construir todos los elementos dentro de una columna convencional. Para listas muy grandes conviene utilizar controles que carguen los elementos bajo demanda.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    lista = ft.ListView(
+        expand=True,
+        spacing=10,
+        padding=10,
+        controls=[
+            ft.ListTile(
+                leading=ft.Icon(ft.Icons.BOOK),
+                title=ft.Text(f"Asignatura {i}"),
+                subtitle=ft.Text("Material de aprendizaje")
+            )
+            for i in range(1, 21)
+        ]
+    )
+    page.add(lista)
+
+ft.run(main)</code></pre>
+  <div class="capsule digital"><b>Conexión digital</b>Cuando navegas por el feed de una red social y solo se cargan las publicaciones visibles, estás usando una lista bajo demanda. Aprender ListView ahora te prepara para aplicaciones con miles de elementos.</div>
+
+  <h3>9.9 Diseño de estructuras adaptables</h3>
+  <p>Una aplicación móvil puede ejecutarse en teléfonos con diferentes dimensiones, resoluciones y proporciones. También puede ejecutarse en tabletas y computadoras. Por eso es importante evitar que toda la interfaz dependa de medidas fijas.</p>
+  <p>Un diseño adaptable modifica la distribución de los elementos según el espacio disponible: en un teléfono las tarjetas pueden mostrarse una debajo de otra; en una tableta, en dos columnas; en una computadora, en tres o cuatro columnas.</p>
+  <p>Flet ofrece <code>ft.ResponsiveRow</code>, que organiza los controles en una cuadrícula adaptable.</p>
+  <pre><code>import flet as ft
+
+def crear_tarjeta(titulo, icono):
+    return ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Icon(icono, size=40, color=ft.Colors.BLUE),
+                ft.Text(titulo, size=17, weight=ft.FontWeight.BOLD)
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=10
+        ),
+        padding=20,
+        bgcolor=ft.Colors.BLUE_50,
+        border_radius=12,
+        alignment=ft.Alignment.CENTER
+    )
+
+def main(page: ft.Page):
+    page.title = "Diseño adaptable"
+    page.padding = 15
+
+    panel = ft.ResponsiveRow(
+        controls=[
+            crear_tarjeta("Programación", ft.Icons.CODE),
+            crear_tarjeta("Matemática", ft.Icons.CALCULATE),
+            crear_tarjeta("Biblioteca", ft.Icons.BOOK),
+            crear_tarjeta("Actividades", ft.Icons.TASK)
+        ],
+        columns=12,
+        spacing=10,
+        run_spacing=10
+    )
+
+    page.add(panel)
+
+ft.run(main)</code></pre>
+  <p>Para controlar el ancho de cada tarjeta según el tamaño de pantalla, se puede establecer la propiedad <code>col</code>:</p>
+  <pre><code>ft.Container(
+    content=ft.Text("Tarjeta"),
+    col={
+        "xs": 12,
+        "sm": 6,
+        "md": 4,
+        "lg": 3
+    }
+)</code></pre>
+  <table>
+    <tr><th>Tamaño</th><th>Columnas ocupadas</th><th>Resultado aproximado</th></tr>
+    <tr><td>XS</td><td>12</td><td>Una tarjeta por fila</td></tr>
+    <tr><td>SM</td><td>6</td><td>Dos tarjetas por fila</td></tr>
+    <tr><td>MD</td><td>4</td><td>Tres tarjetas por fila</td></tr>
+    <tr><td>LG</td><td>3</td><td>Cuatro tarjetas por fila</td></tr>
+  </table>
+  <p class="muted">Los puntos de interrupción y las columnas disponibles deben probarse en los dispositivos de destino. El objetivo es que el contenido se mantenga legible y funcional, no simplemente que quepa en la pantalla.</p>
+
+  <h3>9.10 Área segura en dispositivos móviles</h3>
+  <p>Los teléfonos modernos utilizan una barra de estado, una cámara frontal o indicadores de navegación que pueden ocupar parte de la superficie de pantalla. Para evitar que los controles queden ocultos, Flet ofrece <code>ft.SafeArea</code>.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.add(
+        ft.SafeArea(
+            content=ft.Column(
+                controls=[
+                    ft.Text("Mi aplicación", size=25, weight=ft.FontWeight.BOLD),
+                    ft.Text("Contenido de la pantalla")
+                ],
+                expand=True
+            ),
+            expand=True
+        )
+    )
+
+ft.run(main)</code></pre>
+  <p><code>SafeArea</code> ayuda a mantener el contenido dentro de una zona visible y segura del dispositivo.</p>
+
+  <h3>9.11 Encabezados y barras de aplicación</h3>
+  <p>El encabezado es una de las áreas principales de una pantalla. Generalmente contiene el título de la sección y acciones importantes. Flet dispone de <code>ft.AppBar</code>.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Aula Digital"
+    page.appbar = ft.AppBar(
+        title=ft.Text("Aula Digital"),
+        center_title=True,
+        bgcolor=ft.Colors.BLUE,
+        color=ft.Colors.WHITE,
+        actions=[
+            ft.IconButton(icon=ft.Icons.NOTIFICATIONS, icon_color=ft.Colors.WHITE),
+            ft.IconButton(icon=ft.Icons.ACCOUNT_CIRCLE, icon_color=ft.Colors.WHITE)
+        ]
+    )
+    page.add(ft.Text("Contenido principal"))
+
+ft.run(main)</code></pre>
+  <p>La barra superior puede utilizarse para identificar la aplicación, mostrar el título de la pantalla y proporcionar accesos directos.</p>
+
+  <h3>9.12 Navegación entre pantallas</h3>
+  <p>La navegación puede implementarse mediante: botones, menús laterales, pestañas, barras de navegación inferiores, rutas y vistas.</p>
+  <h4>9.12.1 Barra de navegación inferior</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.navigation_bar = ft.NavigationBar(
+        destinations=[
+            ft.NavigationBarDestination(icon=ft.Icons.HOME, label="Inicio"),
+            ft.NavigationBarDestination(icon=ft.Icons.BOOK, label="Cursos"),
+            ft.NavigationBarDestination(icon=ft.Icons.PERSON, label="Perfil")
+        ]
+    )
+    page.add(ft.Text("Pantalla de inicio"))
+
+ft.run(main)</code></pre>
+  <p>Este código crea la barra de navegación, pero todavía no cambia el contenido de la pantalla. Para hacerlo, debemos asociar un evento <code>on_change</code>.</p>
+  <h4>9.12.2 Cambio de contenido mediante NavigationBar</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Aula Digital"
+    page.theme_mode = ft.ThemeMode.LIGHT
+    page.padding = 0
+
+    contenido = ft.Container(expand=True, padding=20)
+
+    def mostrar_pantalla(indice):
+        if indice == 0:
+            contenido.content = ft.Column(
+                controls=[
+                    ft.Icon(ft.Icons.HOME, size=55, color=ft.Colors.BLUE),
+                    ft.Text("Bienvenido", size=25, weight=ft.FontWeight.BOLD),
+                    ft.Text("Selecciona una sección para continuar.")
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                alignment=ft.MainAxisAlignment.CENTER
+            )
+        elif indice == 1:
+            contenido.content = ft.Column(
+                controls=[
+                    ft.Text("Mis cursos", size=25, weight=ft.FontWeight.BOLD),
+                    ft.ListTile(
+                        leading=ft.Icon(ft.Icons.CODE),
+                        title=ft.Text("Programación"),
+                        subtitle=ft.Text("Curso de Python")
+                    ),
+                    ft.ListTile(
+                        leading=ft.Icon(ft.Icons.CALCULATE),
+                        title=ft.Text("Matemática"),
+                        subtitle=ft.Text("Matemática aplicada")
+                    )
+                ]
+            )
+        elif indice == 2:
+            contenido.content = ft.Column(
+                controls=[
+                    ft.Icon(ft.Icons.PERSON, size=55, color=ft.Colors.BLUE),
+                    ft.Text("Mi perfil", size=25, weight=ft.FontWeight.BOLD),
+                    ft.Text("Estudiante")
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER
+            )
+        page.update()
+
+    def cambiar_pantalla(e):
+        mostrar_pantalla(e.control.selected_index)
+
+    page.navigation_bar = ft.NavigationBar(
+        selected_index=0,
+        destinations=[
+            ft.NavigationBarDestination(icon=ft.Icons.HOME, label="Inicio"),
+            ft.NavigationBarDestination(icon=ft.Icons.BOOK, label="Cursos"),
+            ft.NavigationBarDestination(icon=ft.Icons.PERSON, label="Perfil")
+        ],
+        on_change=cambiar_pantalla
+    )
+
+    mostrar_pantalla(0)
+    page.add(ft.SafeArea(content=contenido, expand=True))
+
+ft.run(main)</code></pre>
+  <p><strong>Funcionamiento:</strong> <code>contenido</code> es el contenedor que mantiene el área principal; <code>mostrar_pantalla()</code> construye el contenido correspondiente a cada sección; <code>cambiar_pantalla()</code> recibe el evento generado por la barra de navegación; <code>selected_index</code> identifica la opción seleccionada; <code>page.update()</code> actualiza la interfaz para mostrar los nuevos controles.</p>
+  <p class="muted">Esta estrategia es adecuada para aplicaciones sencillas con pocas secciones principales.</p>
+
+  <h4>9.12.3 Navegación mediante rutas y vistas</h4>
+  <p>Cuando una aplicación crece, es conveniente utilizar un sistema de navegación basado en rutas. Flet permite representar cada pantalla mediante un objeto <code>ft.View</code> y gestionar las vistas desde <code>page.views</code>. Una ruta identifica una ubicación lógica de la aplicación:</p>
+  <table>
+    <tr><th>Ruta</th><th>Pantalla</th></tr>
+    <tr><td><code>/</code></td><td>Inicio</td></tr>
+    <tr><td><code>/cursos</code></td><td>Cursos</td></tr>
+    <tr><td><code>/perfil</code></td><td>Perfil</td></tr>
+    <tr><td><code>/configuracion</code></td><td>Configuración</td></tr>
+  </table>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Aplicación educativa"
+
+    def construir_vistas():
+        page.views.clear()
+        page.views.append(
+            ft.View(
+                route="/",
+                appbar=ft.AppBar(title=ft.Text("Inicio")),
+                controls=[
+                    ft.Text("Pantalla principal", size=24),
+                    ft.Button("Ver cursos", on_click=lambda e: page.push_route("/cursos"))
+                ]
+            )
+        )
+        if page.route == "/cursos":
+            page.views.append(
+                ft.View(
+                    route="/cursos",
+                    appbar=ft.AppBar(title=ft.Text("Cursos")),
+                    controls=[
+                        ft.Text("Lista de cursos"),
+                        ft.Button("Regresar", on_click=lambda e: page.pop_route())
+                    ]
+                )
+            )
+        page.update()
+
+    def cambiar_ruta(e):
+        construir_vistas()
+
+    def regresar(e):
+        page.pop_route()
+
+    page.on_route_change = cambiar_ruta
+    page.on_view_pop = regresar
+    construir_vistas()
+
+ft.run(main)</code></pre>
+  <p>La navegación mediante rutas resulta útil cuando una aplicación contiene numerosas pantallas, formularios, detalles de registros o procesos con varios pasos. Para proyectos grandes, se recomienda centralizar la construcción de vistas en el manejador de cambios de ruta y conservar siempre una vista raíz.</p>
+
+  <h3>9.13 Menús laterales y navegación complementaria</h3>
+  <p>Además de la barra inferior, una aplicación puede incluir un menú lateral. Es útil cuando existen numerosas opciones o secciones secundarias. Flet ofrece <code>ft.NavigationDrawer</code>.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.drawer = ft.NavigationDrawer(
+        controls=[
+            ft.NavigationDrawerDestination(icon=ft.Icons.HOME, label="Inicio"),
+            ft.NavigationDrawerDestination(icon=ft.Icons.BOOK, label="Cursos"),
+            ft.NavigationDrawerDestination(icon=ft.Icons.TASK, label="Actividades"),
+            ft.NavigationDrawerDestination(icon=ft.Icons.SETTINGS, label="Configuración")
+        ]
+    )
+
+    page.appbar = ft.AppBar(
+        title=ft.Text("Aula Digital"),
+        leading=ft.IconButton(icon=ft.Icons.MENU, on_click=lambda e: page.open(page.drawer))
+    )
+
+    page.add(ft.Text("Contenido principal"))
+
+ft.run(main)</code></pre>
+  <p>El menú lateral debe reservarse para opciones secundarias o para aplicaciones con numerosas secciones. En una aplicación móvil sencilla, una barra inferior con tres o cuatro destinos principales puede ser suficiente.</p>
+
+  <h3>9.14 Estructura recomendada para una aplicación móvil</h3>
+  <pre><code>AulaDigital/
+│
+├── main.py
+│
+├── pantallas/
+│   ├── inicio.py
+│   ├── cursos.py
+│   ├── actividades.py
+│   └── perfil.py
+│
+├── componentes/
+│   ├── encabezado.py
+│   ├── tarjeta.py
+│   └── navegacion.py
+│
+├── recursos/
+│   ├── imagenes/
+│   └── iconos/
+│
+└── estilos.py</code></pre>
+  <table>
+    <tr><th>Elemento</th><th>Responsabilidad</th></tr>
+    <tr><td><code>main.py</code></td><td>Iniciar la aplicación y configurar la página.</td></tr>
+    <tr><td><code>pantallas/</code></td><td>Contener las interfaces de cada sección.</td></tr>
+    <tr><td><code>componentes/</code></td><td>Almacenar elementos reutilizables.</td></tr>
+    <tr><td><code>recursos/</code></td><td>Guardar imágenes, iconos y otros archivos.</td></tr>
+    <tr><td><code>estilos.py</code></td><td>Centralizar colores, tipografías y estilos.</td></tr>
+  </table>
+  <p>La reutilización de componentes facilita el mantenimiento. Por ejemplo, si todas las pantallas utilizan el mismo encabezado, basta con modificar el componente correspondiente para actualizar su presentación.</p>
+  <div class="capsule reto"><b>Reto rápido</b>Vuelve a tu hipótesis de la activación. ¿Tu respuesta hablaba de barra superior, contenido y barra de navegación? Ahora sabes que cada una cumple una función: identificar, mostrar, mover. Ajusta tu idea si es necesario.</div>
+
+  <h3>9.15 Proyecto práctico: aplicación educativa con varias pantallas</h3>
+  <p>Construiremos una aplicación llamada <strong>Aula Digital</strong>, con cuatro secciones: Inicio, Cursos, Actividades y Perfil. Utilizará barra de navegación inferior, encabezados, tarjetas informativas y contenido organizado mediante filas y columnas.</p>
+  <h4>9.15.1 Código fuente completo (fragmento inicial del documento)</h4>
+  <pre><code>import flet as ft
+
+def crear_tarjeta(titulo, descripcion, icono, color):
+    return ft.Container(
+        content=ft.Row(
+            controls=[
+                ft.Container(
+                    content=ft.Icon(icono, size=32, color=color),
+                    padding=12,
+                    bgcolor=ft.Colors.WHITE,
+                    border_radius=12
+                ),
+                ft.Column(
+                    controls=[
+                        ft.Text(titulo, size=17, weight=ft.FontWeight.BOLD),
+                        ft.Text(descripcion, size=13, color=ft.Colors.GREY_700)
+                    ],
+                    spacing=5,
+                    expand=True
+                )
+            ],
+            spacing=15,
+            vertical_alignment=ft.CrossAxisAlignment.CENTER
+        ),
+        padding=15,
+        bgcolor=ft.Colors.BLUE_50,
+        border_radius=15</code></pre>
+  <p class="muted"><em>(El documento fuente se interrumpe aquí. No se ha inventado contenido adicional para las secciones faltantes del proyecto.)</em></p>
+  <div class="capsule piensa"><b>Piensa un momento</b>Observa la función <code>crear_tarjeta</code>: recibe título, descripción, icono y color. Es una función reutilizable: cualquier pantalla puede usarla para mostrar su propia tarjeta. Ese es el poder de los componentes reutilizables. ¿Qué otra función reutilizable construirías para tu propia aplicación?</div>
+
+  <h3>Actividades de análisis</h3>
+  <details>
+    <summary>1. Observa y clasifica</summary>
+    <div class="body"><p>Elige tres aplicaciones de tu teléfono. Para cada una responde: ¿cuántas secciones principales tiene? ¿Usa barra inferior, menú lateral o ambos? ¿Qué muestra en la barra superior? ¿Cómo se ve la zona segura (barra de estado, cámara)?</p></div>
+  </details>
+  <details>
+    <summary>2. Diseña la estructura</summary>
+    <div class="body"><p>Dibuja en papel el árbol jerárquico de una pantalla para una aplicación de tu colegio. Debe incluir al menos: barra superior (AppBar) con título, área de contenido con dos tarjetas, barra de navegación inferior con tres destinos, y todo dentro de una SafeArea.</p></div>
+  </details>
+  <details>
+    <summary>3. Reflexión metacognitiva</summary>
+    <div class="body"><p>¿Cuál de los conceptos te resultó más difícil: la organización jerárquica, la navegación con NavigationBar, la navegación con rutas/views, o el diseño adaptable con ResponsiveRow? ¿Por qué crees que fue así?</p></div>
+  </details>
+</section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<section id="laboratorio">
+  <h2><span class="num">7</span> Laboratorio práctico</h2>
+  <h3>Objetivo</h3>
+  <p>Analizar una aplicación Flet con múltiples secciones y comprobar si cumple los elementos esenciales del capítulo: estructura de pantalla (encabezado, contenido, navegación), SafeArea, navegación funcional entre secciones y adaptabilidad.</p>
+  <h3>Contextualización</h3>
+  <p>La Unidad Educativa “Aula Digital” quiere una aplicación con cuatro secciones (Inicio, Cursos, Actividades, Perfil) que los estudiantes puedan usar en su teléfono. La aplicación debe tener una barra superior con el nombre, una barra inferior para cambiar de sección y contenido bien organizado.</p>
+  <h3>Recursos</h3>
+  <p class="muted">Simulación estructural segura: el sistema analiza los controles, propiedades y eventos del código sin ejecutarlo (sin <code>eval</code>).</p>
+
+  <div class="lab" id="lab1">
+    <div class="lab-title">Laboratorio · Verificador de pantalla móvil Flet</div>
+    <p class="muted">Escribe o modifica tu código. El sistema verificará si contiene los elementos estructurales del capítulo.</p>
+    <textarea id="labCode" aria-label="Código Flet del laboratorio">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Aula Digital"
+    page.theme_mode = ft.ThemeMode.LIGHT
+    page.padding = 0
+
+    page.appbar = ft.AppBar(
+        title=ft.Text("Aula Digital"),
+        center_title=True,
+        bgcolor=ft.Colors.BLUE,
+        color=ft.Colors.WHITE,
+        actions=[
+            ft.IconButton(icon=ft.Icons.NOTIFICATIONS, icon_color=ft.Colors.WHITE),
+            ft.IconButton(icon=ft.Icons.ACCOUNT_CIRCLE, icon_color=ft.Colors.WHITE)
+        ]
+    )
+
+    contenido = ft.Container(expand=True, padding=20)
+
+    def mostrar_pantalla(indice):
+        if indice == 0:
+            contenido.content = ft.Column(
+                controls=[
+                    ft.Icon(ft.Icons.HOME, size=55, color=ft.Colors.BLUE),
+                    ft.Text("Bienvenido", size=25, weight=ft.FontWeight.BOLD),
+                    ft.Text("Selecciona una sección para continuar.")
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                alignment=ft.MainAxisAlignment.CENTER
+            )
+        elif indice == 1:
+            contenido.content = ft.Column(
+                controls=[
+                    ft.Text("Mis cursos", size=25, weight=ft.FontWeight.BOLD),
+                    ft.ListTile(
+                        leading=ft.Icon(ft.Icons.CODE),
+                        title=ft.Text("Programación"),
+                        subtitle=ft.Text("Curso de Python")
+                    )
+                ]
+            )
+        elif indice == 2:
+            contenido.content = ft.Column(
+                controls=[
+                    ft.Text("Actividades", size=25, weight=ft.FontWeight.BOLD),
+                    ft.Text("Tareas pendientes")
+                ]
+            )
+        elif indice == 3:
+            contenido.content = ft.Column(
+                controls=[
+                    ft.Icon(ft.Icons.PERSON, size=55, color=ft.Colors.BLUE),
+                    ft.Text("Mi perfil", size=25, weight=ft.FontWeight.BOLD),
+                    ft.Text("Estudiante")
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER
+            )
+        page.update()
+
+    def cambiar_pantalla(e):
+        mostrar_pantalla(e.control.selected_index)
+
+    page.navigation_bar = ft.NavigationBar(
+        selected_index=0,
+        destinations=[
+            ft.NavigationBarDestination(icon=ft.Icons.HOME, label="Inicio"),
+            ft.NavigationBarDestination(icon=ft.Icons.BOOK, label="Cursos"),
+            ft.NavigationBarDestination(icon=ft.Icons.TASK, label="Actividades"),
+            ft.NavigationBarDestination(icon=ft.Icons.PERSON, label="Perfil")
+        ],
+        on_change=cambiar_pantalla
+    )
+
+    mostrar_pantalla(0)
+    page.add(ft.SafeArea(content=contenido, expand=True))
+
+if __name__ == "__main__":
+    ft.run(main)</textarea>
+    <div class="controls">
+      <button class="btn small" id="btnSimular">Verificar estructura</button>
+      <button class="btn small ghost" id="btnRestaurar">Restaurar ejemplo</button>
+    </div>
+    <div class="lab-output" id="labOutput" aria-live="polite"></div>
+    <div class="status" id="labStatus"></div>
+  </div>
+
+  <h3>Procedimiento sugerido</h3>
+  <ol>
+    <li>Verifica el código inicial y observa los criterios cumplidos.</li>
+    <li>Elimina <code>page.appbar</code> y verifica: ¿qué falta?</li>
+    <li>Quita <code>on_change=cambiar_pantalla</code> del NavigationBar y verifica.</li>
+    <li>Elimina <code>SafeArea</code> y verifica de nuevo.</li>
+    <li>Cambia <code>mostrar_pantalla(0)</code> por <code>mostrar_pantalla(1)</code> y observa el efecto (conceptualmente).</li>
+    <li>Responde: ¿por qué es útil tener una función <code>mostrar_pantalla</code> en lugar de construir todo dentro de <code>main</code>?</li>
+  </ol>
+  <div class="capsule piensa"><b>Piensa un momento</b>La verificación no ejecuta Flet real: te ayuda a razonar la estructura. Cuando pases a Thonny, ya tendrás la lógica clara.</div>
+  <h3>Análisis de resultados</h3>
+  <p>¿Cuántos criterios cumple tu aplicación? ¿Cuántas secciones tiene? ¿Qué pasaría si añades una quinta sección? ¿Cómo crece el código si sigues este patrón? Anota tus respuestas en el diario.</p>
+</section>
+
+<!-- ===================== DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio">
+  <h2><span class="num">8</span> Desafío integrador</h2>
+  <h3>Nombre</h3>
+  <p><strong>“Aplicación móvil para mi colegio con cuatro secciones”</strong></p>
+  <h3>Problema</h3>
+  <p>Tu colegio quiere una aplicación móvil que los estudiantes puedan usar en el teléfono para consultar: inicio, cursos, actividades y perfil. El rector pide que se vea organizada, con barra superior, navegación inferior, y que las tarjetas se adapten al tamaño de la pantalla.</p>
+  <h3>Objetivo</h3>
+  <p>Construir una aplicación Flet con cuatro secciones navegables que aplique los controles del capítulo: Column, Row, Container, Stack, ResponsiveRow, SafeArea, AppBar, NavigationBar y manejo de navegación con <code>selected_index</code>.</p>
+  <h3>Producto esperado</h3>
+  <ul>
+    <li>Un archivo <code>main.py</code> funcional con cuatro secciones.</li>
+    <li>Barra superior (<code>AppBar</code>) con título y al menos una acción.</li>
+    <li>Barra inferior (<code>NavigationBar</code>) con cuatro destinos y <code>on_change</code> funcional.</li>
+    <li>Al menos una pantalla con <code>ResponsiveRow</code> y tarjetas adaptables.</li>
+    <li>Todo el contenido envuelto en <code>SafeArea</code>.</li>
+    <li>Justificación escrita (máx. 150 palabras) de la organización de las pantallas.</li>
+  </ul>
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Dibuja en papel las cuatro pantallas y su árbol jerárquico.</li>
+    <li>Configura <code>page.appbar</code> y <code>page.navigation_bar</code>.</li>
+    <li>Construye la función <code>mostrar_pantalla(indice)</code> con los cuatro casos.</li>
+    <li>Diseña cada pantalla con Column y Row, usando Container para tarjetas.</li>
+    <li>En la pantalla de Cursos, usa ResponsiveRow con tarjetas configurables por <code>col</code>.</li>
+    <li>Envuelve el contenido en SafeArea.</li>
+    <li>Prueba cambiando de sección y comprueba que la barra actualiza el <code>selected_index</code>.</li>
+  </ol>
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>AppBar con título y al menos un IconButton.</li>
+    <li>NavigationBar con cuatro destinos y <code>on_change</code>.</li>
+    <li>Función <code>mostrar_pantalla()</code> que construya el contenido según el índice.</li>
+    <li>Uso de ResponsiveRow en al menos una pantalla.</li>
+    <li>Uso de SafeArea.</li>
+    <li>Al menos tres pantallas con contenido distinto y coherente.</li>
+  </ul>
+  <h3>Evidencias</h3>
+  <ul>
+    <li>Código <code>main.py</code> comentado.</li>
+    <li>Árbol jerárquico de cada pantalla.</li>
+    <li>Justificación escrita.</li>
+    <li>Diario metacognitivo.</li>
+  </ul>
+  <h3>Criterios de evaluación</h3>
+  <p>Rúbrica del Bloque 16: comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+  <h3>Preguntas de reflexión</h3>
+  <ul>
+    <li>¿Cómo organizaste las secciones para que el usuario no se pierda?</li>
+    <li>¿Qué pasaría si añadieras una quinta sección? ¿Tu estructura lo soporta?</li>
+    <li>¿Cómo comprobaste que la app se ve bien en un teléfono real?</li>
+    <li>¿Qué error detectaste al construir la navegación?</li>
+  </ul>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Una aplicación móvil bien diseñada no se nota: se siente. El usuario sabe dónde está, qué puede hacer y cómo volver sin pensar. Diseñar con esa claridad es diseñar con respeto.</div>
+</section>
+
+<!-- ===================== EVALUACIÓN FINAL ===================== -->
+<section id="evaluacion">
+  <h2><span class="num">9</span> Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. No podrás avanzar sin responder. Al final verás tu resultado e interpretación.</p>
+  <div class="progress-pill" id="quizProgress">Pregunta 1 de 5</div>
+  <div id="finalQuiz"></div>
+  <div id="finalResult" class="feedback"></div>
+  <div class="controls" style="margin-top:12px">
+    <button class="btn small ghost" id="btnReiniciarQuiz" style="display:none">Reiniciar cuestionario</button>
+  </div>
+</section>
+
+<!-- ===================== RÚBRICA ===================== -->
+<section id="rubrica">
+  <h2><span class="num">10</span> Rúbrica de evaluación por competencias</h2>
+  <table class="rubric">
+    <tr>
+      <th>Criterio (peso)</th>
+      <th>Excelente</th>
+      <th>Satisfactorio</th>
+      <th>En proceso</th>
+      <th>Inicial</th>
+    </tr>
+    <tr>
+      <td><strong>Comprensión conceptual</strong> (20 %)</td>
+      <td>Explica con precisión las áreas de una pantalla móvil, la organización jerárquica y los mecanismos de navegación.</td>
+      <td>Explica correctamente la mayoría de los conceptos.</td>
+      <td>Confunde algunos conceptos o los describe superficialmente.</td>
+      <td>No identifica los conceptos básicos.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplicación técnica</strong> (30 %)</td>
+      <td>Construye una aplicación con cuatro secciones, AppBar, NavigationBar funcional, ResponsiveRow y SafeArea.</td>
+      <td>Aplicación funcional con errores menores.</td>
+      <td>Aplicación parcial o navegación incompleta.</td>
+      <td>El código no compila o no ejecuta la función principal.</td>
+    </tr>
+    <tr>
+      <td><strong>Resolución de problemas</strong> (20 %)</td>
+      <td>Detecta y corrige problemas de navegación, actualización o estructura con criterio propio.</td>
+      <td>Corrige problemas con pistas del docente.</td>
+      <td>Reconoce problemas pero no logra corregirlos.</td>
+      <td>No identifica problemas.</td>
+    </tr>
+    <tr>
+      <td><strong>Creatividad e innovación</strong> (15 %)</td>
+      <td>Personaliza las secciones con identidad propia y contenido contextualizado al colegio o entorno.</td>
+      <td>Personaliza las secciones de forma adecuada.</td>
+      <td>Reutiliza el ejemplo sin adaptarlo.</td>
+      <td>No propone personalización.</td>
+    </tr>
+    <tr>
+      <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+      <td>Entrega evidencias completas, código comentado, árbol jerárquico y reflexión profunda.</td>
+      <td>Evidencias completas con reflexión básica.</td>
+      <td>Evidencias incompletas o reflexión superficial.</td>
+      <td>No presenta evidencias.</td>
+    </tr>
+  </table>
+  <p class="muted">La rúbrica orienta la mejora: identifica en qué nivel estás y qué paso concreto puedes dar para avanzar.</p>
+</section>
+
+<!-- ===================== DIARIO ===================== -->
+<section id="diario" class="journal">
+  <h2><span class="num">11</span> Diario de aprendizaje</h2>
+  <p class="muted">Espacio voluntario de reflexión. Tus respuestas permanecen en tu dispositivo y no se envían a ningún servidor.</p>
+  <label for="j1">¿Qué aprendí hoy sobre diseño de pantallas móviles?</label>
+  <textarea id="j1" placeholder="Escribe tu reflexión..."></textarea>
+  <label for="j2">¿Qué fue lo más difícil de entender?</label>
+  <textarea id="j2"></textarea>
+  <label for="j3">¿Qué error detecté y cómo lo solucioné?</label>
+  <textarea id="j3"></textarea>
+  <label for="j4">¿Cómo aplicaría este conocimiento en mi entorno?</label>
+  <textarea id="j4"></textarea>
+  <button class="btn small ghost" id="btnGuardarDiario" style="margin-top:12px">Guardar en mi dispositivo</button>
+  <span id="diarioStatus" class="status ok" style="margin-left:10px"></span>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section id="cierre">
+  <h2><span class="num">12</span> Cierre pedagógico</h2>
+  <h3>Síntesis conceptual</h3>
+  <p>Una pantalla móvil Flet bien diseñada tiene áreas claras (barra superior, área de contenido, área de acciones, barra de navegación inferior, área segura) y características deseables (claridad, simplicidad, organización, consistencia, adaptabilidad, accesibilidad, navegabilidad). Se construye combinando Column (vertical), Row (horizontal), Container (agrupación y presentación), Stack (superposición), ResponsiveRow (adaptabilidad), SafeArea (zona segura), AppBar (encabezado), NavigationBar (navegación inferior) y NavigationDrawer (menú lateral). Para aplicaciones con más secciones, la navegación por rutas y vistas (<code>ft.View</code>, <code>page.route</code>, <code>push_route</code>, <code>pop_route</code>, <code>on_route_change</code>, <code>on_view_pop</code>) centraliza la construcción de vistas y conserva una vista raíz.</p>
+  <h3>Principales aprendizajes</h3>
+  <ul>
+    <li>Cada pantalla debe tener una finalidad concreta: no concentres todo en una sola vista.</li>
+    <li>La barra superior identifica dónde estás; la barra inferior te dice a dónde puedes ir.</li>
+    <li>La combinación Row + Column + Container construye estructuras complejas sin posiciones manuales.</li>
+    <li><code>ResponsiveRow</code> con <code>col</code> por breakpoint adapta las tarjetas al tamaño de pantalla.</li>
+    <li><code>SafeArea</code> evita que el contenido quede oculto bajo la barra de estado o los indicadores.</li>
+    <li>Para aplicaciones sencillas, NavigationBar con <code>selected_index</code> y <code>mostrar_pantalla()</code> es suficiente.</li>
+    <li>Para aplicaciones grandes, la navegación por rutas y vistas es más mantenible.</li>
+    <li>Modularizar en <code>pantallas/</code>, <code>componentes/</code>, <code>recursos/</code> y <code>estilos.py</code> facilita el mantenimiento.</li>
+  </ul>
+  <h3>Habilidades desarrolladas</h3>
+  <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico de vistas), criterio de diseño de interfaz móvil, manejo de eventos y navegación, capacidad de organización jerárquica, empatía por el usuario móvil.</p>
+  <h3>Aplicaciones prácticas</h3>
+  <p>Aplicaciones educativas multisección, catálogos con navegación, aplicaciones para la cooperativa del barrio, paneles turísticos con varias secciones, sistemas de consulta para la comunidad.</p>
+  <h3>Actividad de transferencia</h3>
+  <p>Diseña en papel el árbol jerárquico y las áreas de una aplicación Flet con tres secciones para una necesidad real de tu entorno (registro de asistencia comunitaria, catálogo de productos de la tienda del barrio, panel de turnos de la farmacia). Identifica qué controles usarás en cada área y cómo navegarás entre secciones.</p>
+  <h3>Reflexión final</h3>
+  <p>Has aprendido que una aplicación móvil se siente bien cuando el usuario sabe dónde está, qué puede hacer y cómo volver sin dudar. Diseñar pantallas con esa claridad es una forma concreta de respeto por quien usa tu trabajo.</p>
+  <div class="capsule idea"><b>Mensaje inspirador</b>No necesitas la aplicación más grande del mundo: necesitas la más clara para quien la usará. Diseñar con criterio es construir con humanidad. Eso es <em>Bucle creativo</em>.</div>
+</section>
+
+<!-- ===================== PANEL DOCENTE ===================== -->
+<section id="docente">
+  <h2><span class="num">13</span> Panel docente</h2>
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="body">
+      <p><strong>Propósito:</strong> que el estudiante desarrolle criterio de diseño de pantallas móviles y comprensión de mecanismos de navegación.</p>
+      <p><strong>Estrategias:</strong> mostrar aplicaciones reales y pedir que identifiquen áreas (barra, contenido, navegación); dibujar el árbol jerárquico en papel antes de codificar; comparar NavigationBar vs NavigationDrawer vs rutas en ejemplos reales; fomentar la revisión entre pares con foco en navegabilidad y adaptabilidad.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Planificación</summary>
+    <div class="body">
+      <p><strong>Secuencia:</strong> activación (10 min) → diagnóstico (10 min) → contenido 9.1 a 9.7 (40 min) → laboratorio (20 min) → 9.8 a 9.11 (30 min) → 9.12 a 9.14 (30 min) → 9.15 proyecto (30 min) → desafío (40 min) → evaluación final (15 min) → cierre (10 min).</p>
+      <p><strong>Recursos:</strong> este recurso HTML, computadora con Python y Flet, Thonny, teléfono o tablet para pruebas.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Evaluación</summary>
+    <div class="body">
+      <p>Rúbrica del Bloque 16: comprensión 20 %, aplicación 30 %, resolución 20 %, creatividad 15 %, responsabilidad 15 %. Evidencias: código funcional, árbol jerárquico de cada pantalla, justificación escrita, diario y evaluación final.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="body">
+      <p><strong>Mayor acompañamiento:</strong> partir del ejemplo de NavigationBar con tres secciones (9.12.1) y añadir una cuarta; usar el proyecto del 9.15 como referencia para las pantallas. <strong>Conectividad limitada:</strong> trabajar el laboratorio y el desafío en papel; usar solo el diagnóstico y la evaluación final cuando haya conexión. <strong>Equipos sin teléfono:</strong> simular tamaños de ventana en el editor.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="body">
+      <p>Extensión: pedir a los estudiantes que analicen una aplicación real de su teléfono e identifiquen cómo implementa cada área (barra, contenido, navegación). Conexión futura: integrar con el capítulo 7 (distribución y organización de componentes) y el capítulo 8 (diseño visual y temas) para construir aplicaciones completas.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  menu.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}));
+
+/* ============ Barra de progreso ============ */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, {passive:true});
+
+/* ============ Diagnóstico inicial ============ */
+const diagnostico = [
+  {
+    q: "¿Cuál de estas NO es una característica de una buena pantalla móvil según el capítulo?",
+    opts: ["Claridad","Simplicidad","Complejidad visual","Adaptabilidad"],
+    correct: 2,
+    exp: "Las características son claridad, simplicidad, organización, consistencia, adaptabilidad, accesibilidad y navegabilidad. Complejidad visual sería lo contrario."
+  },
+  {
+    q: "Necesitas construir una barra superior con título y acciones en una app Flet. ¿Qué control usas?",
+    opts: ["page.navigation_bar","ft.AppBar","ft.Stack","ft.SafeArea"],
+    correct: 1,
+    exp: "ft.AppBar permite construir una barra superior con título, iconos y acciones, y se asigna a page.appbar."
+  },
+  {
+    q: "Quieres que el usuario cambie de sección con una barra inferior. ¿Qué control usas?",
+    opts: ["ft.NavigationDrawer","ft.Tabs","ft.NavigationBar con destinos y on_change","ft.Row con botones"],
+    correct: 2,
+    exp: "ft.NavigationBar permite cambiar entre destinos principales; se le asocia on_change para actualizar el contenido según selected_index."
+  },
+  {
+    q: "En un ResponsiveRow, ¿qué significa col={'xs':12,'sm':6,'md':4,'lg':3}?",
+    opts: [
+      "Que la tarjeta ocupa 12 columnas en todos los tamaños",
+      "Que en pantallas XS ocupa 12 columnas (una por fila), en SM 6 (dos por fila), en MD 4 (tres por fila) y en LG 3 (cuatro por fila)",
+      "Que la tarjeta cambia de color según el tamaño",
+      "Que la tarjeta se elimina en pantallas pequeñas"
+    ],
+    correct: 1,
+    exp: "La propiedad col define cuántas columnas virtuales ocupa el control en cada breakpoint. En XS (teléfono) 12 = una por fila; en SM 6 = dos por fila; en MD 4 = tres por fila; en LG 3 = cuatro por fila."
+  }
+];
+
+const diagContainer = document.getElementById('diagnosticoQuiz');
+const diagResult = document.getElementById('diagnosticoResult');
+
+function renderDiagnostico(){
+  diagContainer.innerHTML = '';
+  diagnostico.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<h4>${i+1}. ${item.q}</h4>`;
+    item.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + i;
+      input.value = j;
+      input.addEventListener('change', () => {
+        if (j === item.correct) {
+          label.classList.add('correct');
+        } else {
+          label.classList.add('incorrect');
+        }
+        let fb = div.querySelector('.feedback');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+          div.appendChild(fb);
+        }
+        fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+        fb.textContent = (j === item.correct ? '✔ Correcto. ' : '✘ Aún no. ') + item.exp;
+        div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+        div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+        actualizarResultadoDiagnostico();
+      });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(opt));
+      div.appendChild(label);
+    });
+    diagContainer.appendChild(div);
+  });
+}
+function actualizarResultadoDiagnostico(){
+  const respondidas = diagnostico.filter((_, i) => {
+    const sel = document.querySelector(`input[name="diag${i}"]:checked`);
+    return sel !== null;
+  }).length;
+  if (respondidas === diagnostico.length) {
+    diagResult.className = 'feedback show good';
+    diagResult.innerHTML = '<strong>Diagnóstico completado.</strong> Este resultado no es una nota: es tu punto de partida. Si acertaste menos de lo esperado, el contenido que sigue fue diseñado para construir estas ideas paso a paso.';
+  } else {
+    diagResult.className = 'feedback show warn';
+    diagResult.textContent = 'Has respondido ' + respondidas + ' de ' + diagnostico.length + ' preguntas.';
+  }
+}
+renderDiagnostico();
+
+/* ============ Laboratorio: verificador de pantalla móvil Flet (sin eval) ============ */
+const labCode = document.getElementById('labCode');
+const labOutput = document.getElementById('labOutput');
+const labStatus = document.getElementById('labStatus');
+const CODIGO_INICIAL = labCode.value;
+
+function verificarPantalla(codigo){
+  labOutput.innerHTML = '';
+  const criterios = [];
+
+  // AppBar
+  const tieneAppbar = /page\.appbar\s*=\s*ft\.AppBar/.test(codigo);
+  criterios.push({ok: tieneAppbar, label: 'page.appbar = ft.AppBar(...)', detalle: tieneAppbar ? 'detectado' : 'falta la barra superior'});
+
+  // NavigationBar
+  const tieneNavBar = /page\.navigation_bar\s*=\s*ft\.NavigationBar/.test(codigo);
+  criterios.push({ok: tieneNavBar, label: 'page.navigation_bar = ft.NavigationBar(...)', detalle: tieneNavBar ? 'detectado' : 'falta la barra inferior de navegación'});
+
+  // Destinations
+  const tieneDestinations = /NavigationBarDestination/.test(codigo);
+  criterios.push({ok: tieneDestinations, label: 'NavigationBarDestination (destinos)', detalle: tieneDestinations ? 'detectados' : 'faltan los destinos de la barra'});
+
+  // on_change en NavigationBar
+  const tieneOnChangeNav = /on_change\s*=\s*cambiar_pantalla/.test(codigo) || /on_change\s*=\s*\w+/.test(codigo);
+  criterios.push({ok: tieneOnChangeNav, label: 'on_change asociado a NavigationBar', detalle: tieneOnChangeNav ? 'detectado' : 'la barra no cambiará el contenido'});
+
+  // selected_index
+  const tieneSelected = /selected_index\s*=/.test(codigo);
+  criterios.push({ok: tieneSelected, label: 'selected_index configurado', detalle: tieneSelected ? 'detectado' : 'falta identificar la sección seleccionada'});
+
+  // SafeArea
+  const tieneSafeArea = /ft\.SafeArea\s*\(/.test(codigo);
+  criterios.push({ok: tieneSafeArea, label: 'ft.SafeArea (zona segura)', detalle: tieneSafeArea ? 'detectado' : 'falta la zona segura para móviles'});
+
+  // Función mostrar_pantalla o equivalente
+  const tieneFuncionMostrar = /def\s+mostrar_pantalla\s*\(/.test(codigo) || /def\s+\w*pantalla\w*\s*\(/.test(codigo);
+  criterios.push({ok: tieneFuncionMostrar, label: 'Función que construye el contenido por sección', detalle: tieneFuncionMostrar ? 'detectada' : 'falta función para construir el contenido de cada sección'});
+
+  // Container expand=True para el contenido
+  const tieneContenedorExpand = /ft\.Container\s*\([^)]*expand\s*=\s*True/.test(codigo);
+  criterios.push({ok: tieneContenedorExpand, label: 'Container con expand=True para el contenido', detalle: tieneContenedorExpand ? 'detectado' : 'recomendable para que el contenido ocupe el espacio disponible'});
+
+  // page.update()
+  const tieneUpdate = /page\.update\s*\(/.test(codigo);
+  criterios.push({ok: tieneUpdate, label: 'page.update() tras cambio de sección', detalle: tieneUpdate ? 'detectado' : 'sin page.update(), el cambio no se refleja'});
+
+  // Organización con Row/Column
+  const tieneOrg = /ft\.(Row|Column)\s*\(/.test(codigo);
+  criterios.push({ok: tieneOrg, label: 'Organización con Row/Column', detalle: tieneOrg ? 'detectada' : 'falta organización de controles'});
+
+  // ResponsiveRow (opcional pero valioso)
+  const tieneResp = /ft\.ResponsiveRow\s*\(/.test(codigo);
+  criterios.push({ok: tieneResp, label: 'ft.ResponsiveRow (adaptabilidad)', detalle: tieneResp ? 'detectado' : 'opcional pero valioso para tarjetas adaptables'});
+
+  // Render
+  const resumen = document.createElement('div');
+  resumen.style.fontWeight = '700';
+  resumen.style.color = '#4dd4ac';
+  resumen.style.marginBottom = '8px';
+  resumen.textContent = 'Resultado de la verificación de pantalla móvil:';
+  labOutput.appendChild(resumen);
+
+  let okCount = 0;
+  criterios.forEach(c => {
+    const item = document.createElement('div');
+    item.style.padding = '5px 0';
+    item.style.fontSize = '.88rem';
+    item.innerHTML = (c.ok ? '<span style="color:#4dd4ac;font-weight:700">✔</span> ' : '<span style="color:#f2726f;font-weight:700">✘</span> ') +
+      '<strong>' + c.label + '</strong> — <span style="color:#9fb0c9">' + c.detalle + '</span>';
+    labOutput.appendChild(item);
+    if (c.ok) okCount++;
+  });
+
+  const total = criterios.length;
+  const porcentaje = Math.round(okCount / total * 100);
+  labStatus.className = 'status ' + (porcentaje >= 80 ? 'ok' : porcentaje >= 55 ? 'warn' : 'err');
+  labStatus.textContent = 'Cumplimiento: ' + okCount + ' de ' + total + ' criterios (' + porcentaje + '%). ' +
+    (porcentaje >= 80 ? '¡Pantalla móvil completa según el capítulo!' :
+     porcentaje >= 55 ? 'Avance parcial: revisa los elementos faltantes.' :
+     'Faltan elementos esenciales. Revisa el capítulo 9.12 y 9.14.');
+}
+
+document.getElementById('btnSimular').addEventListener('click', () => verificarPantalla(labCode.value));
+document.getElementById('btnRestaurar').addEventListener('click', () => {
+  labCode.value = CODIGO_INICIAL;
+  labOutput.innerHTML = '';
+  labStatus.textContent = '';
+  labStatus.className = 'status';
+});
+
+/* ============ Evaluación final: 5 preguntas ============ */
+const finalQuizData = [
+  {
+    q: "Observas este código: page.navigation_bar = ft.NavigationBar(destinations=[...]) sin on_change. ¿Qué ocurre al presionar los destinos?",
+    opts: [
+      "El contenido cambia automáticamente",
+      "La barra se muestra pero no cambia el contenido de la pantalla porque falta asociar un evento",
+      "La aplicación lanza un error de sintaxis",
+      "Los destinos se ocultan"
+    ],
+    correct: 1,
+    exp: "El capítulo 9.12.1 lo advierte: 'Este código crea la barra de navegación, pero todavía no cambia el contenido de la pantalla. Para hacerlo, debemos asociar un evento a la propiedad on_change'."
+  },
+  {
+    q: "En el ejemplo de NavigationBar con cambio de contenido (9.12.2), ¿qué rol cumple e.control.selected_index?",
+    opts: [
+      "Es el texto del título de la barra",
+      "Es el índice de la opción seleccionada (0, 1, 2…) que se usa para mostrar la pantalla correspondiente",
+      "Es el color de la barra",
+      "Es el nombre del ícono"
+    ],
+    correct: 1,
+    exp: "selected_index identifica la opción seleccionada. En cambiar_pantalla(e), se pasa e.control.selected_index a mostrar_pantalla() para construir el contenido correspondiente."
+  },
+  {
+    q: "Un compañero quiere una aplicación con muchas pantallas: inicio, cursos, actividades, perfil, configuración, ayuda y detalles. ¿Qué estrategia de navegación le recomiendas según el capítulo?",
+    opts: [
+      "Solo NavigationBar con todos los destinos",
+      "Sistema de navegación por rutas y vistas (ft.View, page.views, on_route_change, on_view_pop, push_route/pop_route)",
+      "Un Stack con todas las pantallas superpuestas",
+      "Un solo Column gigante"
+    ],
+    correct: 1,
+    exp: "El capítulo 9.12.3 indica que 'cuando una aplicación crece, es conveniente utilizar un sistema de navegación basado en rutas' y recomienda centralizar la construcción de vistas en el manejador de cambios de ruta y conservar una vista raíz."
+  },
+  {
+    q: "En un ResponsiveRow quieres que las tarjetas se organicen en 1 columna en XS, 2 en SM, 3 en MD y 4 en LG. ¿Qué configuración de col aplicas?",
+    opts: [
+      "col={'xs':4,'sm':3,'md':2,'lg':1}",
+      "col={'xs':12,'sm':6,'md':4,'lg':3}",
+      "col=12 en todas",
+      "col={'xs':12,'sm':12,'md':12,'lg':12}"
+    ],
+    correct: 1,
+    exp: "La cuadrícula de 12 columnas: xs=12 (1 tarjeta por fila), sm=6 (2 por fila), md=4 (3 por fila), lg=3 (4 por fila). Es exactamente la tabla del capítulo 9.9."
+  },
+  {
+    q: "Tu aplicación se ve bien en el editor, pero en un teléfono el contenido queda parcialmente tapado por la barra de estado y la cámara frontal. ¿Qué solución del capítulo aplicas?",
+    opts: [
+      "Aumentar el tamaño de fuente",
+      "Cambiar el color de fondo a negro",
+      "Envolver el contenido en ft.SafeArea",
+      "Eliminar el AppBar"
+    ],
+    correct: 2,
+    exp: "SafeArea mantiene el contenido dentro de una zona visible y segura del dispositivo, evitando que quede bajo la barra de estado o indicadores de navegación (9.10)."
+  }
+];
+
+const finalQuiz = document.getElementById('finalQuiz');
+const finalResult = document.getElementById('finalResult');
+const quizProgress = document.getElementById('quizProgress');
+const btnReiniciarQuiz = document.getElementById('btnReiniciarQuiz');
+
+let currentQ = 0;
+let score = 0;
+let answered = [];
+
+function renderFinalQuiz(){
+  finalQuiz.innerHTML = '';
+  finalResult.className = 'feedback';
+  finalResult.innerHTML = '';
+  btnReiniciarQuiz.style.display = 'none';
+  currentQ = 0;
+  score = 0;
+  answered = new Array(finalQuizData.length).fill(false);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  finalQuiz.innerHTML = '';
+  if (currentQ >= finalQuizData.length) {
+    mostrarResultadoFinal();
+    return;
+  }
+  quizProgress.textContent = `Pregunta ${currentQ+1} de ${finalQuizData.length}`;
+  const item = finalQuizData[currentQ];
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `<h4>${currentQ+1}. ${item.q}</h4>`;
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+
+  item.opts.forEach((opt, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'q' + currentQ;
+    input.value = j;
+
+    input.addEventListener('change', () => {
+      if (answered[currentQ]) return;
+      answered[currentQ] = true;
+      const correct = (j === item.correct);
+      if (correct) { label.classList.add('correct'); score++; }
+      else { label.classList.add('incorrect'); }
+      if (!correct) {
+        div.querySelectorAll('.option').forEach((o, idx) => {
+          if (idx === item.correct) o.classList.add('correct');
+        });
+      }
+      div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+      div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+      fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = (correct ? '✔ ¡Correcto! ' : '✘ Revisa: ') + item.exp;
+      div.appendChild(fb);
+
+      const btnAdv = document.createElement('button');
+      btnAdv.className = 'btn small';
+      btnAdv.style.marginTop = '10px';
+      btnAdv.textContent = (currentQ === finalQuizData.length - 1) ? 'Ver resultado final' : 'Siguiente pregunta ▸';
+      btnAdv.addEventListener('click', () => {
+        currentQ++;
+        renderQuestion();
+      });
+      div.appendChild(btnAdv);
+    });
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(opt));
+    div.appendChild(label);
+  });
+  finalQuiz.appendChild(div);
+}
+
+function mostrarResultadoFinal(){
+  quizProgress.textContent = 'Cuestionario finalizado';
+  finalResult.className = 'feedback show';
+  let msg = '', cls = 'good';
+  if (score === 5) { msg = '¡Excelente! Dominas el diseño de pantallas y estructuras móviles en Flet. Estás listo para construir aplicaciones con múltiples secciones.'; cls = 'good'; }
+  else if (score === 4) { msg = '¡Muy bien! Comprendiste casi todo. Revisa el concepto en el que fallaste y vuelve a intentarlo cuando quieras.'; cls = 'good'; }
+  else if (score === 3) { msg = 'Buen avance. Tienes las bases; repasa las secciones de navegación (9.12) y diseño adaptable (9.9).'; cls = 'good'; }
+  else { msg = 'Estás en proceso. No te desanimes: vuelve al contenido, dibuja una pantalla en papel y repite el laboratorio. El error es parte del aprendizaje.'; cls = 'bad'; }
+  finalResult.className = 'feedback show ' + cls;
+  finalResult.innerHTML = `<strong>Resultado final: ${score} de ${finalQuizData.length}.</strong><br>${msg}`;
+  btnReiniciarQuiz.style.display = 'inline-flex';
+}
+
+btnReiniciarQuiz.addEventListener('click', () => {
+  renderFinalQuiz();
+});
+
+renderFinalQuiz();
+
+/* ============ Diario: guardar localmente ============ */
+const camposDiario = ['j1','j2','j3','j4'];
+try {
+  camposDiario.forEach(id => {
+    const saved = localStorage.getItem('bucle_diario9_' + id);
+    if (saved) document.getElementById(id).value = saved;
+  });
+} catch(e){ /* localStorage no disponible */ }
+
+document.getElementById('btnGuardarDiario').addEventListener('click', () => {
+  const status = document.getElementById('diarioStatus');
+  try {
+    camposDiario.forEach(id => {
+      localStorage.setItem('bucle_diario9_' + id, document.getElementById(id).value);
+    });
+    status.className = 'status ok';
+    status.textContent = 'Guardado en este dispositivo.';
+  } catch(e) {
+    status.className = 'status warn';
+    status.textContent = 'No se pudo guardar automáticamente en este navegador.';
+  }
+});
+</script>
+</body>
+</html>

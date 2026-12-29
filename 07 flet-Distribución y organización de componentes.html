@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Distribución y organización de componentes en Flet</title>
+<style>
+:root{
+  --bg:#0e1420;
+  --bg2:#131b2b;
+  --surface:#1a2335;
+  --surface2:#212c42;
+  --line:#2c3a55;
+  --txt:#e8eef9;
+  --muted:#9fb0c9;
+  --accent:#4dd4ac;
+  --accent2:#5aa9f5;
+  --accent3:#f5b95a;
+  --danger:#f2726f;
+  --radius:16px;
+  --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 20% -10%,#1b2a44 0%,var(--bg) 55%) fixed;
+  color:var(--txt);
+  line-height:1.65;
+  font-size:16px;
+}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 1em}
+a{color:var(--accent2)}
+code,pre{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+code{background:#0b1220;padding:.1em .4em;border-radius:6px;color:#9fe8cf;font-size:.92em}
+pre{
+  background:#0b1220;border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;overflow-x:auto;font-size:.88rem;color:#cfe3ff;
+}
+pre code{background:none;padding:0;color:inherit}
+
+/* ===== Header institucional ===== */
+header.top{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(12px);
+  background:rgba(14,20,32,.82);
+  border-bottom:1px solid var(--line);
+}
+.top-inner{
+  max-width:1180px;margin:0 auto;padding:10px 18px;
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand strong{font-size:1.15rem;letter-spacing:.3px;color:var(--accent)}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.spacer{flex:1}
+nav.menu{display:flex;gap:6px;flex-wrap:wrap}
+nav.menu a{
+  color:var(--muted);text-decoration:none;font-size:.82rem;
+  padding:6px 10px;border-radius:999px;border:1px solid transparent;
+}
+nav.menu a:hover,nav.menu a:focus{color:var(--txt);border-color:var(--line);background:var(--surface)}
+.burger{
+  display:none;background:var(--surface);color:var(--txt);border:1px solid var(--line);
+  border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem;
+}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:8px}
+  nav.menu.open{display:flex}
+  .burger{display:block}
+}
+
+/* Barra de progreso */
+#progressWrap{height:4px;background:#0a101b}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+
+/* ===== Contenedor ===== */
+main{max-width:1000px;margin:0 auto;padding:26px 18px 80px}
+section{
+  background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 24px;margin:0 0 26px;box-shadow:var(--shadow);
+  scroll-margin-top:86px;
+}
+section h2{
+  font-size:1.45rem;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px;
+}
+section h2 .num{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#062018;font-weight:800;font-size:.85rem;
+  width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;
+}
+h3{font-size:1.08rem;color:var(--accent);margin-top:20px}
+h4{font-size:.98rem;color:var(--accent2);margin-top:16px}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+
+/* ===== Hero ===== */
+.hero{
+  text-align:center;padding:46px 24px;
+  background:
+    radial-gradient(600px 260px at 50% 0%,rgba(77,212,172,.16),transparent 70%),
+    linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+}
+.hero .kicker{color:var(--accent);letter-spacing:2px;font-size:.78rem;text-transform:uppercase}
+.hero h1{font-size:2.1rem;margin:10px 0 6px}
+.hero h1 em{color:var(--accent2);font-style:normal}
+.hero .tag{font-size:1.05rem;color:var(--muted);max-width:620px;margin:0 auto 20px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+  border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:.95rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;
+  text-decoration:none;transition:transform .15s ease,box-shadow .15s ease;
+}
+.btn:hover,.btn:focus{transform:translateY(-2px);box-shadow:0 8px 22px rgba(77,212,172,.28);outline:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:8px 16px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ===== Tarjetas y grids ===== */
+.grid{display:grid;gap:14px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{
+  background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px;
+}
+.card h4{margin-top:0}
+
+/* ===== Cápsulas de microaprendizaje ===== */
+.capsule{
+  border-left:4px solid var(--accent);background:#152033;border-radius:0 12px 12px 0;
+  padding:12px 16px;margin:14px 0;font-size:.94rem;
+}
+.capsule b{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.capsule.idea{border-color:var(--accent)} .capsule.idea b{color:var(--accent)}
+.capsule.vida{border-color:var(--accent2)} .capsule.vida b{color:var(--accent2)}
+.capsule.ojo{border-color:var(--danger)} .capsule.ojo b{color:var(--danger)}
+.capsule.piensa{border-color:var(--accent3)} .capsule.piensa b{color:var(--accent3)}
+.capsule.digital{border-color:#a78bfa} .capsule.digital b{color:#a78bfa}
+.capsule.mental{border-color:#f472b6} .capsule.mental b{color:#f472b6}
+.capsule.reto{border-color:#34d399} .capsule.reto b{color:#34d399}
+
+/* ===== Tablas ===== */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--accent)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+/* ===== Acordeones ===== */
+details{
+  background:var(--surface2);border:1px solid var(--line);border-radius:12px;
+  margin:10px 0;overflow:hidden;
+}
+details summary{
+  cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;
+  display:flex;align-items:center;gap:10px;
+}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--accent);transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 14px;border-top:1px solid var(--line)}
+
+/* ===== Laboratorio interactivo ===== */
+.lab{
+  background:#0d1626;border:1px dashed var(--accent);border-radius:14px;
+  padding:16px;margin:16px 0;
+}
+.lab .lab-title{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.lab textarea{
+  width:100%;min-height:150px;background:#08101c;color:#cfe3ff;border:1px solid var(--line);
+  border-radius:10px;padding:12px;font-family:"Cascadia Code",Consolas,monospace;font-size:.85rem;resize:vertical;
+}
+.lab .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lab-output{
+  margin-top:12px;background:#08101c;border:1px solid var(--line);border-radius:10px;
+  padding:14px;min-height:70px;
+}
+.mock-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border:1px dashed #3a4d6e;padding:10px;border-radius:8px;margin-bottom:8px}
+.mock-col{display:flex;flex-direction:column;gap:10px;border:1px dashed #3a4d6e;padding:10px;border-radius:8px;margin-bottom:8px}
+.mock-box{background:#1d2a44;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.85rem;color:#cfe3ff}
+.mock-box.accent{background:rgba(77,212,172,.15);border-color:var(--accent)}
+.mock-box.blue{background:rgba(90,169,245,.15);border-color:var(--accent2)}
+.mock-box.amber{background:rgba(245,185,90,.15);border-color:var(--accent3)}
+.status{font-size:.82rem;margin-top:8px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--accent3)}
+.status.err{color:var(--danger)}
+
+/* ===== Diagnóstico y evaluación ===== */
+.quiz-q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.quiz-q h4{margin-top:0}
+.option{
+  display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--line);
+  border-radius:10px;cursor:pointer;transition:all .15s;background:#152033;
+}
+.option:hover{border-color:var(--accent2)}
+.option input{margin-right:10px}
+.option.correct{border-color:var(--accent);background:rgba(77,212,172,.15)}
+.option.incorrect{border-color:var(--danger);background:rgba(242,114,111,.15)}
+.option.locked{cursor:not-allowed;opacity:.85}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(77,212,172,.12);border:1px solid var(--accent);color:#b9f3de}
+.feedback.bad{background:rgba(242,114,111,.12);border:1px solid var(--danger);color:#ffc9c7}
+.progress-pill{
+  display:inline-block;background:var(--surface2);border:1px solid var(--line);
+  border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:10px;
+}
+
+/* ===== Rúbrica ===== */
+.rubric td{font-size:.85rem}
+.badge{
+  display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;
+  font-weight:700;letter-spacing:.5px;
+}
+.b-exc{background:rgba(77,212,172,.2);color:var(--accent)}
+.b-sat{background:rgba(90,169,245,.2);color:var(--accent2)}
+.b-pro{background:rgba(245,185,90,.2);color:var(--accent3)}
+.b-ini{background:rgba(242,114,111,.2);color:var(--danger)}
+
+/* ===== Diario ===== */
+.journal textarea{
+  width:100%;min-height:70px;background:#08101c;color:var(--txt);border:1px solid var(--line);
+  border-radius:10px;padding:10px;font-family:inherit;font-size:.9rem;resize:vertical;
+}
+.journal label{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--muted)}
+
+/* ===== Footer ===== */
+footer.foot{
+  text-align:center;padding:30px 18px;border-top:1px solid var(--line);
+  color:var(--muted);font-size:.85rem;
+}
+footer.foot strong{color:var(--accent)}
+
+/* Accesibilidad: foco visible */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Utilidades */
+.tagline{font-style:italic;color:var(--muted)}
+.pill{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.78rem;color:var(--accent);margin:2px 4px 2px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+</header>
+
+<main>
+
+<!-- ===================== PORTADA ===================== -->
+<section id="portada" class="hero">
+  <div class="kicker">Capítulo 7 · Flet · Bachillerato</div>
+  <h1>Distribución y organización<br><em>de componentes en Flet</em></h1>
+  <p class="tag">Una interfaz no es solo un conjunto de controles: es un espacio donde las ideas se ordenan para que alguien pueda aprender, trabajar y crear. Hoy vas a aprender a darle forma a ese espacio.</p>
+  <p class="tagline">“Aprender. Experimentar. Reflexionar. Crear.”</p>
+  <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+</section>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section id="objetivo">
+  <h2><span class="num">2</span> Objetivo de aprendizaje</h2>
+  <p>Comprender y aplicar los principios de distribución y organización de controles en interfaces Flet —mediante Row, Column, Container, ResponsiveRow, Stack, ListView y GridView, junto con propiedades de alineación, espaciado, tamaño, expansión y puntos de interrupción— para diseñar, construir y justificar interfaces modulares, adaptables y usables orientadas a dispositivos Android, desarrollando pensamiento computacional, criterio estético y responsabilidad ética en el diseño de soluciones tecnológicas aplicables a necesidades reales del entorno ecuatoriano.</p>
+  <div class="capsule idea"><b>Idea clave</b>El objetivo no es memorizar controles: es aprender a <em>decidir</em> qué control usar, por qué y para quién.</div>
+</section>
+
+<!-- ===================== COMPETENCIA ===================== -->
+<section id="competencia">
+  <h2><span class="num">3</span> Competencia a desarrollar</h2>
+  <p>El estudiante construye interfaces Flet modulares y adaptables, combinando controles de distribución (Row, Column, Container, ResponsiveRow, Stack, ListView, GridView), aplicando propiedades de alineación, espaciado, tamaño y expansión, y justificando sus decisiones de diseño en función de la usabilidad, la adaptación a distintos dispositivos y las necesidades de un contexto educativo ecuatoriano, actuando con responsabilidad, inclusión y criterio ético digital.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Saber</h4><p class="muted">Conceptos: jerarquía visual, árbol de controles, breakpoints, uso recomendado de cada control.</p></div>
+    <div class="card"><h4>Saber hacer</h4><p class="muted">Construir y depurar estructuras de distribución; combinar controles; adaptar a móvil, tableta y escritorio.</p></div>
+    <div class="card"><h4>Saber ser</h4><p class="muted">Organizar con criterio, documentar decisiones, diseñar para todos, reconocer errores y perseverar.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ACTIVACIÓN ===================== -->
+<section id="activacion">
+  <h2><span class="num">4</span> Activación de conocimientos previos</h2>
+  <h3>La cuadrícula de la cooperativa del barrio</h3>
+  <p>Imagina que la cooperativa de ahorro y crédito del barrio, en tu ciudad, decide renovar su panel administrativo. Doña Carmen, la gerente, abre la aplicación en su teléfono y ve: un botón de “Guardar” fuera de la pantalla, un texto gigante de “Bienvenido” que tapa los campos, y en la tablet del área de socios los tres módulos aparecen uno debajo del otro, ocupando tres pantallas enteras. En el computador de caja la barra de navegación se desborda y los íconos se salen del borde.</p>
+  <p>Doña Carmen no sabe programación, pero sí sabe lo que siente: <strong>el panel “está mal organizado”</strong>. Y tiene razón. Los controles existen, pero la distribución no está bien resuelta.</p>
+  <div class="capsule vida"><b>En la vida real</b>Cada vez que abres una aplicación y algo “no se ve bien”, casi siempre es un problema de <em>distribución</em>, no de controles.</div>
+  <h3>Pregunta detonante</h3>
+  <p><strong>¿Cómo harías para que una misma aplicación se vea ordenada en un teléfono, en una tablet y en un computador, sin rediseñarla tres veces?</strong></p>
+  <p class="muted">Escribe tu primera hipótesis antes de continuar (puedes anotarla en tu diario al final). Guarda esa idea: la vamos a revisar cuando lleguemos a <code>ResponsiveRow</code>.</p>
+</section>
+
+<!-- ===================== DIAGNÓSTICO ===================== -->
+<section id="diagnostico">
+  <h2><span class="num">5</span> Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. No hay nota: solo queremos saber desde dónde partes.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="feedback"></div>
+</section>
+
+<!-- ===================== CONTENIDO ===================== -->
+<section id="contenido">
+  <h2><span class="num">6</span> Contenido y construcción del conocimiento</h2>
+
+  <h3>7.1 Organización de los elementos visuales</h3>
+  <p>Una interfaz gráfica está formada por elementos que deben organizarse con una <strong>estructura lógica</strong>. Una aplicación educativa puede tener encabezado con el nombre de la institución, logotipo, menú de navegación, sección de bienvenida, tarjetas de acceso a módulos, botones de acción y una sección de información. Cada elemento ocupa un espacio y mantiene una relación visual con los demás.</p>
+
+  <h4>7.1.1 Jerarquía visual</h4>
+  <p>La jerarquía visual establece el <strong>orden de importancia</strong> de los elementos. En una pantalla de inicio, por ejemplo: 1) nombre de la aplicación, 2) título de la sección, 3) información principal, 4) acciones disponibles, 5) información complementaria.</p>
+  <p>Para lograrla se usan: diferentes tamaños de texto, colores con contraste suficiente, espacios entre secciones, alineaciones coherentes, agrupación de controles relacionados y diferentes tamaños de contenedores.</p>
+  <div class="capsule vida"><b>En la vida real</b>Un periódico no pone el titular del mismo tamaño que el pie de foto. Tú ya aplicas jerarquía visual todos los días; ahora la vas a programar.</div>
+
+  <h4>7.1.2 Distribución horizontal y vertical</h4>
+  <p>Los controles se distribuyen principalmente en dos direcciones: <strong>horizontal</strong> (uno al lado del otro: logotipo, inicio, acerca de) y <strong>vertical</strong> (uno debajo del otro: logotipo, nombre de la aplicación, descripción, continuar). Flet ofrece <code>Row</code> y <code>Column</code> para implementarlas.</p>
+
+  <h3>7.2 El control Row: distribución horizontal</h3>
+  <p><code>Row</code> organiza controles en una misma fila. Es útil para barras de navegación, filas de botones, encabezados, grupos de íconos, formularios con campos alineados y paneles con información distribuida horizontalmente.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    fila = ft.Row(
+        controls=[
+            ft.Text("Nombre:"),
+            ft.TextField(width=180),
+            ft.Button(content="Guardar")
+        ],
+        spacing=10
+    )
+    page.add(fila)
+
+ft.run(main)</code></pre>
+
+  <details>
+    <summary>Propiedades de Row (controls, spacing, alignment, vertical_alignment, wrap)</summary>
+    <div class="body">
+      <p><strong>controls:</strong> lista de elementos a mostrar. El orden determina la posición de izquierda a derecha.</p>
+      <p><strong>spacing:</strong> separación entre controles. Un valor mayor produce más separación.</p>
+      <p><strong>alignment:</strong> distribución horizontal dentro del espacio disponible. Valores: <code>START</code>, <code>CENTER</code>, <code>END</code>, <code>SPACE_BETWEEN</code>, <code>SPACE_AROUND</code>, <code>SPACE_EVENLY</code>.</p>
+      <p><strong>vertical_alignment:</strong> alineación vertical de los controles dentro de la fila (por ejemplo <code>CrossAxisAlignment.CENTER</code>).</p>
+      <p><strong>wrap:</strong> cuando hay muchos controles y exceden el ancho disponible, <code>wrap=True</code> permite que pasen a una nueva línea; se acompaña de <code>run_spacing</code>.</p>
+    </div>
+  </details>
+
+  <table>
+    <tr><th>Valor de alignment</th><th>Descripción</th></tr>
+    <tr><td>START</td><td>Coloca los controles al inicio.</td></tr>
+    <tr><td>CENTER</td><td>Centra los controles.</td></tr>
+    <tr><td>END</td><td>Coloca los controles al final.</td></tr>
+    <tr><td>SPACE_BETWEEN</td><td>Distribuye los controles dejando espacio entre ellos.</td></tr>
+    <tr><td>SPACE_AROUND</td><td>Distribuye el espacio alrededor de los controles.</td></tr>
+    <tr><td>SPACE_EVENLY</td><td>Distribuye espacios uniformes entre los elementos y los extremos.</td></tr>
+  </table>
+
+  <div class="capsule ojo"><b>Ojo con esto</b>Si copias el ejemplo de <code>Row</code> sin coma después de <code>ft.Text("Nombre:")</code>, Python no lo interpretará como lista y el código fallará. En listas de Python, cada elemento termina con coma.</div>
+
+  <h3>7.3 El control Column: distribución vertical</h3>
+  <p><code>Column</code> organiza controles verticalmente. Se usa en formularios, pantallas de inicio, menús verticales, secciones de contenido, paneles informativos, listas de controles y estructuras de navegación.</p>
+  <pre><code>ft.Column(
+    controls=[
+        ft.Text("Registro de estudiantes", size=24),
+        ft.Text("Ingrese la información solicitada."),
+        ft.TextField(label="Nombres"),
+        ft.TextField(label="Apellidos"),
+        ft.Button(content="Guardar")
+    ],
+    spacing=12
+)</code></pre>
+  <p>Propiedades clave: <strong>spacing</strong> (separación vertical), <strong>horizontal_alignment</strong> (alineación horizontal dentro de la columna), <strong>alignment</strong> (distribución vertical), y <strong>scroll</strong> (cuando el contenido supera el espacio disponible).</p>
+  <pre><code>ft.Column(
+    controls=[ft.Text(f"Elemento {i}") for i in range(1, 31)],
+    spacing=10,
+    scroll=ft.ScrollMode.AUTO,
+    expand=True
+)</code></pre>
+  <div class="capsule idea"><b>Idea clave</b>En teléfonos el espacio vertical es limitado. <code>scroll</code> y <code>expand</code> son tus mejores aliados para que nada quede fuera de la pantalla.</div>
+
+  <h3>7.4 El control Container: agrupación y presentación</h3>
+  <p><code>Container</code> agrupa un control dentro de un espacio que puede tener fondo, bordes, márgenes, relleno y alineación. Se usa para tarjetas informativas, paneles, encabezados, secciones destacadas, formularios agrupados, botones personalizados y áreas de contenido.</p>
+  <pre><code>ft.Container(
+    content=ft.Text("Bienvenido a Flet"),
+    padding=20,
+    bgcolor=ft.Colors.BLUE_100,
+    border_radius=12
+)</code></pre>
+  <p>Sus propiedades principales son: <strong>content</strong> (el control que contiene), <strong>padding</strong> (espacio interior), <strong>margin</strong> (separación exterior), <strong>width</strong> y <strong>height</strong> (dimensiones), <strong>alignment</strong> (posicionamiento del contenido), <strong>border_radius</strong> (redondeo de esquinas) y <strong>expand</strong> (uso del espacio flexible disponible).</p>
+  <pre><code>ft.Row(
+    controls=[
+        ft.Container(content=ft.Text("Panel izquierdo"), bgcolor=ft.Colors.BLUE_100, expand=1, padding=20),
+        ft.Container(content=ft.Text("Panel derecho"), bgcolor=ft.Colors.GREEN_100, expand=2, padding=20)
+    ],
+    spacing=10
+)</code></pre>
+  <div class="capsule ojo"><b>Ojo con esto</b>Evita dimensiones rígidas cuando la interfaz debe adaptarse a diferentes dispositivos. Un <code>width</code> fijo puede verse bien en escritorio y romperse en un teléfono.</div>
+
+  <h3>7.5 Combinación de Row, Column y Container</h3>
+  <p>Las interfaces complejas se construyen combinando controles: un formulario puede usar <code>Column</code> para organizar campos verticalmente, <code>Row</code> para distribuir botones horizontalmente y <code>Container</code> para agrupar y presentar el formulario.</p>
+  <pre><code>formulario = ft.Container(
+    content=ft.Column(
+        controls=[
+            ft.Text("Registro de usuario", size=24, weight=ft.FontWeight.BOLD),
+            ft.TextField(label="Nombres"),
+            ft.TextField(label="Correo electrónico"),
+            ft.Row(
+                controls=[
+                    ft.Button(content="Guardar"),
+                    ft.Button(content="Cancelar")
+                ],
+                spacing=10
+            )
+        ],
+        spacing=15
+    ),
+    padding=20,
+    bgcolor=ft.Colors.BLUE_50,
+    border_radius=12,
+    width=400
+)</code></pre>
+  <h4>7.5.1 Estructura jerárquica (árbol de controles)</h4>
+  <pre><code>Container
+└── Column
+    ├── Text
+    ├── TextField
+    ├── TextField
+    └── Row
+        ├── Button
+        └── Button</code></pre>
+  <p>Comprender el <strong>árbol de controles</strong> es clave porque permite identificar qué contiene a qué y cómo se distribuye el contenido.</p>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Cuando algo no se ve bien, no te apresures a cambiar colores: primero dibuja el árbol de controles en papel. El 80 % de los errores de diseño está en la jerarquía.</div>
+
+  <h3>7.6 El control ResponsiveRow: interfaces adaptables</h3>
+  <p>Una aplicación móvil debe adaptarse a las dimensiones de diferentes pantallas. No es recomendable diseñar pensando solo en un monitor y luego “reducir” para el teléfono. <code>ResponsiveRow</code> distribuye controles mediante una cuadrícula virtual de <strong>12 columnas</strong> por defecto.</p>
+  <p>Cada control hijo puede ocupar una cantidad de columnas mediante la propiedad <code>col</code>:</p>
+  <pre><code>ft.ResponsiveRow(
+    controls=[
+        ft.Container(content=ft.Text("Primera sección"), bgcolor=ft.Colors.BLUE_100, col=6),
+        ft.Container(content=ft.Text("Segunda sección"), bgcolor=ft.Colors.GREEN_100, col=6)
+    ]
+)</code></pre>
+  <h4>7.6.2 Puntos de interrupción (breakpoints)</h4>
+  <table>
+    <tr><th>Breakpoint</th><th>Ancho mínimo</th></tr>
+    <tr><td>xs</td><td>0 px</td></tr>
+    <tr><td>sm</td><td>576 px</td></tr>
+    <tr><td>md</td><td>768 px</td></tr>
+    <tr><td>lg</td><td>992 px</td></tr>
+    <tr><td>xl</td><td>1200 px</td></tr>
+    <tr><td>xxl</td><td>1400 px</td></tr>
+  </table>
+  <pre><code>panel = ft.ResponsiveRow(
+    controls=[
+        ft.Container(content=ft.Text("Estudiantes"), bgcolor=ft.Colors.BLUE_100, padding=20,
+                     col={"xs": 12, "md": 6, "lg": 4}),
+        ft.Container(content=ft.Text("Asignaturas"), bgcolor=ft.Colors.GREEN_100, padding=20,
+                     col={"xs": 12, "md": 6, "lg": 4}),
+        ft.Container(content=ft.Text("Calificaciones"), bgcolor=ft.Colors.AMBER_100, padding=20,
+                     col={"xs": 12, "md": 6, "lg": 4})
+    ],
+    spacing=12,
+    run_spacing=12
+)</code></pre>
+  <p>Resultado: en pantallas pequeñas una tarjeta por fila; en medianas dos por fila; en grandes tres por fila.</p>
+  <div class="capsule reto"><b>Reto rápido</b>Vuelve a tu hipótesis de la activación. ¿Coincide con lo que acabas de leer sobre <code>ResponsiveRow</code>? Si no, ajusta tu idea: ahora sabes que se define <em>por breakpoints</em>, no con tres diseños separados.</div>
+
+  <h3>7.7 El control Stack: superposición de elementos</h3>
+  <p><code>Stack</code> coloca controles uno encima de otro. Es útil para texto sobre imagen, indicadores sobre fotografías, etiquetas de estado, iconos superpuestos y elementos gráficos compuestos.</p>
+  <pre><code>ft.Stack(
+    width=250,
+    height=150,
+    controls=[
+        ft.Container(width=250, height=150, bgcolor=ft.Colors.BLUE_900, border_radius=12),
+        ft.Text("NUEVO", color=ft.Colors.WHITE, size=18,
+                weight=ft.FontWeight.BOLD, right=15, top=15)
+    ]
+)</code></pre>
+  <p>Dentro de Stack se usan <code>top</code>, <code>bottom</code>, <code>left</code> y <code>right</code>. <strong>Recomendación del documento:</strong> utilízalo solo cuando exista una necesidad real de superposición; para distribución convencional, prefiere <code>Row</code>, <code>Column</code> o <code>ResponsiveRow</code>.</p>
+
+  <h3>7.8 Organización de listas y cuadrículas</h3>
+  <h4>7.8.1 ListView</h4>
+  <p>Organiza controles en una lista desplazable. Útil para listados de estudiantes, catálogos, historiales, mensajes, registros y resultados de búsquedas.</p>
+  <pre><code>lista = ft.ListView(
+    expand=True,
+    spacing=10,
+    controls=[
+        ft.ListTile(
+            leading=ft.Icon(ft.Icons.PERSON),
+            title=ft.Text(f"Estudiante {i}"),
+            subtitle=ft.Text(f"Código: EST-{i:03}")
+        )
+        for i in range(1, 21)
+    ]
+)</code></pre>
+  <h4>7.8.2 GridView</h4>
+  <p>Distribuye controles en una cuadrícula desplazable: galerías, catálogos de productos, colecciones de tarjetas, menús visuales, accesos directos.</p>
+  <pre><code>cuadricula = ft.GridView(
+    expand=True,
+    runs_count=2,
+    spacing=10,
+    run_spacing=10,
+    controls=[
+        ft.Container(
+            content=ft.Text(f"Módulo {i}"),
+            bgcolor=ft.Colors.BLUE_100,
+            border_radius=10,
+            alignment=ft.Alignment.CENTER
+        )
+        for i in range(1, 11)
+    ]
+)</code></pre>
+  <h4>7.8.3 ¿Cuándo utilizar cada control?</h4>
+  <table>
+    <tr><th>Control</th><th>Uso recomendado</th></tr>
+    <tr><td>Row</td><td>Distribución horizontal de elementos.</td></tr>
+    <tr><td>Column</td><td>Distribución vertical de elementos.</td></tr>
+    <tr><td>Container</td><td>Agrupación y presentación visual.</td></tr>
+    <tr><td>ResponsiveRow</td><td>Distribución adaptable por columnas.</td></tr>
+    <tr><td>Stack</td><td>Superposición de elementos.</td></tr>
+    <tr><td>ListView</td><td>Listas desplazables.</td></tr>
+    <tr><td>GridView</td><td>Cuadrículas desplazables.</td></tr>
+  </table>
+  <div class="capsule ojo"><b>Ojo con esto</b>Con cientos o miles de elementos conviene usar <code>ListView</code> o <code>GridView</code>: construyen controles bajo demanda y mejoran el rendimiento. Un <code>Column</code> con 1000 hijos se vuelve lento.</div>
+
+  <h3>7.9 Diseño de interfaces para dispositivos Android</h3>
+  <p>El diseño para Android debe considerar las características de teléfonos y tabletas. Una interfaz adecuada permite visualizar y utilizar los controles sin dificultad.</p>
+  <h4>7.9.1 Adaptación al tamaño de pantalla</h4>
+  <p>Los teléfonos tienen dimensiones diferentes y pueden usarse en orientación vertical u horizontal. Por esta razón se recomienda, entre otras cosas, <strong>evitar anchos fijos innecesarios</strong>.</p>
+  <div class="capsule digital"><b>Conexión digital</b>El mismo principio de "cuadrícula de 12 columnas" que usas aquí es el que manejan frameworks web como Bootstrap o Tailwind. Aprenderlo en Flet te prepara para otros ecosistemas.</div>
+  <div class="capsule piensa"><b>Piensa un momento</b>¿Qué sucede en tu propia aplicación si giras el teléfono? ¿Tu diseño sobrevive a esa rotación?</div>
+
+  <h3>Actividades de análisis</h3>
+  <details>
+    <summary>1. Observa y clasifica</summary>
+    <div class="body"><p>Elige tres aplicaciones de tu teléfono. Para cada una responde: ¿qué control de distribución usarías para recrear su pantalla principal (Row, Column, Container, ResponsiveRow, Stack, ListView o GridView)? Justifica en una línea.</p></div>
+  </details>
+  <details>
+    <summary>2. Depura el árbol</summary>
+    <div class="body"><p>En el siguiente código, identifica el árbol de controles y señala una mejora de distribución:</p>
+<pre><code>ft.Column(controls=[
+  ft.Row(controls=[ft.Text("A"), ft.Text("B")], alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
+  ft.Container(content=ft.Text("C"), padding=10, bgcolor=ft.Colors.BLUE_100),
+  ft.Button(content="D")
+], spacing=8)</code></pre>
+    <p class="muted">Pista: ¿qué pasaría con este Column en un teléfono estrecho?</p></div>
+  </details>
+  <details>
+    <summary>3. Reflexión metacognitiva</summary>
+    <div class="body"><p>¿Cuál de los siete controles te resultó más difícil de entender? ¿Por qué crees que fue así? ¿Qué estrategia usarías para dominarlo?</p></div>
+  </details>
+</section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<section id="laboratorio">
+  <h2><span class="num">8</span> Laboratorio práctico</h2>
+  <h3>Objetivo</h3>
+  <p>Construir mentalmente y visualizar la estructura de un panel educativo usando <code>Row</code>, <code>Column</code> y <code>Container</code>, y comprobar cómo cambia su distribución al variar propiedades de espaciado y alineación.</p>
+  <h3>Contextualización</h3>
+  <p>El colegio “José Mejía Lequerica” de Quito quiere un panel para que los estudiantes de tercero de bachillerato accedan a tres módulos (Matemática, Programación y Emprendimiento). Necesitas organizar el panel para que se vea bien en el laboratorio de computación y en los teléfonos que algunos estudiantes usan.</p>
+  <h3>Recursos</h3>
+  <p class="muted">Este laboratorio es una simulación guiada: no ejecuta tu código en el navegador por razones de seguridad (no se usa <code>eval</code>). El sistema analiza la estructura textual de tu código y produce una vista aproximada del resultado.</p>
+
+  <div class="lab" id="lab1">
+    <div class="lab-title">Laboratorio 1 · Estructura Row + Column + Container</div>
+    <p class="muted">Escribe o modifica el código. El sistema detectará qué controles contiene y mostrará una vista aproximada.</p>
+    <textarea id="labCode" aria-label="Código Flet del laboratorio">ft.Container(
+    content=ft.Column(
+        controls=[
+            ft.Text("Panel del colegio", size=24),
+            ft.Row(
+                controls=[
+                    ft.Container(content=ft.Text("Matemática"), bgcolor=ft.Colors.BLUE_100, padding=12),
+                    ft.Container(content=ft.Text("Programación"), bgcolor=ft.Colors.GREEN_100, padding=12),
+                    ft.Container(content=ft.Text("Emprendimiento"), bgcolor=ft.Colors.AMBER_100, padding=12)
+                ],
+                spacing=10
+            )
+        ],
+        spacing=12
+    ),
+    padding=20,
+    border_radius=12
+)</textarea>
+    <div class="controls">
+      <button class="btn small" id="btnSimular">Simular distribución</button>
+      <button class="btn small ghost" id="btnRestaurar">Restaurar ejemplo</button>
+    </div>
+    <div class="lab-output" id="labOutput" aria-live="polite"></div>
+    <div class="status" id="labStatus"></div>
+  </div>
+
+  <h3>Procedimiento sugerido</h3>
+  <ol>
+    <li>Simula el código inicial y observa la estructura generada.</li>
+    <li>Cambia <code>spacing=10</code> por <code>spacing=30</code> y compara.</li>
+    <li>Cambia <code>Row</code> por <code>Column</code> y observa qué sucede con los tres módulos.</li>
+    <li>Convierte el <code>Row</code> en <code>ResponsiveRow</code> y añade <code>col={{"xs":12,"md":6,"lg":4}}</code> a cada tarjeta (puedes editarlo en el texto).</li>
+    <li>Responde: ¿en qué cambió la experiencia de un estudiante que abre el panel en su teléfono?</li>
+  </ol>
+  <div class="capsule piensa"><b>Piensa un momento</b>La simulación no ejecuta Flet de verdad: te ayuda a pensar la estructura. Cuando pases a Flet real, la lógica será la misma; solo cambia el entorno.</div>
+  <h3>Análisis de resultados</h3>
+  <p>¿Qué estructura produjo tu código? ¿Qué control fue el padre de los demás? ¿Qué pasaría si el <code>Column</code> tuviera 30 elementos sin <code>scroll</code>? Escribe tus respuestas en el diario de aprendizaje.</p>
+</section>
+
+<!-- ===================== DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio">
+  <h2><span class="num">9</span> Desafío integrador</h2>
+  <h3>Nombre</h3>
+  <p><strong>“Panel Adaptable para la Feria de Emprendimiento Escolar”</strong></p>
+  <h3>Problema</h3>
+  <p>En tu colegio se realizará una feria de emprendimiento. Los organizadores necesitan una aplicación Flet que muestre los proyectos inscritos, el cronograma y un acceso a detalles, y que pueda verse en el proyector del aula (escritorio), en las tabletas del jurado y en los teléfonos de los estudiantes visitantes.</p>
+  <h3>Objetivo</h3>
+  <p>Diseñar y construir la estructura de distribución de esa aplicación combinando al menos <strong>Row, Column, Container y ResponsiveRow</strong>, aplicando jerarquía visual y criterios de adaptabilidad, y justificando tus decisiones.</p>
+  <h3>Producto esperado</h3>
+  <ul>
+    <li>Un esquema del árbol de controles (en papel o digital) de la pantalla principal.</li>
+    <li>Un fragmento de código Flet que construya dicha estructura (puede ser un esqueleto funcional).</li>
+    <li>Una justificación escrita breve (máx. 200 palabras) de tus decisiones de distribución.</li>
+  </ul>
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Define las secciones de la pantalla: encabezado, barra de navegación, tarjetas de proyectos, pie informativo.</li>
+    <li>Decide qué control usarás para cada sección y por qué.</li>
+    <li>Dibuja el árbol de controles.</li>
+    <li>Escribe el código Flet con los controles anidados.</li>
+    <li>Define al menos tres breakpoints en tu <code>ResponsiveRow</code>.</li>
+    <li>Revisa que no existan anchos fijos innecesarios.</li>
+  </ol>
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Usar <code>ResponsiveRow</code> con <code>col</code> definido al menos para <code>xs</code> y <code>md</code>.</li>
+    <li>Usar <code>Row</code> para la barra de navegación.</li>
+    <li>Usar <code>Column</code> para el contenido principal.</li>
+    <li>Usar <code>Container</code> con <code>padding</code> y <code>border_radius</code> para las tarjetas.</li>
+    <li>Usar <code>scroll</code> o <code>expand</code> donde el contenido lo requiera.</li>
+  </ul>
+  <h3>Evidencias</h3>
+  <ul>
+    <li>Esquema del árbol de controles.</li>
+    <li>Código comentado.</li>
+    <li>Justificación escrita.</li>
+    <li>Reflexión metacognitiva en el diario.</li>
+  </ul>
+  <h3>Criterios de evaluación</h3>
+  <p>Se evalúan con la rúbrica del Bloque 16: comprensión conceptual, aplicación técnica, resolución de problemas, creatividad e innovación, responsabilidad y presentación.</p>
+  <h3>Preguntas de reflexión</h3>
+  <ul>
+    <li>¿Qué decisión de distribución te costó más y por qué?</li>
+    <li>¿Cómo comprobaste que tu diseño es adaptable?</li>
+    <li>¿Qué cambiarías si tuvieras que añadir diez proyectos más?</li>
+    <li>¿Qué error detectaste al revisar tu árbol de controles?</li>
+  </ul>
+  <div class="capsule mental"><b>Mentalidad de programador</b>No busques que “se vea bonito” primero: busca que la estructura sea correcta. La estética viene después, y llega sola cuando la jerarquía está bien.</div>
+</section>
+
+<!-- ===================== EVALUACIÓN FINAL ===================== -->
+<section id="evaluacion">
+  <h2><span class="num">10</span> Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. No podrás avanzar sin responder. Al final verás tu resultado e interpretación.</p>
+  <div class="progress-pill" id="quizProgress">Pregunta 1 de 5</div>
+  <div id="finalQuiz"></div>
+  <div id="finalResult" class="feedback"></div>
+  <div class="controls" style="margin-top:12px">
+    <button class="btn small ghost" id="btnReiniciarQuiz" style="display:none">Reiniciar cuestionario</button>
+  </div>
+</section>
+
+<!-- ===================== RÚBRICA ===================== -->
+<section id="rubrica">
+  <h2><span class="num">11</span> Rúbrica de evaluación por competencias</h2>
+  <table class="rubric">
+    <tr>
+      <th>Criterio (peso)</th>
+      <th>Excelente</th>
+      <th>Satisfactorio</th>
+      <th>En proceso</th>
+      <th>Inicial</th>
+    </tr>
+    <tr>
+      <td><strong>Comprensión conceptual</strong> (20 %)</td>
+      <td>Explica con precisión el propósito de cada control y lo relaciona con la jerarquía visual.</td>
+      <td>Explica correctamente la mayoría de los controles.</td>
+      <td>Confunde algunos controles o los describe superficialmente.</td>
+      <td>No identifica el propósito de los controles.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplicación técnica</strong> (30 %)</td>
+      <td>Construye estructuras válidas y bien anidadas, usando propiedades pertinentes.</td>
+      <td>Construye estructuras válidas con errores menores.</td>
+      <td>Construye estructuras incompletas o con anidamiento confuso.</td>
+      <td>El código no compila o no respeta la estructura básica.</td>
+    </tr>
+    <tr>
+      <td><strong>Resolución de problemas</strong> (20 %)</td>
+      <td>Detecta y corrige errores de distribución con criterio propio y justifica.</td>
+      <td>Corrige errores con pistas del docente.</td>
+      <td>Reconoce errores pero no logra corregirlos.</td>
+      <td>No identifica los errores.</td>
+    </tr>
+    <tr>
+      <td><strong>Creatividad e innovación</strong> (15 %)</td>
+      <td>Propone soluciones originales adaptadas al contexto ecuatoriano.</td>
+      <td>Propone soluciones adecuadas pero poco originales.</td>
+      <td>Reutiliza ejemplos sin adaptarlos.</td>
+      <td>No propone solución propia.</td>
+    </tr>
+    <tr>
+      <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+      <td>Entrega evidencias completas, código comentado y reflexión metacognitiva profunda.</td>
+      <td>Entrega evidencias completas con reflexión básica.</td>
+      <td>Evidencias incompletas o reflexión superficial.</td>
+      <td>No presenta evidencias.</td>
+    </tr>
+  </table>
+  <p class="muted">La rúbrica orienta la mejora: identifica en qué nivel estás y qué paso concreto puedes dar para avanzar al siguiente.</p>
+</section>
+
+<!-- ===================== DIARIO ===================== -->
+<section id="diario" class="journal">
+  <h2><span class="num">12</span> Diario de aprendizaje</h2>
+  <p class="muted">Espacio voluntario de reflexión. Tus respuestas permanecen en tu dispositivo y no se envían a ningún servidor.</p>
+  <label for="j1">¿Qué aprendí hoy?</label>
+  <textarea id="j1" placeholder="Escribe tu reflexión..."></textarea>
+  <label for="j2">¿Qué fue lo más difícil?</label>
+  <textarea id="j2"></textarea>
+  <label for="j3">¿Qué error cometí y cómo lo solucioné?</label>
+  <textarea id="j3"></textarea>
+  <label for="j4">¿Cómo aplicaría este conocimiento en mi entorno?</label>
+  <textarea id="j4"></textarea>
+  <button class="btn small ghost" id="btnGuardarDiario" style="margin-top:12px">Guardar en mi dispositivo</button>
+  <span id="diarioStatus" class="status ok" style="margin-left:10px"></span>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section id="cierre">
+  <h2><span class="num">13</span> Cierre pedagógico</h2>
+  <h3>Síntesis conceptual</h3>
+  <p>Una interfaz Flet se organiza como un <strong>árbol de controles</strong>. <code>Row</code> distribuye horizontalmente, <code>Column</code> verticalmente, <code>Container</code> agrupa y presenta, <code>ResponsiveRow</code> adapta por breakpoints en una cuadrícula de 12 columnas, <code>Stack</code> superpone, y <code>ListView</code>/<code>GridView</code> manejan colecciones desplazables. La jerarquía visual y la coherencia guían todas las decisiones.</p>
+  <h3>Principales aprendizajes</h3>
+  <ul>
+    <li>Elegir el control adecuado importa más que acumular controles.</li>
+    <li>Evitar anchos fijos innecesarios es una regla de oro del diseño adaptable.</li>
+    <li>El árbol de controles es la herramienta mental más útil para depurar diseño.</li>
+    <li>Con muchos elementos, <code>ListView</code> y <code>GridView</code> son más eficientes.</li>
+  </ul>
+  <h3>Habilidades desarrolladas</h3>
+  <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico), criterio estético, documentación técnica, empatía por el usuario.</p>
+  <h3>Aplicaciones prácticas</h3>
+  <p>Paneles educativos, catálogos de la cooperativa del barrio, aplicaciones para emprendimientos familiares, sistemas de gestión escolar.</p>
+  <h3>Actividad de transferencia</h3>
+  <p>Identifica una necesidad real de tu entorno (casa, barrio, colegio) y diseña en papel el árbol de controles de una aplicación Flet que la resuelva. No necesitas programarla todavía: solo estructurarla.</p>
+  <h3>Reflexión final</h3>
+  <p>Has aprendido que distribuir no es solo colocar: es <strong>ordenar para que otros puedan usar</strong>. Esa es una forma concreta de respeto por el usuario.</p>
+  <div class="capsule idea"><b>Mensaje inspirador</b>No necesitas saberlo todo hoy. Necesitas seguir preguntando, probando y corrigiendo. Eso es pensar como programador. Eso es <em>Bucle creativo</em>.</div>
+</section>
+
+<!-- ===================== PANEL DOCENTE ===================== -->
+<section id="docente">
+  <h2><span class="num">14</span> Panel docente</h2>
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="body">
+      <p><strong>Propósito:</strong> que el estudiante construya criterio de distribución, no solo memoria de controles.</p>
+      <p><strong>Estrategias:</strong> modelar el árbol de controles en pizarra antes de codificar; trabajar en parejas para el desafío integrador; promover la revisión entre pares.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Planificación</summary>
+    <div class="body">
+      <p><strong>Secuencia:</strong> activación (10 min) → diagnóstico (10 min) → contenido 7.1 a 7.5 (40 min) → laboratorio (20 min) → 7.6 a 7.9 (30 min) → desafío (40 min) → evaluación final (15 min) → cierre (10 min).</p>
+      <p><strong>Recursos:</strong> este recurso HTML, computadora o teléfono con navegador, cuaderno para el árbol de controles.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Evaluación</summary>
+    <div class="body">
+      <p>Rúbrica del Bloque 16 (comprensión 20 %, aplicación 30 %, resolución 20 %, creatividad 15 %, responsabilidad 15 %). Evidencias: árbol de controles, código, justificación, diario y evaluación final.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="body">
+      <p><strong>Mayor acompañamiento:</strong> partir del ejemplo del formulario (sección 7.5) y modificar solo una propiedad a la vez. <strong>Conectividad limitada:</strong> trabajar el laboratorio en papel y usar solo el diagnóstico y la evaluación final cuando haya conexión.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="body">
+      <p>Extensión: introducir <code>ListView</code> con 100 elementos para comparar rendimiento frente a <code>Column</code>. Conexión futura: llevar el árbol de controles a un diseño real en Flet y ejecutarlo en Android.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  menu.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}));
+
+/* ============ Barra de progreso de lectura ============ */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, {passive:true});
+
+/* ============ Diagnóstico inicial ============ */
+const diagnostico = [
+  {
+    q: "En una pantalla de inicio, el nombre de la aplicación debe tener mayor peso visual que la información complementaria. Eso se llama…",
+    opts: ["Jerarquía visual","Distribución horizontal","Punto de interrupción","Árbol de controles"],
+    correct: 0,
+    exp: "La jerarquía visual establece el orden de importancia de los elementos."
+  },
+  {
+    q: "Para colocar tres botones uno al lado del otro, ¿qué control usarías?",
+    opts: ["Column","Row","Stack","ListView"],
+    correct: 1,
+    exp: "Row organiza controles en una misma fila (horizontal)."
+  },
+  {
+    q: "¿Qué hace la propiedad expand en un Container dentro de un Row?",
+    opts: ["Le da un color de fondo","Lo oculta hasta que se pulsa","Le permite usar el espacio flexible disponible","Lo convierte en una lista"],
+    correct: 2,
+    exp: "expand permite que el control utilice el espacio flexible disponible dentro de su contenedor padre."
+  },
+  {
+    q: "En ResponsiveRow, ¿cuántas columnas virtuales hay por defecto?",
+    opts: ["6","8","10","12"],
+    correct: 3,
+    exp: "La cuadrícula virtual de ResponsiveRow utiliza 12 columnas por defecto."
+  }
+];
+
+const diagContainer = document.getElementById('diagnosticoQuiz');
+const diagResult = document.getElementById('diagnosticoResult');
+
+function renderDiagnostico(){
+  diagContainer.innerHTML = '';
+  diagnostico.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<h4>${i+1}. ${item.q}</h4>`;
+    item.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + i;
+      input.value = j;
+      input.addEventListener('change', () => {
+        if (j === item.correct) {
+          label.classList.add('correct');
+        } else {
+          label.classList.add('incorrect');
+        }
+        // Retroalimentación inmediata
+        let fb = div.querySelector('.feedback');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+          div.appendChild(fb);
+        }
+        fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+        fb.textContent = (j === item.correct ? '✔ Correcto. ' : '✘ Aún no. ') + item.exp;
+        // Bloquear el grupo
+        div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+        div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+        actualizarResultadoDiagnostico();
+      });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(opt));
+      div.appendChild(label);
+    });
+    diagContainer.appendChild(div);
+  });
+}
+function actualizarResultadoDiagnostico(){
+  const respondidas = diagnostico.filter((_, i) => {
+    const sel = document.querySelector(`input[name="diag${i}"]:checked`);
+    return sel !== null;
+  }).length;
+  if (respondidas === diagnostico.length) {
+    diagResult.className = 'feedback show good';
+    diagResult.innerHTML = '<strong>Diagnóstico completado.</strong> Este resultado no es una nota: es tu punto de partida. Si acertaste menos de lo esperado, no te preocupes: el contenido que sigue fue diseñado justamente para construir estas ideas paso a paso.';
+  } else {
+    diagResult.className = 'feedback show warn';
+    diagResult.textContent = 'Has respondido ' + respondidas + ' de ' + diagnostico.length + ' preguntas.';
+  }
+}
+renderDiagnostico();
+
+/* ============ Laboratorio: simulación estructural segura (sin eval) ============ */
+const labCode = document.getElementById('labCode');
+const labOutput = document.getElementById('labOutput');
+const labStatus = document.getElementById('labStatus');
+const CODIGO_INICIAL = labCode.value;
+
+function simularEstructura(codigo){
+  labOutput.innerHTML = '';
+  // Análisis textual seguro: detecta controles presentes sin ejecutar código.
+  const controles = ['Row','Column','Container','ResponsiveRow','Stack','ListView','GridView']
+    .filter(c => codigo.includes('ft.' + c));
+  if (controles.length === 0) {
+    labStatus.className = 'status err';
+    labStatus.textContent = 'No se detectaron controles ft.* en el código. Revisa tu texto.';
+    return;
+  }
+  // Extraer textos entre comillas para mostrar contenido aproximado
+  const textos = [...codigo.matchAll(/"([^"]+)"/g)].map(m => m[1]).filter(t => t.length < 40 && !t.includes('Col'));
+
+  // Construir una vista aproximada según los controles detectados
+  const wrapper = document.createElement('div');
+
+  if (codigo.includes('ResponsiveRow')) {
+    const rr = document.createElement('div');
+    rr.className = 'mock-row';
+    rr.style.borderColor = '#4dd4ac';
+    textos.slice(0,4).forEach((t,i) => {
+      const b = document.createElement('div');
+      b.className = 'mock-box accent';
+      b.style.flex = '1 1 30%';
+      b.textContent = t;
+      rr.appendChild(b);
+    });
+    if (rr.children.length === 0) rr.innerHTML = '<span class="muted">ResponsiveRow detectado (sin textos visibles)</span>';
+    wrapper.appendChild(rr);
+  } else if (codigo.includes('Row')) {
+    const row = document.createElement('div');
+    row.className = 'mock-row';
+    const rowTexts = textos.filter(t => !t.includes('Panel') && !t.includes('colegio')).slice(0,3);
+    if (rowTexts.length === 0) rowTexts.push('Elemento', 'Elemento');
+    rowTexts.forEach(t => {
+      const b = document.createElement('div');
+      b.className = 'mock-box blue';
+      b.textContent = t;
+      row.appendChild(b);
+    });
+    wrapper.appendChild(row);
+  } else if (codigo.includes('Column')) {
+    const col = document.createElement('div');
+    col.className = 'mock-col';
+    textos.slice(0,5).forEach(t => {
+      const b = document.createElement('div');
+      b.className = 'mock-box';
+      b.textContent = t;
+      col.appendChild(b);
+    });
+    wrapper.appendChild(col);
+  } else {
+    textos.slice(0,5).forEach(t => {
+      const b = document.createElement('div');
+      b.className = 'mock-box';
+      b.textContent = t;
+      wrapper.appendChild(b);
+    });
+  }
+
+  if (codigo.includes('Container')) {
+    const cont = document.createElement('div');
+    cont.style.border = '2px solid #2c3a55';
+    cont.style.borderRadius = '14px';
+    cont.style.padding = '14px';
+    cont.style.marginTop = '8px';
+    cont.appendChild(wrapper);
+    labOutput.appendChild(cont);
+  } else {
+    labOutput.appendChild(wrapper);
+  }
+
+  labStatus.className = 'status ok';
+  labStatus.textContent = 'Simulación estructural generada. Controles detectados: ' + controles.join(', ') + '. Recuerda: esta vista es aproximada y no ejecuta tu código.';
+}
+document.getElementById('btnSimular').addEventListener('click', () => simularEstructura(labCode.value));
+document.getElementById('btnRestaurar').addEventListener('click', () => {
+  labCode.value = CODIGO_INICIAL;
+  labOutput.innerHTML = '';
+  labStatus.textContent = '';
+  labStatus.className = 'status';
+});
+
+/* ============ Evaluación final: 5 preguntas ============ */
+const finalQuizData = [
+  {
+    q: "Observa este fragmento: un Container contiene un Column que a su vez contiene dos TextField y un Row con dos Button. ¿Cuál es el árbol de controles correcto?",
+    opts: [
+      "Column → Container → TextField, Row → Button",
+      "Container → Column → TextField, TextField, Row → Button, Button",
+      "Row → Container → Column → Button",
+      "Container → Row → Column → TextField"
+    ],
+    correct: 1,
+    exp: "El Container es el padre; dentro está el Column, que contiene los campos y el Row de botones. Leer el árbol correctamente es clave para depurar."
+  },
+  {
+    q: "Necesitas que tres tarjetas se vean una por fila en teléfono, dos en tableta y tres en escritorio. ¿Qué configuración de col es la más adecuada en ResponsiveRow?",
+    opts: [
+      "col=4 en todas",
+      "col={'xs':12,'md':6,'lg':4}",
+      "col={'xs':4,'md':12,'lg':6}",
+      "col={'xs':6,'md':4,'lg':12}"
+    ],
+    correct: 1,
+    exp: "En xs (teléfono) cada tarjeta ocupa 12 columnas (una por fila); en md, 6 (dos por fila); en lg, 4 (tres por fila)."
+  },
+  {
+    q: "Tienes 500 estudiantes para listar en una pantalla. ¿Qué control conviene usar y por qué?",
+    opts: [
+      "Column con 500 Text, porque es más simple",
+      "Row con wrap, porque distribuye horizontalmente",
+      "ListView o GridView, porque construyen controles bajo demanda y mejoran el rendimiento",
+      "Stack, porque superpone los elementos"
+    ],
+    correct: 2,
+    exp: "El documento recomienda ListView o GridView cuando se trabaja con cientos o miles de elementos, por su rendimiento."
+  },
+  {
+    q: "Un estudiante coloca un Stack para distribuir un formulario con cinco campos. ¿Qué evaluación harías de esa decisión?",
+    opts: [
+      "Es correcta, porque Stack organiza verticalmente",
+      "Es correcta, porque Stack es más moderno",
+      "Es discutible: Stack sirve para superponer; para distribuir convencionalmente conviene Column, Row o ResponsiveRow",
+      "Es incorrecta siempre; Stack solo se usa con imágenes"
+    ],
+    correct: 2,
+    exp: "El documento recomienda usar Stack solo cuando exista una necesidad real de superposición; para distribución convencional, Row, Column o ResponsiveRow."
+  },
+  {
+    q: "En el panel de la cooperativa del barrio, los botones se salen de la pantalla en el teléfono. ¿Cuál es la causa más probable según lo estudiado?",
+    opts: [
+      "Falta de colores con contraste",
+      "Uso de anchos fijos innecesarios o de un Row sin wrap/ResponsiveRow",
+      "Exceso de Container",
+      "Uso de ListView con expand=True"
+    ],
+    correct: 1,
+    exp: "El documento advierte evitar anchos fijos innecesarios y, en Row, usar wrap=True o ResponsiveRow para que los controles se adapten al ancho disponible."
+  }
+];
+
+const finalQuiz = document.getElementById('finalQuiz');
+const finalResult = document.getElementById('finalResult');
+const quizProgress = document.getElementById('quizProgress');
+const btnReiniciarQuiz = document.getElementById('btnReiniciarQuiz');
+
+let currentQ = 0;
+let score = 0;
+let answered = []; // estado por pregunta
+
+function renderFinalQuiz(){
+  finalQuiz.innerHTML = '';
+  finalResult.className = 'feedback';
+  finalResult.innerHTML = '';
+  btnReiniciarQuiz.style.display = 'none';
+  currentQ = 0;
+  score = 0;
+  answered = new Array(finalQuizData.length).fill(false);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  finalQuiz.innerHTML = '';
+  if (currentQ >= finalQuizData.length) {
+    mostrarResultadoFinal();
+    return;
+  }
+  quizProgress.textContent = `Pregunta ${currentQ+1} de ${finalQuizData.length}`;
+  const item = finalQuizData[currentQ];
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `<h4>${currentQ+1}. ${item.q}</h4>`;
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+
+  item.opts.forEach((opt, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'q' + currentQ;
+    input.value = j;
+
+    input.addEventListener('change', () => {
+      if (answered[currentQ]) return; // bloqueo tras responder
+      answered[currentQ] = true;
+      const correct = (j === item.correct);
+      if (correct) { label.classList.add('correct'); score++; }
+      else { label.classList.add('incorrect'); }
+      // Resaltar también la correcta si falló
+      if (!correct) {
+        div.querySelectorAll('.option').forEach((o, idx) => {
+          if (idx === item.correct) o.classList.add('correct');
+        });
+      }
+      // Bloquear todas las opciones de esta pregunta
+      div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+      div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+      fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = (correct ? '✔ ¡Correcto! ' : '✘ Revisa: ') + item.exp;
+      div.appendChild(fb);
+
+      // Botón avanzar
+      const btnAdv = document.createElement('button');
+      btnAdv.className = 'btn small';
+      btnAdv.style.marginTop = '10px';
+      btnAdv.textContent = (currentQ === finalQuizData.length - 1) ? 'Ver resultado final' : 'Siguiente pregunta ▸';
+      btnAdv.addEventListener('click', () => {
+        currentQ++;
+        renderQuestion();
+      });
+      div.appendChild(btnAdv);
+    });
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(opt));
+    div.appendChild(label);
+  });
+  finalQuiz.appendChild(div);
+}
+
+function mostrarResultadoFinal(){
+  quizProgress.textContent = 'Cuestionario finalizado';
+  finalResult.className = 'feedback show';
+  let msg = '', cls = 'good';
+  if (score === 5) { msg = '¡Excelente! Dominas los principios de distribución de Flet. Estás listo para diseñar interfaces completas.'; cls = 'good'; }
+  else if (score === 4) { msg = '¡Muy bien! Comprendiste casi todo. Revisa el concepto en el que fallaste y vuelve a intentarlo cuando quieras.'; cls = 'good'; }
+  else if (score === 3) { msg = 'Buen avance. Tienes las bases; repasa las secciones de ResponsiveRow y la tabla de uso recomendado de controles.'; cls = 'good'; }
+  else { msg = 'Estás en proceso. No te desanimes: vuelve al contenido, dibuja el árbol de controles en papel y repite el laboratorio. El error es parte del aprendizaje.'; cls = 'bad'; }
+  finalResult.className = 'feedback show ' + cls;
+  finalResult.innerHTML = `<strong>Resultado final: ${score} de ${finalQuizData.length}.</strong><br>${msg}`;
+  btnReiniciarQuiz.style.display = 'inline-flex';
+}
+
+btnReiniciarQuiz.addEventListener('click', () => {
+  renderFinalQuiz();
+});
+
+renderFinalQuiz();
+
+/* ============ Diario: guardar localmente (localStorage) ============ */
+const camposDiario = ['j1','j2','j3','j4'];
+// Cargar si existe
+try {
+  camposDiario.forEach(id => {
+    const saved = localStorage.getItem('bucle_diario_' + id);
+    if (saved) document.getElementById(id).value = saved;
+  });
+} catch(e){ /* localStorage no disponible */ }
+
+document.getElementById('btnGuardarDiario').addEventListener('click', () => {
+  const status = document.getElementById('diarioStatus');
+  try {
+    camposDiario.forEach(id => {
+      localStorage.setItem('bucle_diario_' + id, document.getElementById(id).value);
+    });
+    status.className = 'status ok';
+    status.textContent = 'Guardado en este dispositivo.';
+  } catch(e) {
+    status.className = 'status warn';
+    status.textContent = 'No se pudo guardar automáticamente en este navegador.';
+  }
+});
+</script>
+</body>
+</html>

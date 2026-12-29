@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Organización del entorno y administración de proyectos Flet</title>
+<style>
+:root{
+  --bg:#0e1420; --bg2:#131b2b; --surface:#1a2335; --surface2:#212c42;
+  --line:#2c3a55; --txt:#e8eef9; --muted:#9fb0c9;
+  --accent:#4dd4ac; --accent2:#5aa9f5; --accent3:#f5b95a; --danger:#f2726f;
+  --radius:16px; --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 20% -10%,#1b2a44 0%,var(--bg) 55%) fixed;
+  color:var(--txt);line-height:1.65;font-size:16px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 1em}
+a{color:var(--accent2)}
+code,pre{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+code{background:#0b1220;padding:.1em .4em;border-radius:6px;color:#9fe8cf;font-size:.92em}
+pre{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.88rem;color:#cfe3ff;line-height:1.55}
+pre code{background:none;padding:0;color:inherit}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+  background:rgba(14,20,32,.82);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand strong{font-size:1.15rem;letter-spacing:.3px;color:var(--accent)}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.spacer{flex:1}
+nav.menu{display:flex;gap:6px;flex-wrap:wrap}
+nav.menu a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:6px 10px;border-radius:999px;border:1px solid transparent}
+nav.menu a:hover,nav.menu a:focus{color:var(--txt);border-color:var(--line);background:var(--surface)}
+.burger{display:none;background:var(--surface);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:8px}
+  nav.menu.open{display:flex}
+  .burger{display:block}
+}
+#progressWrap{height:4px;background:#0a101b}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+
+/* Contenedor */
+main{max-width:1000px;margin:0 auto;padding:26px 18px 80px}
+section{background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;margin:0 0 26px;box-shadow:var(--shadow);scroll-margin-top:86px}
+section h2{font-size:1.45rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+section h2 .num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#062018;font-weight:800;font-size:.85rem;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+h3{font-size:1.08rem;color:var(--accent);margin-top:20px}
+h4{font-size:.98rem;color:var(--accent2);margin-top:16px}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+
+/* Hero */
+.hero{text-align:center;padding:46px 24px;
+  background:radial-gradient(600px 260px at 50% 0%,rgba(77,212,172,.16),transparent 70%),
+    linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%)}
+.hero .kicker{color:var(--accent);letter-spacing:2px;font-size:.78rem;text-transform:uppercase}
+.hero h1{font-size:2.1rem;margin:10px 0 6px}
+.hero h1 em{color:var(--accent2);font-style:normal}
+.hero .tag{font-size:1.05rem;color:var(--muted);max-width:620px;margin:0 auto 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:.95rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover,.btn:focus{transform:translateY(-2px);box-shadow:0 8px 22px rgba(77,212,172,.28);outline:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:8px 16px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Grids y tarjetas */
+.grid{display:grid;gap:14px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h4{margin-top:0}
+
+/* Cápsulas */
+.capsule{border-left:4px solid var(--accent);background:#152033;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:.94rem}
+.capsule b{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.capsule.idea{border-color:var(--accent)} .capsule.idea b{color:var(--accent)}
+.capsule.vida{border-color:var(--accent2)} .capsule.vida b{color:var(--accent2)}
+.capsule.ojo{border-color:var(--danger)} .capsule.ojo b{color:var(--danger)}
+.capsule.piensa{border-color:var(--accent3)} .capsule.piensa b{color:var(--accent3)}
+.capsule.digital{border-color:#a78bfa} .capsule.digital b{color:#a78bfa}
+.capsule.mental{border-color:#f472b6} .capsule.mental b{color:#f472b6}
+.capsule.reto{border-color:#34d399} .capsule.reto b{color:#34d399}
+
+/* Tablas */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--accent)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+/* Acordeones */
+details{background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--accent);transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 14px;border-top:1px solid var(--line)}
+
+/* Laboratorio */
+.lab{background:#0d1626;border:1px dashed var(--accent);border-radius:14px;padding:16px;margin:16px 0}
+.lab .lab-title{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.lab textarea{width:100%;min-height:150px;background:#08101c;color:#cfe3ff;border:1px solid var(--line);border-radius:10px;padding:12px;
+  font-family:"Cascadia Code",Consolas,monospace;font-size:.85rem;resize:vertical}
+.lab .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lab-output{margin-top:12px;background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:70px}
+.status{font-size:.82rem;margin-top:8px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--accent3)}
+.status.err{color:var(--danger)}
+
+/* Árbol de archivos */
+.tree{background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"Cascadia Code",Consolas,monospace;font-size:.82rem;color:#cfe3ff;line-height:1.65;white-space:pre;overflow-x:auto}
+.tree .file{color:#9fe8cf}
+.tree .folder{color:#5aa9f5;font-weight:700}
+.tree .comment{color:#6c7f9e;font-style:italic}
+
+/* Quiz */
+.quiz-q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.quiz-q h4{margin-top:0}
+.option{display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:all .15s;background:#152033}
+.option:hover{border-color:var(--accent2)}
+.option input{margin-right:10px}
+.option.correct{border-color:var(--accent);background:rgba(77,212,172,.15)}
+.option.incorrect{border-color:var(--danger);background:rgba(242,114,111,.15)}
+.option.locked{cursor:not-allowed;opacity:.85}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(77,212,172,.12);border:1px solid var(--accent);color:#b9f3de}
+.feedback.bad{background:rgba(242,114,111,.12);border:1px solid var(--danger);color:#ffc9c7}
+.feedback.warn{background:rgba(245,185,90,.12);border:1px solid var(--accent3);color:#f7dfae}
+.progress-pill{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+
+/* Rúbrica */
+.rubric td{font-size:.85rem}
+
+/* Diario */
+.journal textarea{width:100%;min-height:70px;background:#08101c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:.9rem;resize:vertical}
+.journal label{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--muted)}
+
+/* Footer */
+footer.foot{text-align:center;padding:30px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer.foot strong{color:var(--accent)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tagline{font-style:italic;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+</header>
+
+<main>
+
+<!-- ===================== PORTADA ===================== -->
+<section id="portada" class="hero">
+  <div class="kicker">Capítulo 3 · Flet · Bachillerato</div>
+  <h1>Organización del entorno<br><em>y administración de proyectos Flet</em></h1>
+  <p class="tag">Un buen programa no es el que tiene más líneas: es el que otra persona puede entender, ejecutar y ampliar sin perderse. Hoy vas a aprender a ordenar tu casa antes de invitar gente.</p>
+  <p class="tagline">“Aprender. Experimentar. Reflexionar. Crear.”</p>
+  <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+</section>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section id="objetivo">
+  <h2><span class="num">2</span> Objetivo de aprendizaje</h2>
+  <p>Comprender y aplicar los principios de organización del entorno y administración de proyectos Flet —estructura de carpetas, archivos de configuración, entornos virtuales, dependencias, modularización y administración de recursos— para crear, ejecutar, mantener y respaldar aplicaciones educativas, administrativas y turísticas orientadas a dispositivos Android desde Windows con Thonny, desarrollando pensamiento computacional, responsabilidad técnica y criterios de portabilidad y colaboración aplicables a proyectos reales del contexto ecuatoriano.</p>
+  <div class="capsule idea"><b>Idea clave</b>Ordenar no es un lujo: es lo que permite que tu proyecto sobreviva cuando lo retomes en tres semanas o lo herede otra persona.</div>
+</section>
+
+<!-- ===================== COMPETENCIA ===================== -->
+<section id="competencia">
+  <h2><span class="num">3</span> Competencia a desarrollar</h2>
+  <p>El estudiante organiza el entorno de trabajo y administra un proyecto Flet completo, creando la estructura de carpetas adecuada, configurando archivos de proyecto (<code>README.md</code>, <code>pyproject.toml</code>), gestionando entornos virtuales y dependencias, modularizando el código en pantallas, componentes, servicios y datos, y administrando recursos externos, con criterio de portabilidad, colaboración y responsabilidad técnica.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Saber</h4><p class="muted">Estructura de proyecto Flet, archivos principales, función de cada carpeta, entornos virtuales y dependencias.</p></div>
+    <div class="card"><h4>Saber hacer</h4><p class="muted">Crear proyectos con <code>flet create</code>, configurar Thonny, activar entornos virtuales, modularizar código e importar pantallas.</p></div>
+    <div class="card"><h4>Saber ser</h4><p class="muted">Orden, documentación, respeto por quien leerá tu código, responsabilidad con las dependencias y portabilidad.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ACTIVACIÓN ===================== -->
+<section id="activacion">
+  <h2><span class="num">4</span> Activación de conocimientos previos</h2>
+  <h3>La mochila del estudiante y la bodega de la casa</h3>
+  <p>Piensa en tu mochila en época de exámenes: cuadernos, libros, calculadora, borrador, computadora, cable de carga, uniforme de educación física, lonchera. Si todo va revuelto, tardas cinco minutos en encontrar el borrador y a veces pierdes el examen parcial dentro del bolsillo equivocado. Si tienes un estuche para los útiles, una carpeta para las hojas y un bolsillo para la lonchera, encuentras todo en segundos.</p>
+  <p>Lo mismo ocurre en la bodega de la casa: si los granos, las herramientas y las ollas están mezclados, cocinar se vuelve caos. Cuando cada cosa tiene su lugar, la cocina fluye.</p>
+  <div class="capsule vida"><b>En la vida real</b>El proyecto Flet es como tu mochila: cuando tiene pocas cosas, un solo bolsillo basta. Cuando crece (pantallas, imágenes, base de datos, fuentes), necesitas estuche, carpeta y bolsillo —o sea, carpetas y módulos—.</div>
+  <h3>Pregunta detonante</h3>
+  <p><strong>¿Qué pasaría si mañana tienes que compartir tu aplicación con un compañero y todo el código estuviera mezclado en un solo archivo con cien líneas de interfaz, veinte de lógica y diez de imágenes incrustadas?</strong></p>
+  <p class="muted">Escribe tu primera hipótesis antes de continuar. La revisaremos al llegar a la sección de modularización (3.6).</p>
+</section>
+
+<!-- ===================== DIAGNÓSTICO ===================== -->
+<section id="diagnostico">
+  <h2><span class="num">5</span> Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. No hay nota: solo queremos saber desde dónde partes.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="feedback"></div>
+</section>
+
+<!-- ===================== CONTENIDO ===================== -->
+<section id="contenido">
+  <h2><span class="num">6</span> Contenido y construcción del conocimiento</h2>
+
+  <h3>3.1 ¿Qué es un proyecto Flet?</h3>
+  <p>Un proyecto Flet es un <strong>conjunto organizado de archivos, carpetas, módulos y recursos</strong> que permiten desarrollar y ejecutar una aplicación. No está formado únicamente por el archivo Python que contiene la interfaz gráfica. También puede incluir:</p>
+  <ul>
+    <li>Archivos de configuración.</li>
+    <li>Módulos Python.</li>
+    <li>Imágenes e iconos.</li>
+    <li>Fuentes tipográficas.</li>
+    <li>Archivos de datos.</li>
+    <li>Bibliotecas externas.</li>
+    <li>Pruebas del funcionamiento.</li>
+    <li>Documentación del proyecto.</li>
+  </ul>
+  <p>Por ejemplo, una aplicación educativa puede necesitar una pantalla principal, un módulo para administrar estudiantes, otro para gestionar asignaturas, una base de datos y varias imágenes institucionales. En lugar de escribir todo en un único archivo, conviene distribuir el código y los recursos en carpetas independientes.</p>
+
+  <h4>3.1.1 Diferencia entre archivo, módulo y proyecto</h4>
+  <table>
+    <tr><th>Elemento</th><th>Descripción</th><th>Ejemplo</th></tr>
+    <tr><td>Archivo</td><td>Documento almacenado en el sistema.</td><td><code>main.py</code></td></tr>
+    <tr><td>Módulo</td><td>Archivo Python que contiene código reutilizable.</td><td><code>validaciones.py</code></td></tr>
+    <tr><td>Paquete</td><td>Conjunto organizado de módulos Python.</td><td><code>pantallas/</code></td></tr>
+    <tr><td>Proyecto</td><td>Conjunto completo de archivos y recursos de una aplicación.</td><td><code>AplicacionEducativa/</code></td></tr>
+  </table>
+  <div class="capsule idea"><b>Idea clave</b>Archivo es un documento. Módulo es un archivo Python con código reutilizable. Paquete es una carpeta con módulos. Proyecto es todo junto. Confundirlos es como confundir cuaderno, hoja y mochila.</div>
+
+  <h4>3.1.2 Importancia de organizar los proyectos</h4>
+  <ol>
+    <li><strong>Mantenimiento:</strong> facilita localizar y corregir errores.</li>
+    <li><strong>Reutilización:</strong> permite usar funciones y componentes en diferentes pantallas.</li>
+    <li><strong>Ampliación:</strong> facilita incorporar nuevas funcionalidades.</li>
+    <li><strong>Colaboración:</strong> ayuda a que varias personas comprendan el código.</li>
+    <li><strong>Portabilidad:</strong> permite trasladar el proyecto a otro equipo.</li>
+    <li><strong>Pruebas:</strong> facilita verificar el funcionamiento de cada componente.</li>
+    <li><strong>Distribución:</strong> prepara la aplicación para su posterior empaquetado.</li>
+  </ol>
+
+  <h3>3.2 Estructura general de un proyecto Flet</h3>
+  <p>Flet dispone de <strong>Flet CLI</strong>, una herramienta que permite crear proyectos con plantillas predefinidas. El comando <code>flet create</code> genera una estructura inicial con archivos y carpetas como punto de partida.</p>
+  <div class="tree"><span class="folder">MiAplicacion/</span>
+├── <span class="file">README.md</span>
+├── <span class="file">pyproject.toml</span>
+├── <span class="folder">src/</span>
+│   ├── <span class="file">main.py</span>
+│   └── <span class="folder">assets/</span>
+│       ├── <span class="file">icon.png</span>
+│       ├── <span class="file">logo.png</span>
+│       └── <span class="file">imagen_inicio.png</span>
+└── <span class="folder">tests/</span>
+    └── <span class="file">test_main.py</span></div>
+  <p>Esta estructura corresponde al modelo de proyecto documentado por Flet. A medida que la aplicación crece, se pueden incorporar nuevos módulos y carpetas.</p>
+
+  <h4>3.2.1 Carpeta principal del proyecto</h4>
+  <p>La carpeta principal contiene todos los elementos relacionados con la aplicación, por ejemplo <code>AplicacionTuristica/</code>. Es recomendable utilizar nombres descriptivos, <strong>sin espacios, tildes ni caracteres especiales</strong>.</p>
+  <div class="grid g2">
+    <div class="card"><h4>✔ Nombres adecuados</h4><p class="muted"><code>AplicacionTuristica</code><br><code>SistemaEducativo</code><br><code>AgendaPersonal</code><br><code>GestionEstudiantes</code></p></div>
+    <div class="card"><h4>✘ Nombres a evitar</h4><p class="muted"><code>Mi Aplicación</code><br><code>Proyecto Final 2026</code><br><code>Aplicación de Turismo</code></p></div>
+  </div>
+  <p>Los nombres simples reducen posibles inconvenientes al utilizar terminales, herramientas de desarrollo y sistemas de empaquetado.</p>
+
+  <h4>3.2.2 Archivo README.md</h4>
+  <p>Contiene la documentación inicial del proyecto: nombre de la aplicación, descripción general, objetivos, funcionalidades principales, requisitos de instalación, instrucciones para ejecutar el programa e información sobre los desarrolladores.</p>
+  <pre><code># Aplicación Educativa
+
+Sistema desarrollado con Python y Flet.
+
+## Descripción
+Aplicación destinada a organizar información académica y facilitar actividades educativas.
+
+## Tecnologías
+- Python
+- Flet
+- SQLite
+
+## Ejecución
+Desde la carpeta principal:
+
+    flet run</code></pre>
+  <p>Este archivo permite que otra persona comprenda rápidamente la finalidad y los requisitos del proyecto.</p>
+
+  <h4>3.2.3 Archivo pyproject.toml</h4>
+  <p>Contiene información de configuración del proyecto y sus dependencias. Es importante porque las herramientas de Flet pueden utilizarlo durante la ejecución y el empaquetado.</p>
+  <pre><code>[project]
+name = "mi-aplicacion"
+version = "1.0.0"
+description = "Aplicación desarrollada con Flet"
+requires-python = ">=3.11"
+dependencies = [
+  "flet"
+]
+
+[tool.flet]
+org = "com.ejemplo"
+product = "Mi Aplicacion"
+company = "Desarrollador"</code></pre>
+  <table>
+    <tr><th>Elemento</th><th>Función</th></tr>
+    <tr><td>name</td><td>Nombre técnico del proyecto.</td></tr>
+    <tr><td>version</td><td>Versión de la aplicación.</td></tr>
+    <tr><td>description</td><td>Descripción del proyecto.</td></tr>
+    <tr><td>requires-python</td><td>Versiones de Python compatibles.</td></tr>
+    <tr><td>dependencies</td><td>Bibliotecas necesarias.</td></tr>
+    <tr><td>org</td><td>Identificador de la organización.</td></tr>
+    <tr><td>product</td><td>Nombre del producto.</td></tr>
+    <tr><td>company</td><td>Nombre de la empresa o entidad desarrolladora.</td></tr>
+  </table>
+  <div class="capsule ojo"><b>Ojo con esto</b>No copies una configuración antigua sin comprobar su compatibilidad con la versión instalada de Flet. La versión de Python declarada debe ser compatible con Flet y con las dependencias.</div>
+
+  <h4>3.2.4 Carpeta src</h4>
+  <p>Contiene el código fuente de la aplicación. En ella se encuentra normalmente <code>main.py</code>, y se pueden incorporar módulos y paquetes para separar funcionalidades:</p>
+  <div class="tree"><span class="folder">src/</span>
+├── <span class="file">main.py</span>
+├── <span class="folder">pantallas/</span>
+│   ├── <span class="file">inicio.py</span>
+│   ├── <span class="file">estudiantes.py</span>
+│   └── <span class="file">configuracion.py</span>
+├── <span class="folder">componentes/</span>
+│   ├── <span class="file">encabezado.py</span>
+│   └── <span class="file">menu.py</span>
+└── <span class="folder">servicios/</span>
+    └── <span class="file">validaciones.py</span></div>
+  <p>Esta distribución permite separar la interfaz, los componentes reutilizables y la lógica de la aplicación.</p>
+
+  <h4>3.2.5 Carpeta assets</h4>
+  <p>Almacena recursos estáticos: imágenes, logotipos, iconos, fuentes tipográficas, archivos de sonido y otros recursos gráficos.</p>
+  <div class="tree"><span class="folder">assets/</span>
+├── <span class="folder">imagenes/</span>
+│   ├── <span class="file">logo.png</span>
+│   ├── <span class="file">estudiante.png</span>
+│   └── <span class="file">fondo.jpg</span>
+├── <span class="folder">iconos/</span>
+│   ├── <span class="file">inicio.png</span>
+│   └── <span class="file">usuario.png</span>
+└── <span class="folder">fuentes/</span>
+    └── <span class="file">fuente.ttf</span></div>
+  <p>Para mostrar una imagen almacenada en la carpeta de recursos se puede usar un control <code>Image</code>:</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Uso de imágenes"
+
+    imagen = ft.Image(
+        src="imagenes/logo.png",
+        width=180,
+        height=180,
+        fit=ft.BoxFit.CONTAIN
+    )
+
+    page.add(
+        ft.Text("Recursos de la aplicación"),
+        imagen
+    )
+
+ft.run(main, assets_dir="src/assets")</code></pre>
+  <p>La ruta utilizada en <code>src</code> es relativa a la carpeta de recursos. Es importante mantener las rutas coherentes y comprobar que los archivos existan.</p>
+  <div class="capsule vida"><b>En la vida real</b>Si tu carpeta <code>assets</code> está en <code>src/assets</code> y en el código escribes <code>"logo.png"</code>, Flet buscará <code>src/assets/logo.png</code>, no <code>src/assets/imagenes/logo.png</code>. La ruta es una dirección exacta, no una aproximación.</div>
+
+  <h4>3.2.6 Carpeta tests</h4>
+  <p>Contiene archivos destinados a comprobar el funcionamiento del programa:</p>
+  <div class="tree"><span class="folder">tests/</span>
+├── <span class="file">test_main.py</span>
+├── <span class="file">test_validaciones.py</span>
+└── <span class="file">test_calculos.py</span></div>
+  <p>Las pruebas permiten verificar que las funciones produzcan resultados correctos y que los cambios no introduzcan errores. En capítulos posteriores se estudiarán técnicas de prueba más específicas.</p>
+
+  <h3>3.3 Creación de un proyecto Flet en Windows</h3>
+  <p>En este libro se utiliza <strong>Thonny</strong> como editor y la <strong>terminal de Windows</strong> para comandos.</p>
+
+  <h4>3.3.1 Crear la carpeta del proyecto</h4>
+  <pre><code>C:\ProyectosFlet\
+C:\ProyectosFlet\MiPrimeraApp\</code></pre>
+  <p>Se recomienda mantener todos los proyectos de aprendizaje en una carpeta común.</p>
+
+  <h4>3.3.2 Abrir la terminal de Windows</h4>
+  <p>Se puede usar Símbolo del sistema (CMD), Windows PowerShell o la Terminal integrada de Windows. Para abrir PowerShell: presionar la tecla Windows, escribir <code>PowerShell</code> y abrir Windows PowerShell. Luego ingresar a la carpeta de proyectos:</p>
+  <pre><code>cd C:\ProyectosFlet</code></pre>
+
+  <h4>3.3.3 Crear el proyecto mediante Flet CLI</h4>
+  <pre><code>flet create MiPrimeraApp
+cd MiPrimeraApp</code></pre>
+  <p>La estructura generada puede variar según la versión de Flet y la plantilla utilizada. Es necesario revisar los archivos creados antes de comenzar a programar. Si el comando <code>flet</code> no está disponible, se debe comprobar la instalación de Flet CLI y revisar la configuración del entorno.</p>
+
+  <h4>3.3.4 Comprobar la estructura</h4>
+  <pre><code>tree /F</code></pre>
+  <p>Este comando muestra las carpetas y archivos existentes y permite verificar que se hayan generado los elementos principales del proyecto.</p>
+
+  <h3>3.4 Administración de proyectos desde Thonny</h3>
+  <p>Thonny es un IDE que permite escribir, ejecutar y depurar programas Python. En este libro se utiliza para editar los archivos del proyecto Flet.</p>
+
+  <h4>3.4.1 Abrir un proyecto en Thonny</h4>
+  <ol>
+    <li>Iniciar Thonny.</li>
+    <li>Seleccionar Archivo → Abrir.</li>
+    <li>Localizar la carpeta del proyecto.</li>
+    <li>Ingresar a la carpeta <code>src</code>.</li>
+    <li>Seleccionar el archivo <code>main.py</code>.</li>
+    <li>Abrirlo para visualizar y editar su contenido.</li>
+  </ol>
+  <p>Es recomendable mantener abierta la carpeta principal del proyecto en el administrador de archivos de Windows para localizar fácilmente los demás módulos.</p>
+
+  <h4>3.4.2 Configurar el intérprete de Python</h4>
+  <p>Thonny debe usar el mismo entorno de Python donde está instalada la biblioteca Flet. Para comprobar el intérprete:</p>
+  <ol>
+    <li>Abrir Thonny.</li>
+    <li>Ingresar a Herramientas → Opciones.</li>
+    <li>Seleccionar la sección Intérprete.</li>
+    <li>Comprobar el intérprete seleccionado.</li>
+    <li>Verificar que corresponda al entorno donde está instalado Flet.</li>
+  </ol>
+  <p>Si el proyecto usa un entorno virtual, se debe configurar Thonny con el ejecutable Python de ese entorno. Por ejemplo:</p>
+  <pre><code>C:\ProyectosFlet\MiPrimeraApp\.venv\Scripts\python.exe</code></pre>
+
+  <h4>3.4.3 Ejecutar un archivo desde Thonny</h4>
+  <p>Con el intérprete configurado, se abre <code>main.py</code> y se usa el botón Ejecutar o la tecla F5. Para una aplicación Flet, el archivo principal debe iniciar la aplicación mediante <code>ft.run()</code>:</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Mi primera aplicación"
+    page.add(
+        ft.Text("Proyecto Flet organizado", size=24)
+    )
+
+ft.run(main)</code></pre>
+  <p>Si la aplicación no inicia, se debe revisar la consola de Thonny para identificar errores de importación, instalación o configuración.</p>
+  <div class="capsule ojo"><b>Ojo con esto</b>Ejecutar un archivo desde Thonny y ejecutar un proyecto mediante Flet CLI son procedimientos relacionados, pero <strong>no idénticos</strong>. Para usar funciones específicas de la CLI —como recarga automática o ejecución dirigida a Android— se recomienda utilizar la terminal.</div>
+
+  <h3>3.5 Entornos virtuales y dependencias</h3>
+  <p>Un proyecto puede necesitar bibliotecas adicionales: Flet para la interfaz, Pillow para procesar imágenes, Requests para solicitudes HTTP, bibliotecas de acceso a bases de datos. Para evitar conflictos entre proyectos, es recomendable utilizar entornos virtuales.</p>
+
+  <h4>3.5.1 ¿Qué es un entorno virtual?</h4>
+  <p>Un entorno virtual es un <strong>espacio independiente</strong> que contiene un intérprete Python y las bibliotecas instaladas para un proyecto. Cada proyecto puede usar versiones diferentes de bibliotecas sin modificar las dependencias de los demás.</p>
+  <div class="tree"><span class="folder">MiPrimeraApp/</span>
+├── <span class="folder">.venv/</span>
+├── <span class="file">pyproject.toml</span>
+└── <span class="folder">src/</span>
+    └── <span class="file">main.py</span></div>
+  <p>La carpeta <code>.venv</code> almacena el entorno virtual. <strong>No se recomienda copiar esta carpeta entre equipos ni incorporarla a un repositorio de código</strong>. Se debe poder reconstruir a partir de la configuración de dependencias.</p>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Un proyecto bien hecho no se copia: se reconstruye. Como una receta: llevas los ingredientes anotados, no la olla cocinada.</div>
+
+  <h4>3.5.2 Crear un entorno virtual</h4>
+  <p>Desde PowerShell, ingresar a la carpeta del proyecto y ejecutar:</p>
+  <pre><code>cd C:\ProyectosFlet\MiPrimeraApp
+python -m venv .venv
+.venv\Scripts\Activate.ps1</code></pre>
+  <p>Si se utiliza CMD, el comando de activación es:</p>
+  <pre><code>.venv\Scripts\activate.bat</code></pre>
+  <p>Después de activar el entorno, instalar Flet y comprobar la instalación:</p>
+  <pre><code>python -m pip install flet
+python -m pip show flet</code></pre>
+  <p>La instalación de la biblioteca Flet y la disponibilidad de Flet CLI pueden gestionarse por separado. Si se van a usar comandos de creación, ejecución y empaquetado, comprobar también la instalación de las herramientas de línea de comandos correspondientes.</p>
+
+  <h4>3.5.3 Instalar bibliotecas adicionales</h4>
+  <pre><code>python -m pip install nombre_biblioteca
+python -m pip install pillow
+python -m pip install pillow requests</code></pre>
+  <p>Es recomendable instalar únicamente las bibliotecas que el proyecto necesita.</p>
+
+  <h4>3.5.4 Registrar las dependencias</h4>
+  <p>Las dependencias deben quedar registradas en <code>pyproject.toml</code>:</p>
+  <pre><code>[project]
+name = "mi-primera-app"
+version = "1.0.0"
+description = "Proyecto de aprendizaje con Flet"
+requires-python = ">=3.11"
+dependencies = [
+  "flet",
+  "pillow"
+]</code></pre>
+  <p>También es posible trabajar con <code>requirements.txt</code> en proyectos compatibles, pero no conviene mantener dos listas contradictorias de dependencias. La documentación actual de Flet establece las reglas de prioridad que se aplican durante el empaquetado.</p>
+  <div class="capsule digital"><b>Conexión digital</b>Los entornos virtuales son el estándar en la industria: los usan desde pequeños proyectos hasta grandes aplicaciones web y móviles. Aprenderlo ahora te ahorra dolores de cabeza cuando llegues a proyectos colaborativos.</div>
+
+  <h3>3.6 Organización del código en módulos y paquetes</h3>
+  <p>Cuando una aplicación crece, conviene dividir el código en diferentes archivos. Esta práctica se conoce como <strong>modularización</strong>. Un módulo permite agrupar funciones, clases y variables relacionadas con una tarea determinada.</p>
+  <div class="tree"><span class="folder">src/</span>
+├── <span class="file">main.py</span>
+├── <span class="folder">pantallas/</span>
+│   ├── <span class="file">inicio.py</span>
+│   ├── <span class="file">estudiantes.py</span>
+│   └── <span class="file">asignaturas.py</span>
+├── <span class="folder">componentes/</span>
+│   ├── <span class="file">encabezado.py</span>
+│   ├── <span class="file">menu_lateral.py</span>
+│   └── <span class="file">tarjetas.py</span>
+├── <span class="folder">servicios/</span>
+│   ├── <span class="file">validaciones.py</span>
+│   └── <span class="file">calculos.py</span>
+└── <span class="folder">datos/</span>
+    └── <span class="file">configuracion.py</span></div>
+  <table>
+    <tr><th>Carpeta</th><th>Responsabilidad</th></tr>
+    <tr><td>pantallas</td><td>Contiene las diferentes vistas de la aplicación.</td></tr>
+    <tr><td>componentes</td><td>Agrupa elementos gráficos reutilizables.</td></tr>
+    <tr><td>servicios</td><td>Contiene funciones para procesar información.</td></tr>
+    <tr><td>datos</td><td>Almacena configuraciones y elementos relacionados con los datos.</td></tr>
+  </table>
+
+  <h4>3.6.1 Crear una pantalla independiente</h4>
+  <p>Dentro de <code>pantallas</code>, crear el archivo <code>inicio.py</code>:</p>
+  <pre><code>import flet as ft
+
+def crear_pantalla_inicio():
+    return ft.Column(
+        controls=[
+            ft.Text(
+                "Bienvenido a la aplicación",
+                size=25,
+                weight=ft.FontWeight.BOLD
+            ),
+            ft.Text("Sistema desarrollado con Python y Flet")
+        ],
+        spacing=15
+    )</code></pre>
+  <p>La función <code>crear_pantalla_inicio()</code> devuelve un componente gráfico que puede utilizarse desde otro archivo.</p>
+
+  <h4>3.6.2 Importar el módulo en main.py</h4>
+  <pre><code>import flet as ft
+from pantallas.inicio import crear_pantalla_inicio
+
+def main(page: ft.Page):
+    page.title = "Aplicación modular"
+    page.add(
+        crear_pantalla_inicio()
+    )
+
+ft.run(main)</code></pre>
+  <p>De esta manera, <code>main.py</code> no necesita contener todo el código de la pantalla.</p>
+
+  <h4>3.6.3 Crear paquetes Python</h4>
+  <p>Una carpeta que agrupa módulos relacionados puede organizarse como paquete Python:</p>
+  <div class="tree"><span class="folder">pantallas/</span>
+├── <span class="file">__init__.py</span>
+├── <span class="file">inicio.py</span>
+├── <span class="file">estudiantes.py</span>
+└── <span class="file">asignaturas.py</span></div>
+  <p>El archivo <code>__init__.py</code> permite definir la estructura del paquete y puede usarse para facilitar determinadas importaciones. En proyectos modernos de Python existen paquetes que funcionan sin este archivo en determinadas condiciones; sin embargo, usarlo en los ejemplos iniciales ayuda a comprender la organización tradicional de los paquetes.</p>
+  <div class="capsule reto"><b>Reto rápido</b>Vuelve a tu hipótesis de la activación. Ahora ya sabes que <code>main.py</code> puede quedar limpio importando funciones desde <code>pantallas</code>, <code>componentes</code>, <code>servicios</code> y <code>datos</code>. ¿Tu hipótesis contemplaba esa separación?</div>
+
+  <h3>3.7 Administración de recursos externos</h3>
+  <p>Una aplicación no utiliza solamente código Python. También puede necesitar imágenes, documentos, sonidos y otros archivos. Estos recursos deben almacenarse de manera organizada.</p>
+  <h4>3.7.1 Recursos gráficos</h4>
+  <div class="tree"><span class="folder">src/</span>
+├── <span class="file">main.py</span>
+└── <span class="folder">assets/</span></div>
+  <p class="muted"><em>(El documento fuente se interrumpe aquí. No se ha inventado contenido adicional para las secciones siguientes.)</em></p>
+
+  <h3>Actividades de análisis</h3>
+  <details>
+    <summary>1. Observa y clasifica</summary>
+    <div class="body"><p>Elige tres aplicaciones de tu teléfono. Para cada una responde: ¿cuántas pantallas crees que tiene? ¿Qué carpetas tendría internamente un proyecto que las construyera? ¿Necesitaría <code>assets</code>? ¿Por qué?</p></div>
+  </details>
+  <details>
+    <summary>2. Depura la estructura</summary>
+    <div class="body"><p>Un compañero creó esta estructura:</p>
+    <div class="tree"><span class="folder">Mi Aplicación Final 2026/</span>
+├── <span class="file">main.py</span>
+├── <span class="file">logo.png</span>
+└── <span class="file">README.txt</span></div>
+    <p>Señala al menos tres problemas y propón una estructura corregida según el capítulo.</p></div>
+  </details>
+  <details>
+    <summary>3. Reflexión metacognitiva</summary>
+    <div class="body"><p>¿Cuál de los conceptos te resultó más difícil: diferencias entre archivo/módulo/paquete/proyecto, entornos virtuales, o modularización? ¿Por qué crees que fue así?</p></div>
+  </details>
+</section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<section id="laboratorio">
+  <h2><span class="num">7</span> Laboratorio práctico</h2>
+  <h3>Objetivo</h3>
+  <p>Construir y validar mentalmente la estructura de un proyecto Flet para una aplicación educativa, comprobando que las carpetas, archivos de configuración y dependencias respondan a los criterios de organización del capítulo.</p>
+  <h3>Contextualización</h3>
+  <p>La Unidad Educativa “José Mejía Lequerica” de Quito quiere una aplicación Flet para gestionar estudiantes, asignaturas y calificaciones. El rector pide que el proyecto pueda ser entregado a otro docente en cualquier momento y que él pueda ejecutarlo en su computadora sin problemas.</p>
+  <h3>Recursos</h3>
+  <p class="muted">Este laboratorio es una simulación estructural segura: el sistema analiza los nombres de archivos y carpetas que propongas y verifica si cumplen los criterios del capítulo. No ejecuta código del estudiante.</p>
+
+  <div class="lab" id="lab1">
+    <div class="lab-title">Laboratorio · Planificador de estructura de proyecto Flet</div>
+    <p class="muted">Escribe la estructura del proyecto con formato de árbol (una carpeta por línea terminada en <code>/</code>, un archivo por línea sin <code>/</code>). El sistema verificará que tenga los elementos mínimos del capítulo.</p>
+    <textarea id="labCode" aria-label="Estructura del proyecto Flet" style="min-height:260px">MiAplicacion/
+├── README.md
+├── pyproject.toml
+├── src/
+│   ├── main.py
+│   ├── pantallas/
+│   │   ├── inicio.py
+│   │   └── estudiantes.py
+│   ├── componentes/
+│   │   └── encabezado.py
+│   ├── servicios/
+│   │   └── validaciones.py
+│   └── assets/
+│       └── imagenes/
+│           └── logo.png
+└── tests/
+    └── test_main.py</textarea>
+    <div class="controls">
+      <button class="btn small" id="btnSimular">Validar estructura</button>
+      <button class="btn small ghost" id="btnRestaurar">Restaurar ejemplo</button>
+    </div>
+    <div class="lab-output" id="labOutput" aria-live="polite"></div>
+    <div class="status" id="labStatus"></div>
+  </div>
+
+  <h3>Procedimiento sugerido</h3>
+  <ol>
+    <li>Valida la estructura inicial y observa qué elementos detecta el sistema.</li>
+    <li>Elimina <code>README.md</code> y valida de nuevo: ¿qué falta?</li>
+    <li>Cambia el nombre de la carpeta principal a <code>Mi Aplicación Final 2026/</code> y valida: ¿qué problema detecta el sistema?</li>
+    <li>Añade una carpeta <code>datos/</code> con <code>configuracion.py</code> y valida.</li>
+    <li>Responde: ¿por qué el capítulo insiste en nombres sin espacios ni tildes?</li>
+  </ol>
+  <div class="capsule piensa"><b>Piensa un momento</b>La validación no ejecuta Flet ni crea archivos reales: te ayuda a pensar la organización. Cuando pases a la terminal, ya tendrás la estructura decidida.</div>
+  <h3>Análisis de resultados</h3>
+  <p>¿Qué elementos mínimos detectó el sistema? ¿Cumple tu estructura los siete beneficios de organizar proyectos? ¿Qué pasaría con la portabilidad si olvidas registrar las dependencias en <code>pyproject.toml</code>? Anota tus respuestas en el diario de aprendizaje.</p>
+</section>
+
+<!-- ===================== DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio">
+  <h2><span class="num">8</span> Desafío integrador</h2>
+  <h3>Nombre</h3>
+  <p><strong>“Proyecto Flet listo para entregar”</strong></p>
+  <h3>Problema</h3>
+  <p>Tu emprendimiento familiar quiere digitalizar su atención al cliente. El técnico que contratarían para ampliar la aplicación más adelante pide que el proyecto “esté ordenado, con documentación y con dependencias claras”. Te corresponde preparar el proyecto.</p>
+  <h3>Objetivo</h3>
+  <p>Estructurar, documentar y configurar un proyecto Flet completo aplicando los criterios del capítulo: carpeta principal, README, <code>pyproject.toml</code>, <code>src</code>, <code>assets</code>, <code>tests</code>, modularización en pantallas/componentes/servicios/datos, y registro de dependencias.</p>
+  <h3>Producto esperado</h3>
+  <ul>
+    <li>Un árbol de carpetas del proyecto (en papel o digital) que cumpla los criterios del capítulo.</li>
+    <li>Un <code>README.md</code> completo con nombre, descripción, objetivos, funcionalidades, requisitos e instrucciones de ejecución.</li>
+    <li>Un <code>pyproject.toml</code> con al menos <code>name</code>, <code>version</code>, <code>requires-python</code>, <code>dependencies</code> y el bloque <code>[tool.flet]</code>.</li>
+    <li>Un ejemplo funcional de una pantalla en <code>pantallas/inicio.py</code> importada desde <code>main.py</code>.</li>
+    <li>Justificación escrita (máx. 150 palabras) de tus decisiones de organización.</li>
+  </ul>
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Elige el nombre de la carpeta principal sin espacios ni tildes.</li>
+    <li>Diseña el árbol de carpetas con las responsabilidades de cada una.</li>
+    <li>Redacta el <code>README.md</code> con los elementos indicados en el capítulo.</li>
+    <li>Declara las dependencias reales que tu aplicación necesita.</li>
+    <li>Escribe la pantalla de inicio como módulo independiente e impórtala desde <code>main.py</code>.</li>
+    <li>Dibuja dónde irían las imágenes del emprendimiento dentro de <code>assets</code>.</li>
+    <li>Explica por qué no copiarías la carpeta <code>.venv</code> al entregar el proyecto.</li>
+  </ol>
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Carpeta principal con nombre descriptivo sin espacios ni caracteres especiales.</li>
+    <li><code>README.md</code> y <code>pyproject.toml</code> completos.</li>
+    <li>Carpetas <code>src</code>, <code>assets</code> y <code>tests</code>.</li>
+    <li>Al menos una pantalla y un componente modularizados.</li>
+    <li>Dependencias registradas en <code>pyproject.toml</code>.</li>
+  </ul>
+  <h3>Evidencias</h3>
+  <ul>
+    <li>Árbol de carpetas.</li>
+    <li><code>README.md</code> redactado.</li>
+    <li><code>pyproject.toml</code> redactado.</li>
+    <li>Código modular con importación desde <code>main.py</code>.</li>
+    <li>Justificación y reflexión metacognitiva en el diario.</li>
+  </ul>
+  <h3>Criterios de evaluación</h3>
+  <p>Rúbrica del Bloque 16: comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+  <h3>Preguntas de reflexión</h3>
+  <ul>
+    <li>¿Por qué elegiste ese nombre para la carpeta principal?</li>
+    <li>¿Cómo comprobaste que tu estructura cumple los siete beneficios del capítulo?</li>
+    <li>¿Qué cambiarías si tu aplicación creciera al doble de pantallas?</li>
+    <li>¿Qué error de organización detectaste al revisar tu árbol?</li>
+  </ul>
+  <div class="capsule mental"><b>Mentalidad de programador</b>El mejor proyecto no es el más grande: es el que se entiende rápido. Ordenar hoy es respetar a quien programe mañana. Y ese alguien puede ser tú mismo en tres meses.</div>
+</section>
+
+<!-- ===================== EVALUACIÓN FINAL ===================== -->
+<section id="evaluacion">
+  <h2><span class="num">9</span> Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. No podrás avanzar sin responder. Al final verás tu resultado e interpretación.</p>
+  <div class="progress-pill" id="quizProgress">Pregunta 1 de 5</div>
+  <div id="finalQuiz"></div>
+  <div id="finalResult" class="feedback"></div>
+  <div class="controls" style="margin-top:12px">
+    <button class="btn small ghost" id="btnReiniciarQuiz" style="display:none">Reiniciar cuestionario</button>
+  </div>
+</section>
+
+<!-- ===================== RÚBRICA ===================== -->
+<section id="rubrica">
+  <h2><span class="num">10</span> Rúbrica de evaluación por competencias</h2>
+  <table class="rubric">
+    <tr>
+      <th>Criterio (peso)</th>
+      <th>Excelente</th>
+      <th>Satisfactorio</th>
+      <th>En proceso</th>
+      <th>Inicial</th>
+    </tr>
+    <tr>
+      <td><strong>Comprensión conceptual</strong> (20 %)</td>
+      <td>Explica con precisión la diferencia entre archivo, módulo, paquete y proyecto, y el propósito de cada carpeta.</td>
+      <td>Explica correctamente la mayoría de los conceptos.</td>
+      <td>Confunde algunos conceptos o los describe superficialmente.</td>
+      <td>No identifica los conceptos básicos.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplicación técnica</strong> (30 %)</td>
+      <td>Estructura el proyecto con todos los elementos mínimos, configura <code>pyproject.toml</code> y modulariza correctamente.</td>
+      <td>Estructura completa con errores menores.</td>
+      <td>Estructura parcial o con carpetas mal nombradas.</td>
+      <td>No logra estructurar el proyecto.</td>
+    </tr>
+    <tr>
+      <td><strong>Resolución de problemas</strong> (20 %)</td>
+      <td>Detecta y corrige problemas de nombres, rutas o dependencias con criterio propio.</td>
+      <td>Corrige problemas con pistas del docente.</td>
+      <td>Reconoce problemas pero no logra corregirlos.</td>
+      <td>No identifica problemas de organización.</td>
+    </tr>
+    <tr>
+      <td><strong>Creatividad e innovación</strong> (15 %)</td>
+      <td>Propone una organización adaptada al contexto real del emprendimiento o institución.</td>
+      <td>Propone una organización adecuada pero poco adaptada.</td>
+      <td>Reutiliza estructuras de ejemplos sin adaptar.</td>
+      <td>No propone organización propia.</td>
+    </tr>
+    <tr>
+      <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+      <td>Entrega evidencias completas, README claro, código comentado y reflexión profunda.</td>
+      <td>Entrega evidencias completas con reflexión básica.</td>
+      <td>Evidencias incompletas o reflexión superficial.</td>
+      <td>No presenta evidencias.</td>
+    </tr>
+  </table>
+  <p class="muted">La rúbrica orienta la mejora: identifica en qué nivel estás y qué paso concreto puedes dar para avanzar.</p>
+</section>
+
+<!-- ===================== DIARIO ===================== -->
+<section id="diario" class="journal">
+  <h2><span class="num">11</span> Diario de aprendizaje</h2>
+  <p class="muted">Espacio voluntario de reflexión. Tus respuestas permanecen en tu dispositivo y no se envían a ningún servidor.</p>
+  <label for="j1">¿Qué aprendí hoy sobre organización de proyectos Flet?</label>
+  <textarea id="j1" placeholder="Escribe tu reflexión..."></textarea>
+  <label for="j2">¿Qué fue lo más difícil de entender?</label>
+  <textarea id="j2"></textarea>
+  <label for="j3">¿Qué error cometí y cómo lo solucioné?</label>
+  <textarea id="j3"></textarea>
+  <label for="j4">¿Cómo aplicaría esta organización en un proyecto real?</label>
+  <textarea id="j4"></textarea>
+  <button class="btn small ghost" id="btnGuardarDiario" style="margin-top:12px">Guardar en mi dispositivo</button>
+  <span id="diarioStatus" class="status ok" style="margin-left:10px"></span>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section id="cierre">
+  <h2><span class="num">12</span> Cierre pedagógico</h2>
+  <h3>Síntesis conceptual</h3>
+  <p>Un proyecto Flet se organiza como un <strong>árbol de archivos y carpetas</strong> con responsabilidades claras: carpeta principal con nombre descriptivo, <code>README.md</code> (documentación), <code>pyproject.toml</code> (configuración y dependencias), <code>src/</code> (código con <code>main.py</code>), <code>assets/</code> (recursos estáticos) y <code>tests/</code> (pruebas). La creación se realiza con <code>flet create</code> y se comprueba con <code>tree /F</code>. Thonny edita los archivos y debe apuntar al intérprete correcto. Los entornos virtuales (<code>.venv</code>) aíslan dependencias. La modularización en <code>pantallas</code>, <code>componentes</code>, <code>servicios</code> y <code>datos</code> mantiene el código mantenible.</p>
+  <h3>Principales aprendizajes</h3>
+  <ul>
+    <li>Archivo, módulo, paquete y proyecto no son sinónimos.</li>
+    <li>Los nombres de carpetas importan: sin espacios, sin tildes, sin caracteres especiales.</li>
+    <li>El entorno virtual no se copia: se reconstruye.</li>
+    <li>Las dependencias se registran: <code>pyproject.toml</code> manda.</li>
+    <li><code>main.py</code> debe ser delgado: las funciones viven en módulos.</li>
+    <li>Organizar hoy es colaborar con el que viene mañana.</li>
+  </ul>
+  <h3>Habilidades desarrolladas</h3>
+  <p>Pensamiento computacional (descomposición, abstracción, diseño de estructura), criterio de documentación, uso de terminal, manejo de entornos virtuales, sensibilidad por la portabilidad y la colaboración.</p>
+  <h3>Aplicaciones prácticas</h3>
+  <p>Proyectos escolares de gestión educativa, aplicaciones para emprendimientos familiares, sistemas para la cooperativa del barrio, aplicaciones turísticas locales.</p>
+  <h3>Actividad de transferencia</h3>
+  <p>Diseña en papel el árbol de carpetas completo de una aplicación Flet que resuelva una necesidad real de tu entorno. Redacta el <code>README.md</code> mínimo. No necesitas programarla todavía: solo documentarla y estructurarla.</p>
+  <h3>Reflexión final</h3>
+  <p>Has aprendido que ordenar no es una pérdida de tiempo: es lo que permite que tu aplicación crezca sin romperse y que otra persona pueda continuar tu trabajo. Programar con orden es programar con respeto.</p>
+  <div class="capsule idea"><b>Mensaje inspirador</b>Hoy no escribiste muchas líneas de código, pero hiciste algo igual de importante: preparar el terreno. Sin terreno preparado, las semillas no crecen. Eso también es <em>Bucle creativo</em>.</div>
+</section>
+
+<!-- ===================== PANEL DOCENTE ===================== -->
+<section id="docente">
+  <h2><span class="num">13</span> Panel docente</h2>
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="body">
+      <p><strong>Propósito:</strong> que el estudiante desarrolle criterio de organización y respeto por el trabajo colaborativo.</p>
+      <p><strong>Estrategias:</strong> mostrar en el proyector un proyecto Flet real ordenado y otro desordenado; pedir a estudiantes que "hereden" el proyecto de un compañero y ejecuten; fomentar la revisión entre pares del <code>README.md</code>.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Planificación</summary>
+    <div class="body">
+      <p><strong>Secuencia:</strong> activación (10 min) → diagnóstico (10 min) → contenido 3.1 a 3.2 (40 min) → laboratorio (20 min) → 3.3 a 3.5 (40 min) → 3.6 a 3.7 (30 min) → desafío (40 min) → evaluación final (15 min) → cierre (10 min).</p>
+      <p><strong>Recursos:</strong> este recurso HTML, computadora con Windows, Thonny instalado, terminal de Windows, conexión a internet para instalar Flet.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Evaluación</summary>
+    <div class="body">
+      <p>Rúbrica del Bloque 16: comprensión 20 %, aplicación 30 %, resolución 20 %, creatividad 15 %, responsabilidad 15 %. Evidencias: árbol de carpetas, <code>README.md</code>, <code>pyproject.toml</code>, código modular, justificación y diario.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="body">
+      <p><strong>Mayor acompañamiento:</strong> partir del ejemplo de <code>MiAplicacion</code> y pedir que el estudiante solo renombre y añada una carpeta a la vez. <strong>Conectividad limitada:</strong> trabajar el laboratorio y el desafío en papel; usar solo el diagnóstico y la evaluación final cuando haya conexión. <strong>Equipos sin Thonny:</strong> permitir editar con cualquier editor de texto y ejecutar con terminal.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="body">
+      <p>Extensión: mostrar a los estudiantes cómo se ve un proyecto real de la industria (aplicación de código abierto en GitHub) y comparar con la estructura del capítulo. Conexión futura: cuando se llegue a base de datos o empaquetado, retomar la estructura para integrar <code>datos/</code> y las herramientas de Flet CLI.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  menu.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}));
+
+/* ============ Barra de progreso ============ */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, {passive:true});
+
+/* ============ Diagnóstico inicial ============ */
+const diagnostico = [
+  {
+    q: "Un archivo Python que contiene funciones reutilizables se denomina…",
+    opts: ["Proyecto","Módulo","Carpeta","Paquete de imágenes"],
+    correct: 1,
+    exp: "Un módulo es un archivo Python con código reutilizable, como validaciones.py."
+  },
+  {
+    q: "En un proyecto Flet creado con flet create, ¿dónde se encuentra normalmente el archivo main.py?",
+    opts: ["En la carpeta tests/","En la carpeta assets/","En la carpeta src/","En la carpeta README/"],
+    correct: 2,
+    exp: "El archivo main.py está dentro de la carpeta src/, junto con los módulos y la carpeta assets."
+  },
+  {
+    q: "¿Para qué sirve el archivo pyproject.toml?",
+    opts: ["Para almacenar imágenes del proyecto","Para documentar la descripción general y los desarrolladores","Para registrar configuración del proyecto y sus dependencias","Para ejecutar el programa"],
+    correct: 2,
+    exp: "pyproject.toml contiene información de configuración del proyecto y las dependencias, y es usado por Flet durante la ejecución y empaquetado."
+  },
+  {
+    q: "¿Cuál es la forma correcta de instalar bibliotecas adicionales en un entorno virtual activado?",
+    opts: ["python -m pip install nombre_biblioteca","flet create biblioteca","pip install sin estar en el entorno","python nombre_biblioteca.py"],
+    correct: 0,
+    exp: "Se instalan con python -m pip install nombre_biblioteca dentro del entorno virtual activado."
+  }
+];
+
+const diagContainer = document.getElementById('diagnosticoQuiz');
+const diagResult = document.getElementById('diagnosticoResult');
+
+function renderDiagnostico(){
+  diagContainer.innerHTML = '';
+  diagnostico.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<h4>${i+1}. ${item.q}</h4>`;
+    item.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + i;
+      input.value = j;
+      input.addEventListener('change', () => {
+        if (j === item.correct) {
+          label.classList.add('correct');
+        } else {
+          label.classList.add('incorrect');
+        }
+        let fb = div.querySelector('.feedback');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+          div.appendChild(fb);
+        }
+        fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+        fb.textContent = (j === item.correct ? '✔ Correcto. ' : '✘ Aún no. ') + item.exp;
+        div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+        div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+        actualizarResultadoDiagnostico();
+      });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(opt));
+      div.appendChild(label);
+    });
+    diagContainer.appendChild(div);
+  });
+}
+function actualizarResultadoDiagnostico(){
+  const respondidas = diagnostico.filter((_, i) => {
+    const sel = document.querySelector(`input[name="diag${i}"]:checked`);
+    return sel !== null;
+  }).length;
+  if (respondidas === diagnostico.length) {
+    diagResult.className = 'feedback show good';
+    diagResult.innerHTML = '<strong>Diagnóstico completado.</strong> Este resultado no es una nota: es tu punto de partida. Si acertaste menos de lo esperado, el contenido que sigue fue diseñado para construir estas ideas paso a paso.';
+  } else {
+    diagResult.className = 'feedback show warn';
+    diagResult.textContent = 'Has respondido ' + respondidas + ' de ' + diagnostico.length + ' preguntas.';
+  }
+}
+renderDiagnostico();
+
+/* ============ Laboratorio: validador de estructura Flet (sin eval) ============ */
+const labCode = document.getElementById('labCode');
+const labOutput = document.getElementById('labOutput');
+const labStatus = document.getElementById('labStatus');
+const CODIGO_INICIAL = labCode.value;
+
+function validarEstructura(texto){
+  labOutput.innerHTML = '';
+  const lineas = texto.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+
+  // Detectar carpeta principal (primera línea terminada en /)
+  const primera = lineas[0] || '';
+  const carpetaPrincipal = primera.replace(/[/\\]$/, '').trim();
+
+  // Analizar criterios del capítulo
+  const criterios = [];
+
+  // 1. Nombre de carpeta principal sin espacios ni tildes ni caracteres especiales
+  const nombreValido = /^[A-Za-z][A-Za-z0-9_-]*$/.test(carpetaPrincipal) && carpetaPrincipal.length > 0;
+  criterios.push({
+    ok: nombreValido,
+    label: 'Carpeta principal con nombre descriptivo sin espacios ni tildes',
+    detalle: nombreValido ? ('"' + carpetaPrincipal + '" cumple') : ('"' + carpetaPrincipal + '" no cumple: evita espacios, tildes o caracteres especiales')
+  });
+
+  // 2. README.md
+  const tieneReadme = lineas.some(l => /readme\.md$/i.test(l));
+  criterios.push({ok: tieneReadme, label: 'README.md presente', detalle: tieneReadme ? 'encontrado' : 'falta README.md'});
+
+  // 3. pyproject.toml
+  const tienePyproject = lineas.some(l => /pyproject\.toml$/i.test(l));
+  criterios.push({ok: tienePyproject, label: 'pyproject.toml presente', detalle: tienePyproject ? 'encontrado' : 'falta pyproject.toml'});
+
+  // 4. Carpeta src
+  const tieneSrc = lineas.some(l => /^src\/?$/i.test(l) || /\bsrc\/$/.test(l));
+  criterios.push({ok: tieneSrc, label: 'Carpeta src/', detalle: tieneSrc ? 'encontrada' : 'falta src/'});
+
+  // 5. main.py dentro de src
+  const tieneMain = lineas.some(l => /main\.py$/i.test(l));
+  criterios.push({ok: tieneMain, label: 'main.py presente', detalle: tieneMain ? 'encontrado' : 'falta main.py'});
+
+  // 6. assets
+  const tieneAssets = lineas.some(l => /assets\/?$/i.test(l));
+  criterios.push({ok: tieneAssets, label: 'Carpeta assets/', detalle: tieneAssets ? 'encontrada' : 'falta assets/'});
+
+  // 7. tests
+  const tieneTests = lineas.some(l => /tests\/?$/i.test(l));
+  criterios.push({ok: tieneTests, label: 'Carpeta tests/', detalle: tieneTests ? 'encontrada' : 'falta tests/'});
+
+  // 8. Modularización: al menos una carpeta de pantallas/componentes/servicios/datos
+  const carpetasModulares = ['pantallas','componentes','servicios','datos'].filter(c =>
+    lineas.some(l => new RegExp('^' + c + '\\/?$', 'i').test(l))
+  );
+  criterios.push({
+    ok: carpetasModulares.length > 0,
+    label: 'Al menos una carpeta modular (pantallas/componentes/servicios/datos)',
+    detalle: carpetasModulares.length > 0 ? ('encontradas: ' + carpetasModulares.join(', ')) : 'ninguna carpeta modular detectada'
+  });
+
+  // 9. No incluir .venv
+  const tieneVenv = lineas.some(l => /\.venv\/?$/i.test(l));
+  criterios.push({
+    ok: !tieneVenv,
+    label: 'No incluye .venv/ (no se recomienda copiar entre equipos)',
+    detalle: tieneVenv ? '.venv detectado: recuerda que no debe copiarse entre equipos' : 'correcto: sin .venv en el árbol'
+  });
+
+  // Render
+  const resumen = document.createElement('div');
+  resumen.style.fontWeight = '700';
+  resumen.style.color = '#4dd4ac';
+  resumen.style.marginBottom = '8px';
+  resumen.textContent = 'Resultado de la validación:';
+  labOutput.appendChild(resumen);
+
+  let okCount = 0;
+  criterios.forEach(c => {
+    const item = document.createElement('div');
+    item.style.padding = '6px 0';
+    item.style.fontSize = '.88rem';
+    item.innerHTML = (c.ok ? '<span style="color:#4dd4ac;font-weight:700">✔</span> ' : '<span style="color:#f2726f;font-weight:700">✘</span> ') +
+      '<strong>' + c.label + '</strong> — <span style="color:#9fb0c9">' + c.detalle + '</span>';
+    labOutput.appendChild(item);
+    if (c.ok) okCount++;
+  });
+
+  const total = criterios.length;
+  const porcentaje = Math.round(okCount / total * 100);
+  labStatus.className = 'status ' + (porcentaje >= 80 ? 'ok' : porcentaje >= 50 ? 'warn' : 'err');
+  labStatus.textContent = 'Cumplimiento: ' + okCount + ' de ' + total + ' criterios (' + porcentaje + '%). ' +
+    (porcentaje === 100 ? '¡Estructura completa según el capítulo!' :
+     porcentaje >= 80 ? 'Muy bien: revisa los elementos faltantes.' :
+     porcentaje >= 50 ? 'Avance parcial: completa los elementos básicos.' :
+     'Faltan elementos fundamentales del capítulo.');
+}
+
+document.getElementById('btnSimular').addEventListener('click', () => validarEstructura(labCode.value));
+document.getElementById('btnRestaurar').addEventListener('click', () => {
+  labCode.value = CODIGO_INICIAL;
+  labOutput.innerHTML = '';
+  labStatus.textContent = '';
+  labStatus.className = 'status';
+});
+
+/* ============ Evaluación final: 5 preguntas ============ */
+const finalQuizData = [
+  {
+    q: "Necesitas crear un proyecto Flet desde la terminal de Windows. ¿Qué comando usas y cómo compruebas la estructura después?",
+    opts: [
+      "flet run MiPrimeraApp y luego ls",
+      "flet create MiPrimeraApp y luego tree /F",
+      "python -m venv MiPrimeraApp y luego dir",
+      "pip install MiPrimeraApp y luego explorer",
+    ],
+    correct: 1,
+    exp: "flet create genera la estructura inicial, y tree /F muestra carpetas y archivos para verificar los elementos principales."
+  },
+  {
+    q: "Un compañero dice: 'Le cambio el nombre a la carpeta principal a Mi Aplicación de Turismo 2026'. ¿Qué problema le señalarías?",
+    opts: [
+      "Ninguno: los nombres con espacios y tildes son preferidos por Flet",
+      "Que debe ser con espacios, pero sin tildes",
+      "Que es recomendable usar nombres descriptivos sin espacios, tildes ni caracteres especiales para evitar problemas en terminales y empaquetado",
+      "Que solo debe tener números",
+    ],
+    correct: 2,
+    exp: "El capítulo recomienda nombres descriptivos sin espacios, tildes ni caracteres especiales: AplicacionTuristica, SistemaEducativo, etc."
+  },
+  {
+    q: "Tu aplicación necesita procesar imágenes con Pillow. ¿Cómo procedes de manera ordenada según el capítulo?",
+    opts: [
+      "Instalas Pillow en cualquier entorno de Python y la usas sin más",
+      "Activas el entorno virtual del proyecto, instalas Pillow con python -m pip install pillow y registras 'pillow' en dependencies de pyproject.toml",
+      "Creas una carpeta adicional llamada pillow/",
+      "No hace falta registrarla si ya está instalada",
+    ],
+    correct: 1,
+    exp: "Se instala dentro del entorno virtual del proyecto y se registra en dependencies de pyproject.toml para que el proyecto sea reconstruible."
+  },
+  {
+    q: "Tu proyecto usa un entorno virtual en C:\\ProyectosFlet\\MiPrimeraApp\\.venv. Tu compañero quiere 'copiar el proyecto' a su computadora. ¿Qué le recomiendas sobre .venv?",
+    opts: [
+      "Copiar .venv porque asegura las dependencias exactas",
+      "Copiar .venv solo si pesa poco",
+      "No copiar .venv: es mejor reconstruirlo a partir de pyproject.toml en su máquina",
+      "Comprimir .venv y enviarlo por correo",
+    ],
+    correct: 2,
+    exp: "El capítulo recomienda no copiar .venv entre equipos ni incorporarla a un repositorio: debe reconstruirse a partir de la configuración de dependencias."
+  },
+  {
+    q: "Quieres que main.py quede delgado y solo importe la pantalla de inicio desde otro archivo. ¿Cuál es la organización correcta?",
+    opts: [
+      "Colocar todo el código de la pantalla dentro de main.py y usar if __name__",
+      "Crear src/pantallas/inicio.py con la función crear_pantalla_inicio() y en main.py importar 'from pantallas.inicio import crear_pantalla_inicio'",
+      "Crear un archivo pantallas.py con todo el código y ejecutarlo directamente",
+      "Guardar la pantalla en assets/pantallas.py",
+    ],
+    correct: 1,
+    exp: "Se modulariza: pantalla independiente en pantallas/inicio.py con función retornando el componente, e importación desde main.py."
+  }
+];
+
+const finalQuiz = document.getElementById('finalQuiz');
+const finalResult = document.getElementById('finalResult');
+const quizProgress = document.getElementById('quizProgress');
+const btnReiniciarQuiz = document.getElementById('btnReiniciarQuiz');
+
+let currentQ = 0;
+let score = 0;
+let answered = [];
+
+function renderFinalQuiz(){
+  finalQuiz.innerHTML = '';
+  finalResult.className = 'feedback';
+  finalResult.innerHTML = '';
+  btnReiniciarQuiz.style.display = 'none';
+  currentQ = 0;
+  score = 0;
+  answered = new Array(finalQuizData.length).fill(false);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  finalQuiz.innerHTML = '';
+  if (currentQ >= finalQuizData.length) {
+    mostrarResultadoFinal();
+    return;
+  }
+  quizProgress.textContent = `Pregunta ${currentQ+1} de ${finalQuizData.length}`;
+  const item = finalQuizData[currentQ];
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `<h4>${currentQ+1}. ${item.q}</h4>`;
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+
+  item.opts.forEach((opt, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'q' + currentQ;
+    input.value = j;
+
+    input.addEventListener('change', () => {
+      if (answered[currentQ]) return;
+      answered[currentQ] = true;
+      const correct = (j === item.correct);
+      if (correct) { label.classList.add('correct'); score++; }
+      else { label.classList.add('incorrect'); }
+      if (!correct) {
+        div.querySelectorAll('.option').forEach((o, idx) => {
+          if (idx === item.correct) o.classList.add('correct');
+        });
+      }
+      div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+      div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+      fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = (correct ? '✔ ¡Correcto! ' : '✘ Revisa: ') + item.exp;
+      div.appendChild(fb);
+
+      const btnAdv = document.createElement('button');
+      btnAdv.className = 'btn small';
+      btnAdv.style.marginTop = '10px';
+      btnAdv.textContent = (currentQ === finalQuizData.length - 1) ? 'Ver resultado final' : 'Siguiente pregunta ▸';
+      btnAdv.addEventListener('click', () => {
+        currentQ++;
+        renderQuestion();
+      });
+      div.appendChild(btnAdv);
+    });
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(opt));
+    div.appendChild(label);
+  });
+  finalQuiz.appendChild(div);
+}
+
+function mostrarResultadoFinal(){
+  quizProgress.textContent = 'Cuestionario finalizado';
+  finalResult.className = 'feedback show';
+  let msg = '', cls = 'good';
+  if (score === 5) { msg = '¡Excelente! Dominas la organización de proyectos Flet. Estás listo para estructurar cualquier aplicación con criterio profesional.'; cls = 'good'; }
+  else if (score === 4) { msg = '¡Muy bien! Comprendiste casi todo. Revisa el concepto en el que fallaste y vuelve a intentarlo cuando quieras.'; cls = 'good'; }
+  else if (score === 3) { msg = 'Buen avance. Tienes las bases; repasa las secciones de entornos virtuales (3.5) y modularización (3.6).'; cls = 'good'; }
+  else { msg = 'Estás en proceso. No te desanimes: vuelve al contenido, dibuja el árbol de un proyecto real y repite el laboratorio. El error es parte del aprendizaje.'; cls = 'bad'; }
+  finalResult.className = 'feedback show ' + cls;
+  finalResult.innerHTML = `<strong>Resultado final: ${score} de ${finalQuizData.length}.</strong><br>${msg}`;
+  btnReiniciarQuiz.style.display = 'inline-flex';
+}
+
+btnReiniciarQuiz.addEventListener('click', () => {
+  renderFinalQuiz();
+});
+
+renderFinalQuiz();
+
+/* ============ Diario: guardar localmente ============ */
+const camposDiario = ['j1','j2','j3','j4'];
+try {
+  camposDiario.forEach(id => {
+    const saved = localStorage.getItem('bucle_diario3_' + id);
+    if (saved) document.getElementById(id).value = saved;
+  });
+} catch(e){ /* localStorage no disponible */ }
+
+document.getElementById('btnGuardarDiario').addEventListener('click', () => {
+  const status = document.getElementById('diarioStatus');
+  try {
+    camposDiario.forEach(id => {
+      localStorage.setItem('bucle_diario3_' + id, document.getElementById(id).value);
+    });
+    status.className = 'status ok';
+    status.textContent = 'Guardado en este dispositivo.';
+  } catch(e) {
+    status.className = 'status warn';
+    status.textContent = 'No se pudo guardar automáticamente en este navegador.';
+  }
+});
+</script>
+</body>
+</html>

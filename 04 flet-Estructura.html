@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Estructura y funcionamiento de una aplicación Flet</title>
+<style>
+:root{
+  --bg:#0e1420; --bg2:#131b2b; --surface:#1a2335; --surface2:#212c42;
+  --line:#2c3a55; --txt:#e8eef9; --muted:#9fb0c9;
+  --accent:#4dd4ac; --accent2:#5aa9f5; --accent3:#f5b95a; --danger:#f2726f;
+  --radius:16px; --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 20% -10%,#1b2a44 0%,var(--bg) 55%) fixed;
+  color:var(--txt);line-height:1.65;font-size:16px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 1em}
+a{color:var(--accent2)}
+code,pre{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+code{background:#0b1220;padding:.1em .4em;border-radius:6px;color:#9fe8cf;font-size:.92em}
+pre{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.88rem;color:#cfe3ff;line-height:1.55}
+pre code{background:none;padding:0;color:inherit}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+  background:rgba(14,20,32,.82);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand strong{font-size:1.15rem;letter-spacing:.3px;color:var(--accent)}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.spacer{flex:1}
+nav.menu{display:flex;gap:6px;flex-wrap:wrap}
+nav.menu a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:6px 10px;border-radius:999px;border:1px solid transparent}
+nav.menu a:hover,nav.menu a:focus{color:var(--txt);border-color:var(--line);background:var(--surface)}
+.burger{display:none;background:var(--surface);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:8px}
+  nav.menu.open{display:flex}
+  .burger{display:block}
+}
+#progressWrap{height:4px;background:#0a101b}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+
+/* Contenedor */
+main{max-width:1000px;margin:0 auto;padding:26px 18px 80px}
+section{background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;margin:0 0 26px;box-shadow:var(--shadow);scroll-margin-top:86px}
+section h2{font-size:1.45rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+section h2 .num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#062018;font-weight:800;font-size:.85rem;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+h3{font-size:1.08rem;color:var(--accent);margin-top:20px}
+h4{font-size:.98rem;color:var(--accent2);margin-top:16px}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+
+/* Hero */
+.hero{text-align:center;padding:46px 24px;
+  background:radial-gradient(600px 260px at 50% 0%,rgba(77,212,172,.16),transparent 70%),
+    linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%)}
+.hero .kicker{color:var(--accent);letter-spacing:2px;font-size:.78rem;text-transform:uppercase}
+.hero h1{font-size:2.1rem;margin:10px 0 6px}
+.hero h1 em{color:var(--accent2);font-style:normal}
+.hero .tag{font-size:1.05rem;color:var(--muted);max-width:620px;margin:0 auto 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:.95rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover,.btn:focus{transform:translateY(-2px);box-shadow:0 8px 22px rgba(77,212,172,.28);outline:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:8px 16px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Grids y tarjetas */
+.grid{display:grid;gap:14px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h4{margin-top:0}
+
+/* Cápsulas */
+.capsule{border-left:4px solid var(--accent);background:#152033;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:.94rem}
+.capsule b{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.capsule.idea{border-color:var(--accent)} .capsule.idea b{color:var(--accent)}
+.capsule.vida{border-color:var(--accent2)} .capsule.vida b{color:var(--accent2)}
+.capsule.ojo{border-color:var(--danger)} .capsule.ojo b{color:var(--danger)}
+.capsule.piensa{border-color:var(--accent3)} .capsule.piensa b{color:var(--accent3)}
+.capsule.digital{border-color:#a78bfa} .capsule.digital b{color:#a78bfa}
+.capsule.mental{border-color:#f472b6} .capsule.mental b{color:#f472b6}
+.capsule.reto{border-color:#34d399} .capsule.reto b{color:#34d399}
+
+/* Tablas */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--accent)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+/* Acordeones */
+details{background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--accent);transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 14px;border-top:1px solid var(--line)}
+
+/* Laboratorio */
+.lab{background:#0d1626;border:1px dashed var(--accent);border-radius:14px;padding:16px;margin:16px 0}
+.lab .lab-title{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.lab textarea{width:100%;min-height:220px;background:#08101c;color:#cfe3ff;border:1px solid var(--line);border-radius:10px;padding:12px;
+  font-family:"Cascadia Code",Consolas,monospace;font-size:.85rem;resize:vertical}
+.lab .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lab-output{margin-top:12px;background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:70px}
+.status{font-size:.82rem;margin-top:8px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--accent3)}
+.status.err{color:var(--danger)}
+
+/* Árbol de controles */
+.ctree{background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"Cascadia Code",Consolas,monospace;font-size:.82rem;color:#cfe3ff;line-height:1.55;white-space:pre;overflow-x:auto}
+.ctree .page{color:#5aa9f5;font-weight:700}
+.ctree .ctrl{color:#9fe8cf}
+.ctree .prop{color:#f5b95a}
+
+/* Quiz */
+.quiz-q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.quiz-q h4{margin-top:0}
+.option{display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:all .15s;background:#152033}
+.option:hover{border-color:var(--accent2)}
+.option input{margin-right:10px}
+.option.correct{border-color:var(--accent);background:rgba(77,212,172,.15)}
+.option.incorrect{border-color:var(--danger);background:rgba(242,114,111,.15)}
+.option.locked{cursor:not-allowed;opacity:.85}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(77,212,172,.12);border:1px solid var(--accent);color:#b9f3de}
+.feedback.bad{background:rgba(242,114,111,.12);border:1px solid var(--danger);color:#ffc9c7}
+.feedback.warn{background:rgba(245,185,90,.12);border:1px solid var(--accent3);color:#f7dfae}
+.progress-pill{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+
+/* Rúbrica */
+.rubric td{font-size:.85rem}
+
+/* Diario */
+.journal textarea{width:100%;min-height:70px;background:#08101c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:.9rem;resize:vertical}
+.journal label{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--muted)}
+
+/* Footer */
+footer.foot{text-align:center;padding:30px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer.foot strong{color:var(--accent)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tagline{font-style:italic;color:var(--muted)}
+
+/* Diagrama de flujo */
+.flow{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+.flow-step{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.flow-step .n{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#062018;font-weight:800;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;flex:none;font-size:.85rem}
+.flow-step .t{flex:1}
+.flow-step .t strong{color:var(--accent)}
+.flow-arrow{text-align:center;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+</header>
+
+<main>
+
+<!-- ===================== PORTADA ===================== -->
+<section id="portada" class="hero">
+  <div class="kicker">Capítulo 4 · Flet · Bachillerato</div>
+  <h1>Estructura y funcionamiento<br><em>de una aplicación Flet</em></h1>
+  <p class="tag">Toda aplicación tiene un esqueleto que la sostiene: un archivo que la inicia, una página que la contiene, controles que la habitan y eventos que la hacen reaccionar. Hoy vas a ver ese esqueleto con claridad.</p>
+  <p class="tagline">“Aprender. Experimentar. Reflexionar. Crear.”</p>
+  <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+</section>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section id="objetivo">
+  <h2><span class="num">2</span> Objetivo de aprendizaje</h2>
+  <p>Comprender y aplicar la estructura y el funcionamiento de una aplicación Flet —desde el archivo principal y la función <code>main()</code> hasta el objeto <code>Page</code>, los controles, el árbol jerárquico, los eventos y la actualización dinámica de la interfaz— para construir aplicaciones interactivas organizadas, modulares y adaptables a dispositivos móviles, desarrollando pensamiento computacional, criterio de diseño de interfaces y responsabilidad técnica en la creación de soluciones aplicables al contexto educativo ecuatoriano.</p>
+  <div class="capsule idea"><b>Idea clave</b>Entender cómo funciona una aplicación Flet no es memorizar métodos: es saber <em>qué hace cada parte</em> y cómo se conectan entre sí cuando el usuario interactúa.</div>
+</section>
+
+<!-- ===================== COMPETENCIA ===================== -->
+<section id="competencia">
+  <h2><span class="num">3</span> Competencia a desarrollar</h2>
+  <p>El estudiante construye aplicaciones Flet interactivas, identificando y aplicando correctamente el punto de entrada (<code>main.py</code> + <code>ft.run(main)</code>), el objeto <code>Page</code>, los controles fundamentales (<code>Text</code>, <code>Button</code>, <code>TextField</code>, <code>Container</code>, <code>Row</code>, <code>Column</code>), el árbol jerárquico, los eventos (<code>on_click</code>, <code>on_change</code>) y la actualización de la interfaz, organizando el código en funciones y módulos y considerando criterios de diseño para dispositivos móviles, con responsabilidad técnica y ética digital.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Saber</h4><p class="muted">Partes de una aplicación Flet, objeto <code>Page</code>, controles fundamentales, árbol jerárquico, eventos, actualización y flujo de ejecución.</p></div>
+    <div class="card"><h4>Saber hacer</h4><p class="muted">Escribir aplicaciones Flet funcionales, asociar eventos, organizar controles con Row/Column, modularizar el código en funciones y módulos.</p></div>
+    <div class="card"><h4>Saber ser</h4><p class="muted">Ordenar el código, documentar, probar en distintos dispositivos, detectar y corregir errores frecuentes, pensar en el usuario final.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ACTIVACIÓN ===================== -->
+<section id="activacion">
+  <h2><span class="num">4</span> Activación de conocimientos previos</h2>
+  <h3>El cuerpo humano y la aplicación</h3>
+  <p>Tu cuerpo funciona porque cada parte cumple una función específica y coordinada. El cerebro decide qué hacer (como <code>main()</code> y sus eventos). El corazón bombea la sangre (como <code>ft.run()</code>, que mantiene viva la aplicación). Los huesos y músculos son los controles visuales que ocupan un lugar. Los sentidos captan lo que pasa alrededor (como los eventos: clics, escritura). Y el sistema nervioso conecta todo para que la información fluya.</p>
+  <p>Si una aplicación no tiene archivo principal, no arranca. Si no tiene función <code>main</code>, no sabe qué construir. Si no tiene controles, no se ve. Si no tiene eventos, no reacciona. Cada parte cumple su rol, igual que cada órgano en tu cuerpo.</p>
+  <div class="capsule vida"><b>En la vida real</b>Cuando usas la aplicación de tu cooperativa, tu banco o una tienda, estás tocando un cuerpo digital: alguien diseñó el cerebro (<code>main</code>), el corazón (<code>ft.run</code>), los huesos (controles) y los sentidos (eventos). Hoy vas a aprender a armar ese cuerpo tú mismo.</div>
+  <h3>Pregunta detonante</h3>
+  <p><strong>¿Qué tiene que pasar dentro de una aplicación Flet para que al presionar un botón, el texto cambie en pantalla?</strong></p>
+  <p class="muted">Escribe tu primera hipótesis antes de continuar. La revisaremos al llegar a la sección de eventos y actualización (4.10 y 4.11).</p>
+</section>
+
+<!-- ===================== DIAGNÓSTICO ===================== -->
+<section id="diagnostico">
+  <h2><span class="num">5</span> Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. No hay nota: solo queremos saber desde dónde partes.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="feedback"></div>
+</section>
+
+<!-- ===================== CONTENIDO ===================== -->
+<section id="contenido">
+  <h2><span class="num">6</span> Contenido y construcción del conocimiento</h2>
+
+  <h3>4.3 ¿Cómo funciona una aplicación Flet?</h3>
+  <p>Una aplicación Flet utiliza Python para definir su comportamiento y construir su interfaz gráfica. El programa crea una página, incorpora controles visuales y establece las acciones que se ejecutarán cuando el usuario interactúe con ellos.</p>
+  <p>Su funcionamiento puede comprenderse mediante el siguiente esquema:</p>
+  <div class="flow">
+    <div class="flow-step"><span class="n">1</span><div class="t"><strong>Archivo principal</strong><br><code>main.py</code></div></div>
+    <div class="flow-arrow">▼</div>
+    <div class="flow-step"><span class="n">2</span><div class="t"><strong>Función principal</strong><br><code>main(page: ft.Page)</code></div></div>
+    <div class="flow-arrow">▼</div>
+    <div class="flow-step"><span class="n">3</span><div class="t"><strong>Construcción de la interfaz</strong><br><code>Text</code>, <code>Button</code>, <code>TextField</code>, <code>Column</code>, <code>Row</code>…</div></div>
+    <div class="flow-arrow">▼</div>
+    <div class="flow-step"><span class="n">4</span><div class="t"><strong>Presentación de la página</strong><br>Controles organizados y visibles</div></div>
+    <div class="flow-arrow">▼</div>
+    <div class="flow-step"><span class="n">5</span><div class="t"><strong>Interacción del usuario</strong><br>Clics, escritura y otros eventos</div></div>
+  </div>
+  <p>El proceso comienza cuando se ejecuta el archivo principal. Flet inicia la aplicación y proporciona un objeto <code>Page</code> que representa la página donde se mostrarán los controles. La función principal construye la interfaz y define los eventos. Cuando el usuario realiza una acción, el programa ejecuta la función asociada y puede modificar los controles que aparecen en pantalla.</p>
+  <div class="capsule idea"><b>Idea clave</b>El ciclo de una aplicación Flet es: <em>construir → mostrar → escuchar → actualizar</em>. Este ciclo se repite cada vez que el usuario interactúa.</div>
+
+  <h3>4.4 Estructura de un proyecto Flet</h3>
+  <p>Un proyecto sencillo puede tener esta estructura:</p>
+  <pre><code>MiAplicacion/
+│
+├── main.py
+├── pyproject.toml
+│
+├── assets/
+│   ├── imagenes/
+│   └── iconos/
+│
+└── README.md</code></pre>
+  <table>
+    <tr><th>Elemento</th><th>Función</th></tr>
+    <tr><td><code>main.py</code></td><td>Archivo principal que inicia la aplicación.</td></tr>
+    <tr><td><code>pyproject.toml</code></td><td>Contiene información y configuración del proyecto y sus dependencias.</td></tr>
+    <tr><td><code>assets/</code></td><td>Almacena recursos como imágenes, iconos y otros archivos.</td></tr>
+    <tr><td><code>imagenes/</code></td><td>Guarda imágenes utilizadas en la interfaz.</td></tr>
+    <tr><td><code>iconos/</code></td><td>Contiene recursos gráficos complementarios.</td></tr>
+    <tr><td><code>README.md</code></td><td>Describe el proyecto y sus instrucciones de uso.</td></tr>
+  </table>
+  <p>En aplicaciones más grandes conviene separar la interfaz, las operaciones y los datos en módulos independientes.</p>
+
+  <h3>4.5 El archivo principal main.py</h3>
+  <p>El archivo <code>main.py</code> constituye el punto de entrada habitual de una aplicación Flet. En él se importa el framework, se define la función principal y se inicia la aplicación.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.add(
+        ft.Text("¡Hola! Mi primera aplicación Flet")
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+
+  <h4>4.5.1 Importar Flet</h4>
+  <pre><code>import flet as ft</code></pre>
+  <p>Importa el framework y utiliza el alias <code>ft</code> para acceder a sus clases, controles y funciones. El alias <code>ft</code> es una convención ampliamente utilizada en los ejemplos y la documentación oficial.</p>
+
+  <h4>4.5.2 Definir la función principal</h4>
+  <pre><code>def main(page: ft.Page):</code></pre>
+  <p>La función <code>main()</code> contiene las instrucciones necesarias para construir la interfaz. El parámetro <code>page</code> recibe el objeto de tipo <code>ft.Page</code>, que representa la página principal de la sesión. <strong>No es necesario crear manualmente este objeto:</strong> Flet lo proporciona al iniciar la aplicación.</p>
+
+  <h4>4.5.3 Incorporar controles</h4>
+  <pre><code>page.add(
+    ft.Text("¡Hola! Mi primera aplicación Flet")
+)</code></pre>
+  <p>El método <code>page.add()</code> incorpora uno o varios controles a la página. También se pueden agregar varios controles:</p>
+  <pre><code>page.add(
+    ft.Text("Sistema de estudiantes"),
+    ft.Text("Unidad Educativa Ibarra"),
+    ft.Button("Ingresar")
+)</code></pre>
+
+  <h4>4.5.4 Iniciar la aplicación</h4>
+  <pre><code>if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>La instrucción <code>ft.run(main)</code> inicia la aplicación y entrega a Flet la función que debe ejecutarse para construir la interfaz. La condición <code>if __name__ == "__main__":</code> permite que el inicio se realice solo cuando el archivo se ejecuta directamente, evitando que se inicie automáticamente si se importa desde otro módulo.</p>
+  <div class="capsule ojo"><b>Ojo con esto</b>Si olvidas la línea <code>ft.run(main)</code>, el programa se ejecuta pero <em>no se abre ninguna ventana</em>. Es uno de los errores frecuentes del capítulo (4.17).</div>
+
+  <h3>4.6 El objeto Page</h3>
+  <p>El objeto <code>Page</code> es uno de los elementos centrales de Flet. Representa el contenedor principal de la aplicación y permite administrar los controles, la apariencia y diferentes características de la interfaz. Se recibe como parámetro en la función principal.</p>
+  <table>
+    <tr><th>Propiedad o método</th><th>Función</th></tr>
+    <tr><td><code>page.title</code></td><td>Define el título de la aplicación o ventana.</td></tr>
+    <tr><td><code>page.add()</code></td><td>Agrega controles a la página.</td></tr>
+    <tr><td><code>page.clean()</code></td><td>Elimina los controles principales de la página.</td></tr>
+    <tr><td><code>page.remove()</code></td><td>Elimina un control específico.</td></tr>
+    <tr><td><code>page.update()</code></td><td>Envía los cambios pendientes a la interfaz.</td></tr>
+    <tr><td><code>page.appbar</code></td><td>Configura la barra superior de la aplicación.</td></tr>
+    <tr><td><code>page.theme_mode</code></td><td>Establece el modo de apariencia.</td></tr>
+    <tr><td><code>page.bgcolor</code></td><td>Define el color de fondo.</td></tr>
+    <tr><td><code>page.views</code></td><td>Administra las vistas de la aplicación.</td></tr>
+    <tr><td><code>page.route</code></td><td>Permite consultar la ruta actual.</td></tr>
+  </table>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Mi primera aplicación"
+    page.bgcolor = ft.Colors.WHITE
+    page.theme_mode = ft.ThemeMode.LIGHT
+    page.add(
+        ft.Text(
+            "Bienvenido a Flet",
+            size=25,
+            color=ft.Colors.BLUE
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>En este ejemplo se configura el título, el fondo y el modo de apariencia de la aplicación.</p>
+
+  <h3>4.7 Los controles de Flet</h3>
+  <p>Los controles son los elementos que permiten construir la interfaz gráfica. Cada control cumple una función determinada: mostrar información, recibir datos, organizar otros elementos o ejecutar acciones.</p>
+  <table>
+    <tr><th>Control</th><th>Función</th></tr>
+    <tr><td><code>ft.Text</code></td><td>Mostrar textos.</td></tr>
+    <tr><td><code>ft.Button</code></td><td>Ejecutar acciones mediante botones.</td></tr>
+    <tr><td><code>ft.TextField</code></td><td>Recibir información escrita.</td></tr>
+    <tr><td><code>ft.Icon</code></td><td>Mostrar iconos.</td></tr>
+    <tr><td><code>ft.Image</code></td><td>Mostrar imágenes.</td></tr>
+    <tr><td><code>ft.Checkbox</code></td><td>Permitir seleccionar opciones.</td></tr>
+    <tr><td><code>ft.Switch</code></td><td>Activar o desactivar una opción.</td></tr>
+    <tr><td><code>ft.Dropdown</code></td><td>Presentar opciones para seleccionar.</td></tr>
+    <tr><td><code>ft.Container</code></td><td>Agrupar y personalizar contenido.</td></tr>
+    <tr><td><code>ft.Row</code></td><td>Organizar controles horizontalmente.</td></tr>
+    <tr><td><code>ft.Column</code></td><td>Organizar controles verticalmente.</td></tr>
+    <tr><td><code>ft.ListView</code></td><td>Mostrar listas desplazables.</td></tr>
+  </table>
+  <p>Los controles pueden anidarse unos dentro de otros para construir interfaces más complejas.</p>
+
+  <h4>4.7.1 Control Text</h4>
+  <pre><code>ft.Text(
+    value="Aplicaciones móviles con Flet",
+    size=22,
+    color=ft.Colors.BLUE,
+    weight=ft.FontWeight.BOLD
+)</code></pre>
+  <p>Propiedades: <code>value</code> (contenido), <code>size</code> (tamaño), <code>color</code> (color), <code>weight</code> (grosor).</p>
+
+  <h4>4.7.2 Control Button</h4>
+  <pre><code>ft.Button(
+    text="Aceptar"
+)</code></pre>
+  <p>Para que realice una operación, se debe asociar una función mediante <code>on_click</code>:</p>
+  <pre><code>def saludar(e):
+    print("Botón presionado")
+
+ft.Button(
+    text="Saludar",
+    on_click=saludar
+)</code></pre>
+
+  <h4>4.7.3 Control TextField</h4>
+  <pre><code>ft.TextField(
+    label="Nombre",
+    hint_text="Escriba su nombre"
+)</code></pre>
+  <p>Propiedades importantes: <code>label</code> (etiqueta), <code>hint_text</code> (texto de orientación), <code>value</code> (contenido actual), <code>password</code> (entrada de contraseñas), <code>multiline</code> (varias líneas).</p>
+
+  <h4>4.7.4 Control Container</h4>
+  <pre><code>ft.Container(
+    content=ft.Text("Panel principal"),
+    padding=20,
+    bgcolor=ft.Colors.BLUE_50,
+    border_radius=12
+)</code></pre>
+  <p>Facilita la creación de tarjetas, paneles y secciones visuales.</p>
+
+  <h3>4.8 Organización de los controles: Row y Column</h3>
+  <h4>4.8.1 Control Column</h4>
+  <pre><code>ft.Column(
+    controls=[
+        ft.Text("Registro de estudiantes"),
+        ft.TextField(label="Nombres"),
+        ft.TextField(label="Apellidos"),
+        ft.Button("Guardar")
+    ],
+    spacing=15
+)</code></pre>
+  <p>Los controles se distribuyen de arriba hacia abajo:</p>
+  <div class="ctree"><span class="ctrl">Column</span>
+├── <span class="page">Text</span> · Registro de estudiantes
+├── <span class="page">TextField</span> · Nombres
+├── <span class="page">TextField</span> · Apellidos
+└── <span class="page">Button</span> · Guardar</div>
+
+  <h4>4.8.2 Control Row</h4>
+  <pre><code>ft.Row(
+    controls=[
+        ft.Button("Guardar"),
+        ft.Button("Cancelar"),
+        ft.Button("Salir")
+    ],
+    spacing=10
+)</code></pre>
+  <p>Los controles se distribuyen de izquierda a derecha:</p>
+  <div class="ctree"><span class="ctrl">Row</span> → [ <span class="page">Button</span> Guardar ] [ <span class="page">Button</span> Cancelar ] [ <span class="page">Button</span> Salir ]</div>
+
+  <h4>4.8.3 Combinar Row y Column</h4>
+  <pre><code>ft.Column(
+    controls=[
+        ft.Text("Datos personales"),
+        ft.Row(
+            controls=[
+                ft.TextField(label="Nombres"),
+                ft.TextField(label="Apellidos")
+            ]
+        ),
+        ft.TextField(label="Correo electrónico"),
+        ft.Button("Registrar")
+    ],
+    spacing=15
+)</code></pre>
+  <p>En este ejemplo: <code>Column</code> organiza verticalmente, <code>Row</code> coloca nombres y apellidos en una misma fila, <code>TextField</code> permite ingresar información y <code>Button</code> presenta la acción de registro. La combinación de estos controles constituye una técnica esencial para construir interfaces organizadas.</p>
+
+  <h3>4.9 El árbol de controles</h3>
+  <p>Una aplicación Flet puede entenderse como un <strong>árbol de controles</strong>. Cada elemento puede contener otros elementos, formando una estructura jerárquica.</p>
+  <pre><code>page.add(
+    ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Text("Sistema académico"),
+                ft.TextField(label="Usuario"),
+                ft.TextField(label="Contraseña"),
+                ft.Button("Ingresar")
+            ]
+        ),
+        padding=20
+    )
+)</code></pre>
+  <p>Su estructura lógica es:</p>
+  <div class="ctree"><span class="page">Page</span>
+└── <span class="ctrl">Container</span> <span class="prop">(padding=20)</span>
+    └── <span class="ctrl">Column</span>
+        ├── <span class="ctrl">Text</span> "Sistema académico"
+        ├── <span class="ctrl">TextField</span> <span class="prop">label</span>="Usuario"
+        ├── <span class="ctrl">TextField</span> <span class="prop">label</span>="Contraseña"
+        └── <span class="ctrl">Button</span> "Ingresar"</div>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Cuando una aplicación no se ve como esperas, no revises el color: primero dibuja el árbol. Casi siempre el problema está en qué contiene a quién.</div>
+
+  <h3>4.10 Eventos e interacción del usuario</h3>
+  <p>Una aplicación móvil debe responder a las acciones del usuario. Estas acciones se denominan <strong>eventos</strong>. Algunos ejemplos: presionar un botón, escribir en un campo de texto, seleccionar una casilla, cambiar una opción, desplazarse por una lista. Flet permite asociar funciones a los controles mediante propiedades como <code>on_click</code> y <code>on_change</code>.</p>
+
+  <h4>4.10.1 Evento on_click</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    def mostrar_mensaje(e):
+        page.add(
+            ft.Text("Has presionado el botón")
+        )
+
+    page.add(
+        ft.Button(
+            "Presionar",
+            on_click=mostrar_mensaje
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>Cuando el usuario presiona el botón, se ejecuta <code>mostrar_mensaje()</code> y se incorpora un nuevo texto a la página.</p>
+
+  <h4>4.10.2 Evento on_change</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    resultado = ft.Text("Escriba su nombre")
+
+    def actualizar(e):
+        resultado.value = f"Hola, {e.control.value}"
+
+    nombre = ft.TextField(
+        label="Nombre",
+        on_change=actualizar
+    )
+
+    page.add(nombre, resultado)
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>El parámetro <code>e</code> representa el evento. Mediante <code>e.control</code> se accede al control que generó la acción. En el ejemplo, <code>e.control.value</code> permite obtener el contenido actual del campo de texto. Los manejadores reciben un objeto de evento y los cambios realizados en ellos se reflejan automáticamente al finalizar su ejecución.</p>
+
+  <h3>4.11 Actualización de la interfaz</h3>
+  <p>Durante la ejecución es posible modificar los controles: cambiar el contenido de un texto, modificar el color de un elemento, agregar un control nuevo, eliminar un elemento, mostrar u ocultar información. En el modelo imperativo tradicional, se modifican directamente las propiedades de los controles.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    mensaje = ft.Text("Estado inicial")
+
+    def cambiar(e):
+        mensaje.value = "Estado actualizado"
+        mensaje.color = ft.Colors.GREEN
+
+    page.add(
+        mensaje,
+        ft.Button("Actualizar", on_click=cambiar)
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>Al presionar el botón, se modifica el contenido y el color del texto.</p>
+  <h4>¿Cuándo se utiliza page.update()?</h4>
+  <pre><code>def cambiar(e):
+    mensaje.value = "Información modificada"
+    page.update()</code></pre>
+  <p>En los manejadores de eventos habituales, Flet detecta y refleja automáticamente los cambios realizados al terminar la función. Por ello, no siempre es necesario llamar a <code>page.update()</code> dentro de cada evento.</p>
+  <div class="capsule ojo"><b>Ojo con esto</b>Si en un ejemplo el botón no parece hacer nada, revisa si estás modificando el control correcto. Modificar una variable distinta del control visible es un error frecuente (4.17).</div>
+
+  <h3>4.12 El flujo de ejecución de una aplicación</h3>
+  <p>Considera el siguiente programa:</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    contador = ft.Text("0")
+    numero = 0
+
+    def incrementar(e):
+        nonlocal numero
+        numero += 1
+        contador.value = str(numero)
+
+    page.add(
+        ft.Column(
+            controls=[
+                ft.Text("Contador de clics"),
+                contador,
+                ft.Button(
+                    "Incrementar",
+                    on_click=incrementar
+                )
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>El funcionamiento se desarrolla en esta secuencia:</p>
+  <ol>
+    <li>Python importa Flet.</li>
+    <li>Se ejecuta <code>ft.run(main)</code>.</li>
+    <li>Flet inicia la aplicación y proporciona el objeto <code>page</code>.</li>
+    <li>Se ejecuta la función <code>main()</code>.</li>
+    <li>Se crea el control <code>contador</code>.</li>
+    <li>Se define la función <code>incrementar()</code>.</li>
+    <li>Se agregan los controles a la página.</li>
+    <li>El usuario presiona el botón.</li>
+    <li>Se ejecuta <code>incrementar()</code>.</li>
+    <li>Se modifica el número y se actualiza el texto.</li>
+  </ol>
+  <p>Este ejemplo introduce el concepto de <strong>estado</strong>: la variable <code>numero</code> conserva el valor del contador mientras se ejecuta la sesión de la aplicación.</p>
+
+  <h3>4.13 Organización del código en funciones y módulos</h3>
+  <p>Cuando una aplicación crece, colocar todas las instrucciones dentro de <code>main()</code> puede dificultar su comprensión y mantenimiento. Una buena práctica consiste en dividir el programa en funciones que realicen tareas específicas.</p>
+  <table>
+    <tr><th>Función</th><th>Responsabilidad</th></tr>
+    <tr><td><code>main()</code></td><td>Iniciar y configurar la aplicación.</td></tr>
+    <tr><td><code>crear_encabezado()</code></td><td>Construir el encabezado.</td></tr>
+    <tr><td><code>crear_formulario()</code></td><td>Construir los campos de registro.</td></tr>
+    <tr><td><code>guardar_estudiante()</code></td><td>Procesar la información ingresada.</td></tr>
+    <tr><td><code>mostrar_estudiantes()</code></td><td>Presentar los registros.</td></tr>
+  </table>
+
+  <h4>4.13.1 Crear controles mediante funciones</h4>
+  <pre><code>import flet as ft
+
+def crear_encabezado():
+    return ft.Text(
+        "Sistema de estudiantes",
+        size=24,
+        weight=ft.FontWeight.BOLD,
+        color=ft.Colors.BLUE
+    )
+
+def crear_campo_nombre():
+    return ft.TextField(
+        label="Nombre del estudiante",
+        width=300
+    )
+
+def main(page: ft.Page):
+    page.add(
+        crear_encabezado(),
+        crear_campo_nombre()
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>La ventaja es que cada función se encarga de construir una parte de la interfaz. Esto permite reutilizar controles y mantener el código organizado.</p>
+
+  <h4>4.13.2 Separar el proyecto en módulos</h4>
+  <pre><code>SistemaEstudiantes/
+│
+├── src/
+│   ├── main.py
+│   │
+│   ├── pantallas/
+│   │   ├── inicio.py
+│   │   ├── estudiantes.py
+│   │   └── configuracion.py
+│   │
+│   ├── componentes/
+│   │   ├── encabezado.py
+│   │   └── formularios.py
+│   │
+│   ├── servicios/
+│   │   └── estudiantes_service.py
+│   │
+│   └── datos/
+│       └── conexion.py
+│
+├── assets/
+│   ├── imagenes/
+│   └── iconos/
+│
+└── pyproject.toml</code></pre>
+  <p>Responsabilidades de los directorios:</p>
+  <ul>
+    <li><strong>pantallas/:</strong> contiene las diferentes vistas de la aplicación.</li>
+    <li><strong>componentes/:</strong> almacena elementos visuales reutilizables.</li>
+    <li><strong>servicios/:</strong> contiene operaciones y reglas de negocio.</li>
+    <li><strong>datos/:</strong> administra el acceso a la información.</li>
+    <li><strong>assets/:</strong> almacena recursos gráficos.</li>
+  </ul>
+  <p class="muted">Esta organización es una propuesta de arquitectura para el desarrollo del libro. No constituye una estructura obligatoria de Flet.</p>
+  <div class="capsule digital"><b>Conexión digital</b>Esta separación en carpetas (pantallas, componentes, servicios, datos) es la misma idea que usan frameworks web como Angular, React o Flutter. Aprenderla ahora te prepara para proyectos reales.</div>
+
+  <h3>4.14 Una aplicación Flet puede tener varias pantallas</h3>
+  <p>Una aplicación móvil no necesariamente está formada por una sola pantalla. Puede contener: inicio, registro, consulta de información, configuración, perfil del usuario. Flet permite administrar varias vistas mediante el control <code>View</code> y las propiedades de navegación de <code>Page</code>.</p>
+  <p><code>page.route</code> identifica la ruta actual y <code>page.views</code> administra la pila de vistas. Los eventos <code>on_route_change</code> y <code>on_view_pop</code> permiten gestionar los cambios de pantalla y la navegación hacia atrás. La navegación entre pantallas se desarrollará con mayor profundidad en el capítulo correspondiente.</p>
+
+  <h3>4.15 Consideraciones para aplicaciones móviles</h3>
+  <h4>4.15.1 Adaptación al tamaño de pantalla</h4>
+  <ul>
+    <li>Evitar dimensiones rígidas innecesarias.</li>
+    <li>Utilizar controles que permitan distribuir el espacio.</li>
+    <li>Organizar los formularios verticalmente.</li>
+    <li>Evitar textos demasiado pequeños.</li>
+    <li>Comprobar que los botones puedan utilizarse cómodamente.</li>
+    <li>Verificar que el contenido no quede fuera de la pantalla.</li>
+  </ul>
+  <h4>4.15.2 Diseño para interacción táctil</h4>
+  <ul>
+    <li>Utilizar botones claramente identificables.</li>
+    <li>Mantener una separación adecuada entre controles.</li>
+    <li>Evitar interfaces sobrecargadas.</li>
+    <li>Presentar mensajes comprensibles.</li>
+    <li>Facilitar la navegación entre secciones.</li>
+  </ul>
+  <h4>4.15.3 Probar en diferentes dispositivos</h4>
+  <p>La apariencia de una aplicación puede variar según la resolución, el sistema operativo y las características del dispositivo. No es suficiente comprobar que funcione en Windows: también es necesario realizar pruebas en teléfonos y tabletas.</p>
+  <div class="capsule vida"><b>En la vida real</b>Si tu aplicación se ve bien en el laboratorio de computación pero los botones se salen en el teléfono de tu compañero, no está lista: solo está lista para una pantalla. Diseñar para móvil es diseñar para todos.</div>
+
+  <h3>4.16 Proyecto práctico: aplicación interactiva de bienvenida</h3>
+  <p>Esta aplicación integra los conceptos estudiados: estructura principal de Flet, objeto <code>Page</code>, controles <code>Text</code>, <code>TextField</code>, <code>Button</code> y <code>Container</code>, organización mediante <code>Column</code> y <code>Row</code>, eventos con <code>on_click</code>, actualización de los controles y validación básica de información.</p>
+  <p><strong>Descripción:</strong> la aplicación permite ingresar el nombre de una persona y mostrar un mensaje de bienvenida cuando presiona el botón.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    # 1. CONFIGURACIÓN DE LA PÁGINA
+    page.title = "Aplicación de bienvenida"
+    page.theme_mode = ft.ThemeMode.LIGHT
+    page.bgcolor = ft.Colors.WHITE
+    page.padding = 20
+
+    # 2. CREACIÓN DE CONTROLES
+    titulo = ft.Text(
+        value="Bienvenido a Flet",
+        size=26,
+        weight=ft.FontWeight.BOLD,
+        color=ft.Colors.BLUE_800
+    )
+    descripcion = ft.Text(
+        value="Ingrese su nombre para continuar",
+        size=15,
+        color=ft.Colors.GREY_700
+    )
+    campo_nombre = ft.TextField(
+        label="Nombre",
+        hint_text="Escriba su nombre",
+        prefix_icon=ft.Icons.PERSON,
+        autofocus=True
+    )
+    mensaje = ft.Text(
+        value="",
+        size=18,
+        color=ft.Colors.GREEN_700,
+        text_align=ft.TextAlign.CENTER
+    )
+
+    # 3. FUNCIÓN PARA PROCESAR EL EVENTO
+    def mostrar_bienvenida(e):
+        nombre = campo_nombre.value.strip()
+        if nombre == "":
+            mensaje.value = "Ingrese su nombre."
+            mensaje.color = ft.Colors.RED
+        else:
+            mensaje.value = f"¡Hola, {nombre}! Bienvenido."
+            mensaje.color = ft.Colors.GREEN_700
+        page.update()
+
+    # 4. CREACIÓN DEL BOTÓN
+    boton = ft.Button(
+        text="Continuar",
+        icon=ft.Icons.ARROW_FORWARD,
+        on_click=mostrar_bienvenida
+    )
+
+    # 5. ORGANIZACIÓN DE LA INTERFAZ
+    tarjeta = ft.Container(
+        content=ft.Column(
+            controls=[
+                titulo,
+                descripcion,
+                campo_nombre,
+                ft.Row(
+                    controls=[boton],
+                    alignment=ft.MainAxisAlignment.CENTER
+                ),
+                mensaje
+            ],
+            spacing=18,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER
+        ),
+        padding=25,
+        border_radius=15,
+        bgcolor=ft.Colors.BLUE_50,
+        width=400
+    )
+
+    # 6. AGREGAR CONTENIDO A LA PÁGINA
+    page.add(
+        ft.Column(
+            controls=[tarjeta],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER
+        )
+    )
+
+# 7. INICIAR LA APLICACIÓN
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+
+  <h4>4.16.3 Explicación del funcionamiento</h4>
+  <table>
+    <tr><th>Sección</th><th>Explicación</th></tr>
+    <tr><td>1. Configuración</td><td>Define el título, el fondo y la apariencia de la página.</td></tr>
+    <tr><td>2. Controles</td><td>Crea los elementos visuales de la interfaz.</td></tr>
+    <tr><td>3. Evento</td><td>Procesa el nombre ingresado y genera el mensaje.</td></tr>
+    <tr><td>4. Botón</td><td>Asocia el evento <code>mostrar_bienvenida</code>.</td></tr>
+    <tr><td>5. Interfaz</td><td>Organiza los controles mediante <code>Container</code>, <code>Column</code> y <code>Row</code>.</td></tr>
+    <tr><td>6. Presentación</td><td>Incorpora la tarjeta a la página principal.</td></tr>
+    <tr><td>7. Inicio</td><td>Ejecuta la aplicación mediante <code>ft.run(main)</code>.</td></tr>
+  </table>
+
+  <h4>4.16.4 Ejecución del proyecto</h4>
+  <ol>
+    <li>Abrir el archivo <code>main.py</code>.</li>
+    <li>Verificar que el intérprete seleccionado corresponda al entorno donde está instalado Flet.</li>
+    <li>Ejecutar el programa.</li>
+    <li>Escribir un nombre en el campo de texto.</li>
+    <li>Presionar el botón <strong>Continuar</strong>.</li>
+    <li>Comprobar el mensaje presentado.</li>
+    <li>Probar también el comportamiento cuando el campo está vacío.</li>
+  </ol>
+
+  <h3>4.17 Errores frecuentes al construir una aplicación Flet</h3>
+  <table>
+    <tr><th>Error</th><th>Posible causa</th><th>Solución</th></tr>
+    <tr><td><code>ModuleNotFoundError: No module named 'flet'</code></td><td>Flet no está instalado en el intérprete seleccionado.</td><td>Instalar Flet en el entorno correcto.</td></tr>
+    <tr><td>No aparece la ventana</td><td>El programa no inicia correctamente.</td><td>Revisar la función principal y <code>ft.run(main)</code>.</td></tr>
+    <tr><td>El botón no realiza ninguna acción</td><td>No se configuró <code>on_click</code>.</td><td>Asociar el evento con una función.</td></tr>
+    <tr><td>No cambia el texto</td><td>Se modifica una variable diferente del control visible.</td><td>Modificar la propiedad <code>value</code> del control correcto.</td></tr>
+    <tr><td>La interfaz aparece desordenada</td><td>Los controles no están organizados adecuadamente.</td><td>Utilizar <code>Column</code>, <code>Row</code> y <code>Container</code>.</td></tr>
+    <tr><td>No se visualiza una imagen</td><td>La ruta del recurso es incorrecta.</td><td>Revisar la ubicación y configuración de los recursos.</td></tr>
+    <tr><td>Los cambios no aparecen como se espera</td><td>No se ha actualizado correctamente la interfaz o se está utilizando un flujo de actualización distinto.</td><td>Revisar el manejador del evento y el mecanismo de actualización.</td></tr>
+  </table>
+  <div class="capsule reto"><b>Reto rápido</b>Revisa la tabla anterior y piensa: ¿cuál de esos errores crees que cometerías tú con más facilidad? Escríbelo en tu diario. Reconocer tus errores probables es empezar a prevenirlos.</div>
+
+  <h3>4.18 Actividades de aprendizaje</h3>
+  <details>
+    <summary>Actividad 1 · Identificar la estructura</summary>
+    <div class="body">
+      <p>Analiza el siguiente código:</p>
+      <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Mi aplicación"
+    titulo = ft.Text("Sistema de registro")
+    boton = ft.Button("Guardar")
+    page.add(titulo, boton)
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+      <ol>
+        <li>¿Qué función cumple <code>import flet as ft</code>?</li>
+        <li>¿Qué representa el parámetro <code>page</code>?</li>
+        <li>¿Para qué se utiliza <code>page.title</code>?</li>
+        <li>¿Qué función cumple <code>page.add()</code>?</li>
+        <li>¿Qué sucede cuando se ejecuta <code>ft.run(main)</code>?</li>
+      </ol>
+      <p class="muted">Responde en tu cuaderno o en el diario de aprendizaje.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Actividad 2 · Observa y compara</summary>
+    <div class="body">
+      <p>Elige tres aplicaciones de tu teléfono. Para cada una: identifica al menos dos controles que creas que están presentes (Text, Button, TextField, Container, Row, Column), y describe qué evento dispara la acción principal (por ejemplo: presionar el botón "Continuar" en una app de transporte).</p>
+    </div>
+  </details>
+  <details>
+    <summary>Actividad 3 · Reflexión metacognitiva</summary>
+    <div class="body">
+      <p>¿Cuál de los conceptos te resultó más difícil: el objeto <code>Page</code>, los eventos, el árbol de controles o el flujo de ejecución? ¿Por qué crees que fue así? ¿Qué estrategia usarías para dominarlo?</p>
+    </div>
+  </details>
+</section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<section id="laboratorio">
+  <h2><span class="num">7</span> Laboratorio práctico</h2>
+  <h3>Objetivo</h3>
+  <p>Analizar la estructura de una aplicación Flet y comprobar si cumple los elementos esenciales del capítulo: importación, función <code>main</code>, objeto <code>Page</code>, controles, organización y evento, además del inicio con <code>ft.run(main)</code>.</p>
+  <h3>Contextualización</h3>
+  <p>La Unidad Educativa “Ibarra” necesita una aplicación Flet para que los estudiantes de primero de bachillerato puedan escribir su nombre y recibir un saludo personalizado. Tu tarea: construir el código mínimo que cumpla los criterios del capítulo.</p>
+  <h3>Recursos</h3>
+  <p class="muted">Este laboratorio es una simulación estructural segura: analiza el texto del código con reglas textuales y no ejecuta código del estudiante (sin <code>eval</code>).</p>
+
+  <div class="lab" id="lab1">
+    <div class="lab-title">Laboratorio · Verificador de estructura Flet</div>
+    <p class="muted">Escribe o modifica tu código Flet. El sistema verificará si contiene los elementos esenciales del capítulo y te dará retroalimentación.</p>
+    <textarea id="labCode" aria-label="Código Flet del laboratorio">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Saludo personalizado"
+
+    titulo = ft.Text("Escribe tu nombre", size=22, weight=ft.FontWeight.BOLD)
+    campo = ft.TextField(label="Nombre", hint_text="Ejemplo: María")
+    mensaje = ft.Text("")
+
+    def saludar(e):
+        nombre = campo.value.strip()
+        if nombre == "":
+            mensaje.value = "Ingresa tu nombre."
+            mensaje.color = ft.Colors.RED
+        else:
+            mensaje.value = f"¡Hola, {nombre}!"
+            mensaje.color = ft.Colors.GREEN_700
+        page.update()
+
+    boton = ft.Button(text="Saludar", on_click=saludar)
+
+    page.add(
+        ft.Container(
+            content=ft.Column(
+                controls=[titulo, campo, boton, mensaje],
+                spacing=15
+            ),
+            padding=20,
+            border_radius=12
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</textarea>
+    <div class="controls">
+      <button class="btn small" id="btnSimular">Verificar estructura</button>
+      <button class="btn small ghost" id="btnRestaurar">Restaurar ejemplo</button>
+    </div>
+    <div class="lab-output" id="labOutput" aria-live="polite"></div>
+    <div class="status" id="labStatus"></div>
+  </div>
+
+  <h3>Procedimiento sugerido</h3>
+  <ol>
+    <li>Verifica el código inicial y observa los criterios cumplidos.</li>
+    <li>Elimina la línea <code>ft.run(main)</code> y verifica: ¿qué detecta el sistema?</li>
+    <li>Quita el <code>on_click=saludar</code> del botón y verifica de nuevo.</li>
+    <li>Añade un <code>Row</code> con dos botones ("Saludar" y "Borrar") y verifica.</li>
+    <li>Responde: ¿cuál de los errores del capítulo (4.17) cometiste al modificar el código?</li>
+  </ol>
+  <div class="capsule piensa"><b>Piensa un momento</b>La verificación no ejecuta tu aplicación: te ayuda a razonar la estructura. Cuando pases a Thonny, ya tendrás la lógica clara.</div>
+  <h3>Análisis de resultados</h3>
+  <p>¿Cuántos criterios cumple tu código? ¿Qué pasaría si el estudiante escribe un nombre con espacios al inicio o al final? ¿Por qué <code>strip()</code> ayuda a validar mejor? Anota tus respuestas en el diario de aprendizaje.</p>
+</section>
+
+<!-- ===================== DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio">
+  <h2><span class="num">8</span> Desafío integrador</h2>
+  <h3>Nombre</h3>
+  <p><strong>“Mini aplicación de bienvenida para mi colegio”</strong></p>
+  <h3>Problema</h3>
+  <p>En tu colegio se realizará el acto de bienvenida al año lectivo. El rector quiere una pequeña aplicación Flet que, instalada en una computadora del laboratorio, permita a los estudiantes escribir su nombre y recibir un saludo personalizado con el nombre del colegio. Debe funcionar bien en una pantalla táctil y también en el proyector del aula.</p>
+  <h3>Objetivo</h3>
+  <p>Construir una aplicación Flet completa que integre los conceptos del capítulo: archivo principal, función <code>main</code>, objeto <code>Page</code>, controles (<code>Text</code>, <code>TextField</code>, <code>Button</code>, <code>Container</code>, <code>Row</code>, <code>Column</code>), eventos (<code>on_click</code>), actualización de la interfaz, organización mediante funciones y consideraciones para móvil.</p>
+  <h3>Producto esperado</h3>
+  <ul>
+    <li>Un archivo <code>main.py</code> funcional que muestre un mensaje de bienvenida personalizado.</li>
+    <li>Al menos un evento <code>on_click</code> funcional.</li>
+    <li>Organización de la interfaz mediante al menos <code>Container</code>, <code>Column</code> y <code>Row</code>.</li>
+    <li>Una función auxiliar (por ejemplo <code>crear_tarjeta()</code>) que construya un control.</li>
+    <li>Un breve documento de 100 palabras explicando el árbol de controles de tu aplicación.</li>
+  </ul>
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Diseña en papel el árbol de controles antes de programar.</li>
+    <li>Configura el título y la apariencia de la página.</li>
+    <li>Crea los controles necesarios.</li>
+    <li>Asocia la función del evento <code>on_click</code> al botón.</li>
+    <li>Valida el campo vacío y muestra un mensaje adecuado.</li>
+    <li>Comprueba que el mensaje cambie de color según el caso (error / éxito).</li>
+    <li>Prueba el programa en diferentes tamaños de ventana.</li>
+  </ol>
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Uso de <code>ft.run(main)</code> y del bloque <code>if __name__ == "__main__":</code>.</li>
+    <li>Al menos un <code>ft.Button</code> con <code>on_click</code>.</li>
+    <li>Al menos un <code>ft.TextField</code> con <code>label</code> y <code>hint_text</code>.</li>
+    <li>Al menos un <code>ft.Container</code> con <code>padding</code> y <code>border_radius</code>.</li>
+    <li>Al menos un <code>ft.Row</code> o <code>ft.Column</code> con <code>spacing</code>.</li>
+    <li>Mensaje de validación cuando el campo esté vacío.</li>
+  </ul>
+  <h3>Evidencias</h3>
+  <ul>
+    <li>Código <code>main.py</code> comentado.</li>
+    <li>Árbol de controles documentado.</li>
+    <li>Explicación de 100 palabras.</li>
+    <li>Diario metacognitivo.</li>
+  </ul>
+  <h3>Criterios de evaluación</h3>
+  <p>Rúbrica del Bloque 16: comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+  <h3>Preguntas de reflexión</h3>
+  <ul>
+    <li>¿Cuál fue el control más difícil de organizar y por qué?</li>
+    <li>¿Cómo comprobaste que tu aplicación funciona en pantallas de diferentes tamaños?</li>
+    <li>¿Qué error del capítulo (4.17) detectaste durante el desarrollo?</li>
+    <li>¿Qué añadirías si tuvieras que mostrar el saludo en dos idiomas?</li>
+  </ul>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Una aplicación no está terminada cuando “funciona una vez”: está terminada cuando funciona siempre, incluso cuando el usuario escribe mal, cuando cambia el tamaño de la ventana y cuando vuelve a intentarlo.</div>
+</section>
+
+<!-- ===================== EVALUACIÓN FINAL ===================== -->
+<section id="evaluacion">
+  <h2><span class="num">9</span> Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. No podrás avanzar sin responder. Al final verás tu resultado e interpretación.</p>
+  <div class="progress-pill" id="quizProgress">Pregunta 1 de 5</div>
+  <div id="finalQuiz"></div>
+  <div id="finalResult" class="feedback"></div>
+  <div class="controls" style="margin-top:12px">
+    <button class="btn small ghost" id="btnReiniciarQuiz" style="display:none">Reiniciar cuestionario</button>
+  </div>
+</section>
+
+<!-- ===================== RÚBRICA ===================== -->
+<section id="rubrica">
+  <h2><span class="num">10</span> Rúbrica de evaluación por competencias</h2>
+  <table class="rubric">
+    <tr>
+      <th>Criterio (peso)</th>
+      <th>Excelente</th>
+      <th>Satisfactorio</th>
+      <th>En proceso</th>
+      <th>Inicial</th>
+    </tr>
+    <tr>
+      <td><strong>Comprensión conceptual</strong> (20 %)</td>
+      <td>Explica con precisión el rol del archivo principal, <code>main()</code>, <code>ft.run()</code>, <code>Page</code>, controles, eventos y árbol de controles.</td>
+      <td>Explica correctamente la mayoría de los conceptos.</td>
+      <td>Confunde algunos conceptos o los describe superficialmente.</td>
+      <td>No identifica los elementos básicos.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplicación técnica</strong> (30 %)</td>
+      <td>Construye una aplicación funcional con controles organizados, eventos y validación correcta.</td>
+      <td>Aplicación funcional con errores menores.</td>
+      <td>Aplicación parcial o con eventos incompletos.</td>
+      <td>El código no compila o no ejecuta la función principal.</td>
+    </tr>
+    <tr>
+      <td><strong>Resolución de problemas</strong> (20 %)</td>
+      <td>Detecta y corrige errores de eventos, actualización o estructura con criterio propio.</td>
+      <td>Corrige errores con pistas del docente.</td>
+      <td>Reconoce problemas pero no logra corregirlos.</td>
+      <td>No identifica problemas.</td>
+    </tr>
+    <tr>
+      <td><strong>Creatividad e innovación</strong> (15 %)</td>
+      <td>Personaliza la aplicación con identidad propia y mensajes contextualizados al colegio o al entorno.</td>
+      <td>Personaliza la aplicación de forma adecuada.</td>
+      <td>Reutiliza el ejemplo sin adaptarlo.</td>
+      <td>No propone personalización.</td>
+    </tr>
+    <tr>
+      <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+      <td>Entrega evidencias completas, código comentado y reflexión profunda.</td>
+      <td>Evidencias completas con reflexión básica.</td>
+      <td>Evidencias incompletas o reflexión superficial.</td>
+      <td>No presenta evidencias.</td>
+    </tr>
+  </table>
+  <p class="muted">La rúbrica orienta la mejora: identifica en qué nivel estás y qué paso concreto puedes dar para avanzar.</p>
+</section>
+
+<!-- ===================== DIARIO ===================== -->
+<section id="diario" class="journal">
+  <h2><span class="num">11</span> Diario de aprendizaje</h2>
+  <p class="muted">Espacio voluntario de reflexión. Tus respuestas permanecen en tu dispositivo y no se envían a ningún servidor.</p>
+  <label for="j1">¿Qué aprendí hoy sobre la estructura de una aplicación Flet?</label>
+  <textarea id="j1" placeholder="Escribe tu reflexión..."></textarea>
+  <label for="j2">¿Qué fue lo más difícil de entender?</label>
+  <textarea id="j2"></textarea>
+  <label for="j3">¿Qué error del capítulo 4.17 detecté y cómo lo solucioné?</label>
+  <textarea id="j3"></textarea>
+  <label for="j4">¿Cómo aplicaría estos conocimientos en mi entorno?</label>
+  <textarea id="j4"></textarea>
+  <button class="btn small ghost" id="btnGuardarDiario" style="margin-top:12px">Guardar en mi dispositivo</button>
+  <span id="diarioStatus" class="status ok" style="margin-left:10px"></span>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section id="cierre">
+  <h2><span class="num">12</span> Cierre pedagógico</h2>
+  <h3>Síntesis conceptual</h3>
+  <p>Una aplicación Flet sigue una secuencia clara: <code>main.py</code> importa Flet con <code>import flet as ft</code>, define <code>main(page: ft.Page)</code>, construye controles (<code>Text</code>, <code>Button</code>, <code>TextField</code>, <code>Container</code>, <code>Row</code>, <code>Column</code>…), los organiza en un árbol jerárquico, los presenta en <code>page</code> y reacciona a eventos con <code>on_click</code> y <code>on_change</code>, actualizando los controles. <code>ft.run(main)</code> inicia la aplicación. El código se organiza en funciones y módulos (pantallas, componentes, servicios, datos) y se adapta al móvil evitando dimensiones rígidas y comprobando la interacción táctil.</p>
+  <h3>Principales aprendizajes</h3>
+  <ul>
+    <li><code>ft.run(main)</code> es el corazón de la aplicación: sin él, no arranca.</li>
+    <li><code>page</code> es el contenedor principal: no se crea a mano, Flet lo entrega.</li>
+    <li>Todo lo visible es un control: <code>Text</code>, <code>Button</code>, <code>TextField</code>, <code>Container</code>, <code>Row</code>, <code>Column</code>…</li>
+    <li>Los eventos conectan la acción del usuario con la lógica del programa.</li>
+    <li>El árbol de controles es la herramienta mental para depurar interfaces.</li>
+    <li>Modularizar y pensar en móvil desde el inicio evita problemas futuros.</li>
+  </ul>
+  <h3>Habilidades desarrolladas</h3>
+  <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico), manejo del flujo de ejecución, diseño de interfaces, atención al detalle, detección y corrección de errores frecuentes, empatía por el usuario móvil.</p>
+  <h3>Aplicaciones prácticas</h3>
+  <p>Aplicaciones de bienvenida para eventos escolares, formularios de registro de estudiantes, contadores de asistencia, mini-apps para emprendimientos familiares, sistemas de consulta de información de la cooperativa del barrio.</p>
+  <h3>Actividad de transferencia</h3>
+  <p>Diseña en papel una aplicación Flet sencilla que resuelva una necesidad real de tu entorno (registro de asistencia a una reunión, encuesta de satisfacción de la tienda del barrio, inscripción a un evento del colegio). Dibuja su árbol de controles, identifica los eventos y escribe el esqueleto del código con comentarios. No es necesario que la ejecutes aún.</p>
+  <h3>Reflexión final</h3>
+  <p>Has aprendido a mirar una aplicación Flet por dentro: ya no es una caja negra, es un árbol de decisiones que empieza en un archivo y termina en una pantalla que responde al usuario. Programar con esta claridad es programar con criterio.</p>
+  <div class="capsule idea"><b>Mensaje inspirador</b>Cada aplicación grande empezó siendo una línea: <code>import flet as ft</code>. Hoy diste el paso siguiente: entenderla completa. Lo que construyas mañana dependerá de lo bien que comprendas lo de hoy. Eso es <em>Bucle creativo</em>.</div>
+</section>
+
+<!-- ===================== PANEL DOCENTE ===================== -->
+<section id="docente">
+  <h2><span class="num">13</span> Panel docente</h2>
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="body">
+      <p><strong>Propósito:</strong> que el estudiante comprenda el flujo completo de una aplicación Flet: desde la ejecución del archivo principal hasta la actualización tras un evento.</p>
+      <p><strong>Estrategias:</strong> modelar el flujo en pizarra antes de programar; pedir que el estudiante "prediga" qué pasará si quita <code>ft.run(main)</code> o el <code>on_click</code>; usar el árbol de controles en papel para depurar.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Planificación</summary>
+    <div class="body">
+      <p><strong>Secuencia:</strong> activación (10 min) → diagnóstico (10 min) → contenido 4.3 a 4.8 (40 min) → laboratorio (20 min) → 4.9 a 4.13 (40 min) → 4.14 a 4.17 (30 min) → desafío (40 min) → evaluación final (15 min) → cierre (10 min).</p>
+      <p><strong>Recursos:</strong> este recurso HTML, computadora con Python y Flet instalado, Thonny, terminal de Windows.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Evaluación</summary>
+    <div class="body">
+      <p>Rúbrica del Bloque 16: comprensión 20 %, aplicación 30 %, resolución 20 %, creatividad 15 %, responsabilidad 15 %. Evidencias: código funcional, árbol de controles, explicación breve, diario y evaluación final.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="body">
+      <p><strong>Mayor acompañamiento:</strong> partir del ejemplo mínimo del capítulo (hola mundo) y añadir un control a la vez. <strong>Conectividad limitada:</strong> trabajar el laboratorio y el desafío en papel; usar solo el diagnóstico y la evaluación final cuando haya conexión. <strong>Equipos sin Flet:</strong> permitir que el estudiante analice el código y lo ejecute luego en otro equipo.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="body">
+      <p>Extensión: comparar este capítulo con el capítulo 3 (organización del entorno) y pedir al estudiante que integre <code>main.py</code> modular con pantallas. Conexión futura: cuando se llegue a navegación (capítulo de View), retomar 4.14 para introducir múltiples vistas.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  menu.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}));
+
+/* ============ Barra de progreso ============ */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, {passive:true});
+
+/* ============ Diagnóstico inicial ============ */
+const diagnostico = [
+  {
+    q: "¿Qué instrucción inicia una aplicación Flet?",
+    opts: ["page.add(main)","ft.run(main)","flet.start()","main.run()"],
+    correct: 1,
+    exp: "ft.run(main) inicia la aplicación y entrega a Flet la función que debe ejecutarse para construir la interfaz."
+  },
+  {
+    q: "¿De dónde proviene el parámetro page en def main(page: ft.Page)?",
+    opts: ["Se crea con ft.Page() dentro de main","Lo entrega Flet automáticamente al iniciar la aplicación","Se importa desde flet","Se obtiene con page.create()"],
+    correct: 1,
+    exp: "No es necesario crear manualmente el objeto Page: Flet lo proporciona al iniciar la aplicación."
+  },
+  {
+    q: "¿Qué método permite agregar controles a la página?",
+    opts: ["page.update()","page.add()","page.clean()","page.route"],
+    correct: 1,
+    exp: "page.add() incorpora uno o varios controles a la página."
+  },
+  {
+    q: "¿Qué propiedad de un botón permite asociar una función que se ejecute al presionarlo?",
+    opts: ["on_change","value","label","on_click"],
+    correct: 3,
+    exp: "on_click asocia una función que se ejecuta cuando el usuario presiona el botón."
+  }
+];
+
+const diagContainer = document.getElementById('diagnosticoQuiz');
+const diagResult = document.getElementById('diagnosticoResult');
+
+function renderDiagnostico(){
+  diagContainer.innerHTML = '';
+  diagnostico.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<h4>${i+1}. ${item.q}</h4>`;
+    item.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + i;
+      input.value = j;
+      input.addEventListener('change', () => {
+        if (j === item.correct) {
+          label.classList.add('correct');
+        } else {
+          label.classList.add('incorrect');
+        }
+        let fb = div.querySelector('.feedback');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+          div.appendChild(fb);
+        }
+        fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+        fb.textContent = (j === item.correct ? '✔ Correcto. ' : '✘ Aún no. ') + item.exp;
+        div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+        div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+        actualizarResultadoDiagnostico();
+      });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(opt));
+      div.appendChild(label);
+    });
+    diagContainer.appendChild(div);
+  });
+}
+function actualizarResultadoDiagnostico(){
+  const respondidas = diagnostico.filter((_, i) => {
+    const sel = document.querySelector(`input[name="diag${i}"]:checked`);
+    return sel !== null;
+  }).length;
+  if (respondidas === diagnostico.length) {
+    diagResult.className = 'feedback show good';
+    diagResult.innerHTML = '<strong>Diagnóstico completado.</strong> Este resultado no es una nota: es tu punto de partida. Si acertaste menos de lo esperado, el contenido que sigue fue diseñado para construir estas ideas paso a paso.';
+  } else {
+    diagResult.className = 'feedback show warn';
+    diagResult.textContent = 'Has respondido ' + respondidas + ' de ' + diagnostico.length + ' preguntas.';
+  }
+}
+renderDiagnostico();
+
+/* ============ Laboratorio: verificador estructural Flet (sin eval) ============ */
+const labCode = document.getElementById('labCode');
+const labOutput = document.getElementById('labOutput');
+const labStatus = document.getElementById('labStatus');
+const CODIGO_INICIAL = labCode.value;
+
+function verificarEstructura(codigo){
+  labOutput.innerHTML = '';
+  const criterios = [];
+
+  // 1. import flet as ft
+  const tieneImport = /import\s+flet\s+as\s+ft/.test(codigo);
+  criterios.push({ok: tieneImport, label: 'Importación: import flet as ft', detalle: tieneImport ? 'detectada' : 'falta la importación con alias ft'});
+
+  // 2. def main(page: ft.Page)
+  const tieneMain = /def\s+main\s*\(\s*page\s*:\s*ft\.Page\s*\)/.test(codigo);
+  criterios.push({ok: tieneMain, label: 'Función main(page: ft.Page)', detalle: tieneMain ? 'detectada' : 'falta la función main con parámetro page: ft.Page'});
+
+  // 3. ft.run(main)
+  const tieneRun = /ft\.run\s*\(\s*main\s*\)/.test(codigo);
+  criterios.push({ok: tieneRun, label: 'Inicio: ft.run(main)', detalle: tieneRun ? 'detectado' : 'falta ft.run(main): la ventana no se abrirá'});
+
+  // 4. page.add
+  const tieneAdd = /page\.add\s*\(/.test(codigo);
+  criterios.push({ok: tieneAdd, label: 'Uso de page.add()', detalle: tieneAdd ? 'detectado' : 'no se agregan controles a la página'});
+
+  // 5. page.title
+  const tieneTitle = /page\.title\s*=/.test(codigo);
+  criterios.push({ok: tieneTitle, label: 'page.title configurado', detalle: tieneTitle ? 'detectado' : 'opcional, pero recomendable para el usuario'});
+
+  // 6. al menos un Text
+  const tieneText = /ft\.Text\s*\(/.test(codigo);
+  criterios.push({ok: tieneText, label: 'Control ft.Text', detalle: tieneText ? 'detectado' : 'falta un control Text'});
+
+  // 7. al menos un Button
+  const tieneButton = /ft\.Button\s*\(/.test(codigo);
+  criterios.push({ok: tieneButton, label: 'Control ft.Button', detalle: tieneButton ? 'detectado' : 'falta un control Button'});
+
+  // 8. al menos un TextField
+  const tieneTextField = /ft\.TextField\s*\(/.test(codigo);
+  criterios.push({ok: tieneTextField, label: 'Control ft.TextField', detalle: tieneTextField ? 'detectado' : 'falta un control TextField'});
+
+  // 9. al menos un Container, Row o Column (organización)
+  const organizadores = [];
+  if (/ft\.Container\s*\(/.test(codigo)) organizadores.push('Container');
+  if (/ft\.Row\s*\(/.test(codigo)) organizadores.push('Row');
+  if (/ft\.Column\s*\(/.test(codigo)) organizadores.push('Column');
+  criterios.push({
+    ok: organizadores.length > 0,
+    label: 'Organización con Container, Row o Column',
+    detalle: organizadores.length > 0 ? ('detectados: ' + organizadores.join(', ')) : 'sin controles de organización detectados'
+  });
+
+  // 10. evento on_click
+  const tieneOnClick = /on_click\s*=/.test(codigo);
+  criterios.push({ok: tieneOnClick, label: 'Evento on_click asociado', detalle: tieneOnClick ? 'detectado' : 'el botón no ejecutará ninguna acción'});
+
+  // 11. manejo de eventos con parámetro e
+  const tieneEvento = /def\s+\w+\s*\(\s*e\s*\)/.test(codigo);
+  criterios.push({ok: tieneEvento, label: 'Función manejadora con parámetro e', detalle: tieneEvento ? 'detectada' : 'las funciones de evento deben recibir el parámetro e'});
+
+  // 12. uso de value
+  const tieneValue = /\.value\s*=/.test(codigo);
+  criterios.push({ok: tieneValue, label: 'Actualización de propiedades (.value = ...)', detalle: tieneValue ? 'detectado' : 'no se actualizan propiedades de controles'});
+
+  // Render
+  const resumen = document.createElement('div');
+  resumen.style.fontWeight = '700';
+  resumen.style.color = '#4dd4ac';
+  resumen.style.marginBottom = '8px';
+  resumen.textContent = 'Resultado de la verificación estructural:';
+  labOutput.appendChild(resumen);
+
+  let okCount = 0;
+  criterios.forEach(c => {
+    const item = document.createElement('div');
+    item.style.padding = '5px 0';
+    item.style.fontSize = '.88rem';
+    item.innerHTML = (c.ok ? '<span style="color:#4dd4ac;font-weight:700">✔</span> ' : '<span style="color:#f2726f;font-weight:700">✘</span> ') +
+      '<strong>' + c.label + '</strong> — <span style="color:#9fb0c9">' + c.detalle + '</span>';
+    labOutput.appendChild(item);
+    if (c.ok) okCount++;
+  });
+
+  const total = criterios.length;
+  const porcentaje = Math.round(okCount / total * 100);
+  labStatus.className = 'status ' + (porcentaje >= 85 ? 'ok' : porcentaje >= 55 ? 'warn' : 'err');
+  labStatus.textContent = 'Cumplimiento: ' + okCount + ' de ' + total + ' criterios (' + porcentaje + '%). ' +
+    (porcentaje >= 85 ? '¡Estructura completa! Tu aplicación cumple los elementos esenciales del capítulo.' :
+     porcentaje >= 55 ? 'Avance parcial: revisa los elementos faltantes para que la aplicación sea funcional.' :
+     'Faltan elementos esenciales. Revisa el capítulo 4.5, 4.7 y 4.10.');
+}
+
+document.getElementById('btnSimular').addEventListener('click', () => verificarEstructura(labCode.value));
+document.getElementById('btnRestaurar').addEventListener('click', () => {
+  labCode.value = CODIGO_INICIAL;
+  labOutput.innerHTML = '';
+  labStatus.textContent = '';
+  labStatus.className = 'status';
+});
+
+/* ============ Evaluación final: 5 preguntas ============ */
+const finalQuizData = [
+  {
+    q: "Observas este código: un compañero escribió def main(page: ft.Page): con controles y luego olvidó la línea ft.run(main). ¿Qué ocurre al ejecutar el archivo?",
+    opts: [
+      "La aplicación se abre normalmente",
+      "Se abre la ventana pero los controles no se muestran",
+      "El programa se ejecuta pero no se abre ninguna ventana porque la aplicación nunca se inicia",
+      "Python lanza un error de sintaxis automáticamente"
+    ],
+    correct: 2,
+    exp: "Sin ft.run(main), Flet nunca inicia la aplicación. El capítulo lo señala como error frecuente: 'No aparece la ventana → Revisar la función principal y ft.run(main)'."
+  },
+  {
+    q: "En este código: ft.TextField(label='Nombre', on_change=actualizar). Dentro de actualizar(e), ¿cómo obtienes lo que el usuario escribió?",
+    opts: [
+      "e.value",
+      "e.control.value",
+      "e.texto",
+      "page.value"
+    ],
+    correct: 1,
+    exp: "El parámetro e es el evento; e.control permite acceder al control que lo generó, y .value obtiene su contenido actual."
+  },
+  {
+    q: "Tienes este árbol: Page → Container → Column → [Text, TextField, Button]. ¿Qué representa el Container en esta estructura?",
+    opts: [
+      "Un evento que responde a clics",
+      "Un control que agrupa y personaliza contenido, ubicado entre Page y Column",
+      "Una propiedad de Page",
+      "Una función de Python"
+    ],
+    correct: 1,
+    exp: "Container agrupa y personaliza contenido. En el árbol del capítulo (4.9) se ubica entre Page y Column."
+  },
+  {
+    q: "En el ejemplo del contador de clics, ¿por qué se usa nonlocal numero dentro de incrementar(e)?",
+    opts: [
+      "Porque numero es un control de Flet",
+      "Porque numero está definido en main y se quiere modificar desde la función interna incrementar",
+      "Porque page.update() lo requiere",
+      "Porque ft.run lo exige"
+    ],
+    correct: 1,
+    exp: "numero es una variable local de main que conserva el estado del contador. Desde la función interna incrementar se necesita nonlocal para modificarla."
+  },
+  {
+    q: "Un estudiante quiere que su aplicación sea buena para móvil. ¿Cuál de estas prácticas NO corresponde a las recomendaciones del capítulo 4.15?",
+    opts: [
+      "Evitar dimensiones rígidas innecesarias",
+      "Utilizar botones claramente identificables",
+      "Mantener una separación adecuada entre controles",
+      "Diseñar primero para el monitor del laboratorio y luego 'reducir' la interfaz al teléfono sin pruebas"
+    ],
+    correct: 3,
+    exp: "El capítulo recomienda no limitarse a probar en Windows: hay que comprobar en teléfonos y tabletas porque la apariencia varía según resolución, sistema operativo y dispositivo."
+  }
+];
+
+const finalQuiz = document.getElementById('finalQuiz');
+const finalResult = document.getElementById('finalResult');
+const quizProgress = document.getElementById('quizProgress');
+const btnReiniciarQuiz = document.getElementById('btnReiniciarQuiz');
+
+let currentQ = 0;
+let score = 0;
+let answered = [];
+
+function renderFinalQuiz(){
+  finalQuiz.innerHTML = '';
+  finalResult.className = 'feedback';
+  finalResult.innerHTML = '';
+  btnReiniciarQuiz.style.display = 'none';
+  currentQ = 0;
+  score = 0;
+  answered = new Array(finalQuizData.length).fill(false);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  finalQuiz.innerHTML = '';
+  if (currentQ >= finalQuizData.length) {
+    mostrarResultadoFinal();
+    return;
+  }
+  quizProgress.textContent = `Pregunta ${currentQ+1} de ${finalQuizData.length}`;
+  const item = finalQuizData[currentQ];
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `<h4>${currentQ+1}. ${item.q}</h4>`;
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+
+  item.opts.forEach((opt, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'q' + currentQ;
+    input.value = j;
+
+    input.addEventListener('change', () => {
+      if (answered[currentQ]) return;
+      answered[currentQ] = true;
+      const correct = (j === item.correct);
+      if (correct) { label.classList.add('correct'); score++; }
+      else { label.classList.add('incorrect'); }
+      if (!correct) {
+        div.querySelectorAll('.option').forEach((o, idx) => {
+          if (idx === item.correct) o.classList.add('correct');
+        });
+      }
+      div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+      div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+      fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = (correct ? '✔ ¡Correcto! ' : '✘ Revisa: ') + item.exp;
+      div.appendChild(fb);
+
+      const btnAdv = document.createElement('button');
+      btnAdv.className = 'btn small';
+      btnAdv.style.marginTop = '10px';
+      btnAdv.textContent = (currentQ === finalQuizData.length - 1) ? 'Ver resultado final' : 'Siguiente pregunta ▸';
+      btnAdv.addEventListener('click', () => {
+        currentQ++;
+        renderQuestion();
+      });
+      div.appendChild(btnAdv);
+    });
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(opt));
+    div.appendChild(label);
+  });
+  finalQuiz.appendChild(div);
+}
+
+function mostrarResultadoFinal(){
+  quizProgress.textContent = 'Cuestionario finalizado';
+  finalResult.className = 'feedback show';
+  let msg = '', cls = 'good';
+  if (score === 5) { msg = '¡Excelente! Comprendiste el esqueleto completo de una aplicación Flet. Estás listo para construir aplicaciones interactivas con criterio.'; cls = 'good'; }
+  else if (score === 4) { msg = '¡Muy bien! Comprendiste casi todo. Revisa el concepto en el que fallaste y vuelve a intentarlo cuando quieras.'; cls = 'good'; }
+  else if (score === 3) { msg = 'Buen avance. Tienes las bases; repasa las secciones de eventos (4.10) y actualización (4.11).'; cls = 'good'; }
+  else { msg = 'Estás en proceso. No te desanimes: vuelve al contenido, escribe una aplicación mínima en papel y repite el laboratorio. El error es parte del aprendizaje.'; cls = 'bad'; }
+  finalResult.className = 'feedback show ' + cls;
+  finalResult.innerHTML = `<strong>Resultado final: ${score} de ${finalQuizData.length}.</strong><br>${msg}`;
+  btnReiniciarQuiz.style.display = 'inline-flex';
+}
+
+btnReiniciarQuiz.addEventListener('click', () => {
+  renderFinalQuiz();
+});
+
+renderFinalQuiz();
+
+/* ============ Diario: guardar localmente ============ */
+const camposDiario = ['j1','j2','j3','j4'];
+try {
+  camposDiario.forEach(id => {
+    const saved = localStorage.getItem('bucle_diario4_' + id);
+    if (saved) document.getElementById(id).value = saved;
+  });
+} catch(e){ /* localStorage no disponible */ }
+
+document.getElementById('btnGuardarDiario').addEventListener('click', () => {
+  const status = document.getElementById('diarioStatus');
+  try {
+    camposDiario.forEach(id => {
+      localStorage.setItem('bucle_diario4_' + id, document.getElementById(id).value);
+    });
+    status.className = 'status ok';
+    status.textContent = 'Guardado en este dispositivo.';
+  } catch(e) {
+    status.className = 'status warn';
+    status.textContent = 'No se pudo guardar automáticamente en este navegador.';
+  }
+});
+</script>
+</body>
+</html>

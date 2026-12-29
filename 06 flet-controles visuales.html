@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Controles visuales y componentes básicos en Flet</title>
+<style>
+:root{
+  --bg:#0e1420; --bg2:#131b2b; --surface:#1a2335; --surface2:#212c42;
+  --line:#2c3a55; --txt:#e8eef9; --muted:#9fb0c9;
+  --accent:#4dd4ac; --accent2:#5aa9f5; --accent3:#f5b95a; --danger:#f2726f;
+  --radius:16px; --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 20% -10%,#1b2a44 0%,var(--bg) 55%) fixed;
+  color:var(--txt);line-height:1.65;font-size:16px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 1em}
+a{color:var(--accent2)}
+code,pre{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+code{background:#0b1220;padding:.1em .4em;border-radius:6px;color:#9fe8cf;font-size:.92em}
+pre{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.88rem;color:#cfe3ff;line-height:1.55}
+pre code{background:none;padding:0;color:inherit}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+  background:rgba(14,20,32,.82);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand strong{font-size:1.15rem;letter-spacing:.3px;color:var(--accent)}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.spacer{flex:1}
+nav.menu{display:flex;gap:6px;flex-wrap:wrap}
+nav.menu a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:6px 10px;border-radius:999px;border:1px solid transparent}
+nav.menu a:hover,nav.menu a:focus{color:var(--txt);border-color:var(--line);background:var(--surface)}
+.burger{display:none;background:var(--surface);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:8px}
+  nav.menu.open{display:flex}
+  .burger{display:block}
+}
+#progressWrap{height:4px;background:#0a101b}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+
+/* Contenedor */
+main{max-width:1000px;margin:0 auto;padding:26px 18px 80px}
+section{background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;margin:0 0 26px;box-shadow:var(--shadow);scroll-margin-top:86px}
+section h2{font-size:1.45rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+section h2 .num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#062018;font-weight:800;font-size:.85rem;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+h3{font-size:1.08rem;color:var(--accent);margin-top:20px}
+h4{font-size:.98rem;color:var(--accent2);margin-top:16px}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+
+/* Hero */
+.hero{text-align:center;padding:46px 24px;
+  background:radial-gradient(600px 260px at 50% 0%,rgba(77,212,172,.16),transparent 70%),
+    linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%)}
+.hero .kicker{color:var(--accent);letter-spacing:2px;font-size:.78rem;text-transform:uppercase}
+.hero h1{font-size:2.1rem;margin:10px 0 6px}
+.hero h1 em{color:var(--accent2);font-style:normal}
+.hero .tag{font-size:1.05rem;color:var(--muted);max-width:620px;margin:0 auto 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:.95rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover,.btn:focus{transform:translateY(-2px);box-shadow:0 8px 22px rgba(77,212,172,.28);outline:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:8px 16px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Grids y tarjetas */
+.grid{display:grid;gap:14px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h4{margin-top:0}
+
+/* Cápsulas */
+.capsule{border-left:4px solid var(--accent);background:#152033;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:.94rem}
+.capsule b{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.capsule.idea{border-color:var(--accent)} .capsule.idea b{color:var(--accent)}
+.capsule.vida{border-color:var(--accent2)} .capsule.vida b{color:var(--accent2)}
+.capsule.ojo{border-color:var(--danger)} .capsule.ojo b{color:var(--danger)}
+.capsule.piensa{border-color:var(--accent3)} .capsule.piensa b{color:var(--accent3)}
+.capsule.digital{border-color:#a78bfa} .capsule.digital b{color:#a78bfa}
+.capsule.mental{border-color:#f472b6} .capsule.mental b{color:#f472b6}
+.capsule.reto{border-color:#34d399} .capsule.reto b{color:#34d399}
+
+/* Tablas */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--accent)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+/* Acordeones */
+details{background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--accent);transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 14px;border-top:1px solid var(--line)}
+
+/* Laboratorio */
+.lab{background:#0d1626;border:1px dashed var(--accent);border-radius:14px;padding:16px;margin:16px 0}
+.lab .lab-title{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.lab textarea{width:100%;min-height:260px;background:#08101c;color:#cfe3ff;border:1px solid var(--line);border-radius:10px;padding:12px;
+  font-family:"Cascadia Code",Consolas,monospace;font-size:.85rem;resize:vertical}
+.lab .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lab-output{margin-top:12px;background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:70px}
+.status{font-size:.82rem;margin-top:8px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--accent3)}
+.status.err{color:var(--danger)}
+
+/* Quiz */
+.quiz-q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.quiz-q h4{margin-top:0}
+.option{display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:all .15s;background:#152033}
+.option:hover{border-color:var(--accent2)}
+.option input{margin-right:10px}
+.option.correct{border-color:var(--accent);background:rgba(77,212,172,.15)}
+.option.incorrect{border-color:var(--danger);background:rgba(242,114,111,.15)}
+.option.locked{cursor:not-allowed;opacity:.85}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(77,212,172,.12);border:1px solid var(--accent);color:#b9f3de}
+.feedback.bad{background:rgba(242,114,111,.12);border:1px solid var(--danger);color:#ffc9c7}
+.feedback.warn{background:rgba(245,185,90,.12);border:1px solid var(--accent3);color:#f7dfae}
+.progress-pill{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+
+/* Rúbrica */
+.rubric td{font-size:.85rem}
+
+/* Diario */
+.journal textarea{width:100%;min-height:70px;background:#08101c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:.9rem;resize:vertical}
+.journal label{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--muted)}
+
+/* Footer */
+footer.foot{text-align:center;padding:30px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer.foot strong{color:var(--accent)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tagline{font-style:italic;color:var(--muted)}
+
+/* Vista previa de controles */
+.control-preview{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;font-size:.88rem}
+.control-preview .label{color:var(--accent);font-size:.72rem;letter-spacing:1px;text-transform:uppercase;font-weight:700}
+.control-preview .demo{margin-top:6px;color:#cfe3ff}
+.demo-btn{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;padding:6px 14px;border-radius:8px;font-weight:700;font-size:.85rem;margin-right:6px}
+.demo-btn.outline{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.demo-btn.text{background:transparent;color:var(--accent2);border:none}
+.demo-check{display:inline-flex;align-items:center;gap:6px;margin-right:10px;color:#cfe3ff}
+.demo-check input{accent-color:var(--accent)}
+.demo-switch{width:40px;height:22px;background:var(--line);border-radius:999px;display:inline-block;position:relative;vertical-align:middle}
+.demo-switch::after{content:"";width:18px;height:18px;background:var(--accent);border-radius:50%;position:absolute;top:2px;left:2px}
+.demo-dropdown{background:#08101c;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:#cfe3ff;display:inline-block;min-width:180px}
+.demo-slider{width:200px;height:6px;background:var(--line);border-radius:999px;display:inline-block;vertical-align:middle;position:relative}
+.demo-slider::after{content:"";width:14px;height:14px;background:var(--accent);border-radius:50%;position:absolute;top:-4px;left:50%}
+.demo-progress{width:200px;height:10px;background:var(--line);border-radius:999px;overflow:hidden;display:inline-block;vertical-align:middle}
+.demo-progress > div{height:100%;width:65%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+</header>
+
+<main>
+
+<!-- ===================== PORTADA ===================== -->
+<section id="portada" class="hero">
+  <div class="kicker">Capítulo 6 · Flet · Bachillerato</div>
+  <h1>Controles visuales<br><em>y componentes básicos</em></h1>
+  <p class="tag">Cada control es una pieza de un reloj: textos que informan, botones que accionan, campos que escuchan, casillas que deciden, listas que ordenan. Cuando conoces cada pieza, puedes construir el reloj completo.</p>
+  <p class="tagline">“Aprender. Experimentar. Reflexionar. Crear.”</p>
+  <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+</section>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section id="objetivo">
+  <h2><span class="num">2</span> Objetivo de aprendizaje</h2>
+  <p>Comprender y aplicar el funcionamiento de los controles visuales fundamentales de Flet —<code>Text</code>, <code>Button</code>, <code>TextField</code>, <code>Checkbox</code>, <code>Radio</code>, <code>Switch</code>, <code>Dropdown</code>, <code>Slider</code>, <code>Image</code>, <code>Icon</code>, <code>ProgressBar</code> y <code>ProgressRing</code>— mediante la construcción de formularios y componentes reutilizables, aplicando propiedades de presentación y eventos de interacción, con criterio de diseño móvil, accesibilidad y responsabilidad técnica en soluciones aplicables al contexto educativo ecuatoriano.</p>
+  <div class="capsule idea"><b>Idea clave</b>Conocer un control no es memorizar su sintaxis: es saber <em>cuándo</em> usarlo, <em>por qué</em> y cómo se conecta con el resto de la aplicación.</div>
+</section>
+
+<!-- ===================== COMPETENCIA ===================== -->
+<section id="competencia">
+  <h2><span class="num">3</span> Competencia a desarrollar</h2>
+  <p>El estudiante construye componentes reutilizables y formularios funcionales con controles visuales de Flet, aplicando propiedades de presentación (texto, botones, campos, selección, imágenes, iconos, progreso), eventos (<code>on_click</code>, <code>on_change</code>) y criterios de organización, validación y retroalimentación, demostrando responsabilidad técnica y empatía por el usuario móvil.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Saber</h4><p class="muted">Clasificación de controles, propiedades principales de cada uno, eventos asociados, diferencia entre Checkbox/Radio/Switch/Dropdown.</p></div>
+    <div class="card"><h4>Saber hacer</h4><p class="muted">Construir formularios funcionales, combinar controles, capturar y procesar información del usuario, actualizar la interfaz dinámicamente.</p></div>
+    <div class="card"><h4>Saber ser</h4><p class="muted">Diseñar para todos, pensar en móvil, retroalimentar al usuario, perseverar ante errores, documentar decisiones.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ACTIVACIÓN ===================== -->
+<section id="activacion">
+  <h2><span class="num">4</span> Activación de conocimientos previos</h2>
+  <h3>La caja de herramientas de tu taller</h3>
+  <p>Piensa en la caja de herramientas de una carpintería, de un taller mecánico o de la caja de útiles de tu colegio: hay martillo, destornillador, sierra, cinta métrica, lápiz. Si mañana tienes que armar un mueble, no usas el martillo para todo: usas cada herramienta para lo que sirve. Si no sabes para qué sirve cada una, tardas el doble y arruinas las piezas.</p>
+  <p>Con los controles Flet pasa lo mismo. <code>Text</code> informa, <code>Button</code> acciona, <code>TextField</code> recibe, <code>Checkbox</code> permite varias opciones, <code>Radio</code> permite una sola, <code>Dropdown</code> ordena opciones predefinidas, <code>ProgressBar</code> informa del avance. Cada control cumple una función y usarlo para lo que no le corresponde es como usar un destornillador como martillo.</p>
+  <div class="capsule vida"><b>En la vida real</b>Cuando llenas el formulario de matrícula en línea de tu colegio estás usando exactamente estos controles: campos para tu nombre, casillas para aceptar términos, listas desplegables para tu curso, botones para enviar y barras para ver cuánto te falta. El software que usas está hecho con lo que vas a aprender hoy.</div>
+  <h3>Pregunta detonante</h3>
+  <p><strong>¿Qué diferencia hay entre una casilla de selección, un botón de opción y una lista desplegable, y cuándo conviene usar cada uno?</strong></p>
+  <p class="muted">Escribe tu primera hipótesis antes de continuar. La revisaremos al llegar a las secciones 6.7 a 6.10.</p>
+</section>
+
+<!-- ===================== DIAGNÓSTICO ===================== -->
+<section id="diagnostico">
+  <h2><span class="num">5</span> Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. No hay nota: solo queremos saber desde dónde partes.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="feedback"></div>
+</section>
+
+<!-- ===================== CONTENIDO ===================== -->
+<section id="contenido">
+  <h2><span class="num">6</span> Contenido y construcción del conocimiento</h2>
+
+  <h3>6.3 ¿Qué son los controles visuales?</h3>
+  <p>Un control visual es un componente que forma parte de la interfaz gráfica y cumple una función determinada. En una aplicación de registro de estudiantes se pueden utilizar: <code>Text</code> (título del formulario), <code>TextField</code> (nombres del estudiante), <code>Dropdown</code> (seleccionar el curso), <code>Checkbox</code> (aceptar una condición), <code>Button</code> (ejecutar el registro), <code>Icon</code> (representar visualmente una función) e <code>Image</code> (presentar el logotipo institucional).</p>
+  <p>Los controles pueden organizarse individualmente o combinarse para formar componentes más complejos.</p>
+
+  <h4>6.3.1 Clasificación de los controles</h4>
+  <table>
+    <tr><th>Categoría</th><th>Controles representativos</th><th>Finalidad</th></tr>
+    <tr><td>Presentación</td><td>Text, Icon, Image</td><td>Mostrar información.</td></tr>
+    <tr><td>Interacción</td><td>Button, IconButton</td><td>Ejecutar acciones.</td></tr>
+    <tr><td>Entrada de datos</td><td>TextField</td><td>Recibir información.</td></tr>
+    <tr><td>Selección</td><td>Checkbox, Radio, Switch, Dropdown</td><td>Seleccionar opciones.</td></tr>
+    <tr><td>Organización</td><td>Container, Row, Column</td><td>Distribuir elementos.</td></tr>
+    <tr><td>Información</td><td>ProgressBar, ProgressRing</td><td>Mostrar estados y avances.</td></tr>
+    <tr><td>Navegación</td><td>Tabs, NavigationBar</td><td>Cambiar entre secciones.</td></tr>
+    <tr><td>Mensajes</td><td>SnackBar, AlertDialog</td><td>Comunicar resultados.</td></tr>
+  </table>
+  <p class="muted">Esta clasificación es didáctica: algunos controles pueden cumplir más de una función según el contexto de la aplicación.</p>
+
+  <h3>6.4 Control Text: presentación de información</h3>
+  <p>El control <code>ft.Text</code> permite mostrar textos dentro de la interfaz. Se utiliza para títulos, subtítulos, instrucciones, etiquetas, mensajes y descripciones.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.add(
+        ft.Text("Bienvenido a mi aplicación")
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <h4>6.4.2 Personalización del texto</h4>
+  <pre><code>ft.Text(
+    value="Sistema de gestión académica",
+    size=25,
+    color=ft.Colors.BLUE_900,
+    weight=ft.FontWeight.BOLD,
+    italic=False
+)</code></pre>
+  <table>
+    <tr><th>Propiedad</th><th>Descripción</th></tr>
+    <tr><td><code>value</code></td><td>Contenido del texto.</td></tr>
+    <tr><td><code>size</code></td><td>Tamaño de la fuente.</td></tr>
+    <tr><td><code>color</code></td><td>Color de presentación.</td></tr>
+    <tr><td><code>weight</code></td><td>Grosor de la fuente.</td></tr>
+    <tr><td><code>italic</code></td><td>Activa la cursiva.</td></tr>
+    <tr><td><code>font_family</code></td><td>Define la familia tipográfica.</td></tr>
+    <tr><td><code>text_align</code></td><td>Establece la alineación.</td></tr>
+    <tr><td><code>max_lines</code></td><td>Limita el número de líneas.</td></tr>
+    <tr><td><code>selectable</code></td><td>Permite seleccionar el texto.</td></tr>
+  </table>
+  <div class="control-preview">
+    <div class="label">Vista previa del control</div>
+    <div class="demo">
+      <div style="font-size:1.4rem;font-weight:700;color:#9fe8cf">Título principal</div>
+      <div style="font-size:1rem;color:#5aa9f5">Subtítulo de la aplicación</div>
+      <div style="font-size:.85rem;color:#9fb0c9">Descripción de los contenidos.</div>
+    </div>
+  </div>
+  <h4>6.4.3 Alineación del texto</h4>
+  <pre><code>ft.Text(
+    "Texto centrado",
+    text_align=ft.TextAlign.CENTER,
+    size=20
+)</code></pre>
+  <p>Valores: <code>LEFT</code>, <code>CENTER</code>, <code>RIGHT</code>, <code>JUSTIFY</code>.</p>
+  <div class="capsule idea"><b>Idea clave</b>Un mismo control Text puede ser título, subtítulo o descripción. La jerarquía visual (tamaño, peso, color) es lo que le dice al usuario qué leer primero.</div>
+
+  <h3>6.5 Control Button: botones de acción</h3>
+  <p><code>ft.Button</code> permite ejecutar operaciones cuando el usuario presiona el botón. Es uno de los componentes más utilizados en aplicaciones móviles: guardar registros, enviar formularios, consultar información, iniciar procesos, cambiar de pantalla.</p>
+  <pre><code>ft.Button(content="Guardar")
+
+ft.Button(
+    content="Guardar información",
+    icon=ft.Icons.SAVE
+)</code></pre>
+  <h4>6.5.3 Botón con evento</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    mensaje = ft.Text("Esperando una acción")
+
+    def guardar(e):
+        mensaje.value = "Los datos fueron procesados"
+
+    boton = ft.Button(
+        content="Guardar",
+        icon=ft.Icons.SAVE,
+        on_click=guardar
+    )
+
+    page.add(boton, mensaje)
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <h4>6.5.4 Tipos de botones</h4>
+  <table>
+    <tr><th>Control</th><th>Característica</th><th>Uso</th></tr>
+    <tr><td><code>ft.Button</code></td><td>Botón de acción convencional.</td><td>Guardar, aceptar.</td></tr>
+    <tr><td><code>ft.FilledButton</code></td><td>Botón con fondo destacado.</td><td>Acción principal.</td></tr>
+    <tr><td><code>ft.OutlinedButton</code></td><td>Botón con contorno.</td><td>Acción secundaria.</td></tr>
+    <tr><td><code>ft.TextButton</code></td><td>Botón de texto.</td><td>Ver detalles, cancelar.</td></tr>
+    <tr><td><code>ft.IconButton</code></td><td>Botón representado por un icono.</td><td>Editar, eliminar, buscar.</td></tr>
+    <tr><td><code>ft.FloatingActionButton</code></td><td>Botón flotante.</td><td>Crear un registro.</td></tr>
+  </table>
+  <div class="control-preview">
+    <div class="label">Vista previa de botones</div>
+    <div class="demo">
+      <span class="demo-btn">Aceptar</span>
+      <span class="demo-btn outline">Cancelar</span>
+      <span class="demo-btn text">Ver información</span>
+    </div>
+  </div>
+  <div class="capsule ojo"><b>Ojo con esto</b>Un botón sin evento puede mostrar una acción visual, pero <strong>no ejecutará ninguna operación</strong>. El capítulo lo advierte explícitamente: el botón debe tener función asociada cuando se espera que haga algo.</div>
+
+  <h3>6.6 Control TextField: ingreso de datos</h3>
+  <p><code>ft.TextField</code> permite recibir información escrita por el usuario mediante teclado físico o virtual. Se usa en formularios, autenticación, buscadores y pantallas de registro.</p>
+  <pre><code>ft.TextField(
+    label="Nombres",
+    hint_text="Ingrese sus nombres"
+)
+
+ft.TextField(
+    label="Contraseña",
+    password=True,
+    can_reveal_password=True
+)
+
+ft.TextField(
+    label="Edad",
+    keyboard_type=ft.KeyboardType.NUMBER
+)
+
+ft.TextField(
+    label="Observaciones",
+    multiline=True,
+    min_lines=3,
+    max_lines=5
+)</code></pre>
+  <ul>
+    <li><code>password=True</code> oculta el contenido; <code>can_reveal_password=True</code> permite mostrarlo temporalmente.</li>
+    <li><code>keyboard_type</code> sugiere el teclado apropiado (útil en Android).</li>
+    <li><code>multiline=True</code> con <code>min_lines</code> y <code>max_lines</code> permite comentarios extensos.</li>
+  </ul>
+
+  <h4>6.6.5 Obtener el contenido de un campo</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    nombre = ft.TextField(label="Nombre del estudiante")
+    resultado = ft.Text()
+
+    def mostrar_nombre(e):
+        resultado.value = f"Nombre ingresado: {nombre.value}"
+
+    page.add(
+        nombre,
+        ft.Button(content="Mostrar nombre", on_click=mostrar_nombre),
+        resultado
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+
+  <h4>6.6.6 Detectar cambios en el campo</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    nombre = ft.TextField(label="Escriba su nombre")
+    mensaje = ft.Text()
+
+    def actualizar(e):
+        mensaje.value = f"Caracteres ingresados: {len(nombre.value)}"
+
+    nombre.on_change = actualizar
+    page.add(nombre, mensaje)
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>El evento <code>on_change</code> permite validaciones, contadores de caracteres y búsquedas dinámicas. <code>TextField</code> también dispone de <code>on_submit</code>, <code>on_focus</code> y <code>on_blur</code>.</p>
+  <div class="capsule digital"><b>Conexión digital</b>El evento <code>on_change</code> es el mismo patrón que usan las apps de mensajería cuando ves "escribiendo…" o las tiendas cuando filtras productos mientras escribes. Programar eventos es programar reacciones.</div>
+
+  <h3>6.7 Control Checkbox: casillas de selección</h3>
+  <p><code>ft.Checkbox</code> permite seleccionar o deseleccionar una opción. Se usa cuando el usuario puede elegir una o varias alternativas independientes: aceptar condiciones, seleccionar asignaturas, marcar tareas completadas, elegir servicios adicionales.</p>
+  <pre><code>ft.Checkbox(
+    label="Acepto las condiciones",
+    value=False
+)</code></pre>
+  <p><code>value=True</code> = seleccionada; <code>value=False</code> = no seleccionada.</p>
+  <h4>6.7.2 Varias casillas de selección</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    python = ft.Checkbox(label="Python")
+    bases = ft.Checkbox(label="Bases de datos")
+    redes = ft.Checkbox(label="Redes")
+
+    def consultar(e):
+        seleccionadas = []
+        if python.value: seleccionadas.append("Python")
+        if bases.value: seleccionadas.append("Bases de datos")
+        if redes.value: seleccionadas.append("Redes")
+        resultado.value = (
+            "Seleccionadas: " + ", ".join(seleccionadas)
+            if seleccionadas
+            else "No se seleccionó ninguna asignatura"
+        )
+
+    resultado = ft.Text()
+    page.add(
+        ft.Text("Seleccione las asignaturas:"),
+        python, bases, redes,
+        ft.Button(content="Consultar", on_click=consultar),
+        resultado
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <h4>6.7.3 Detectar cambios</h4>
+  <pre><code>def cambiar_estado(e):
+    print("Estado:", e.control.value)
+
+casilla = ft.Checkbox(
+    label="Activar notificaciones",
+    on_change=cambiar_estado
+)</code></pre>
+  <div class="control-preview">
+    <div class="label">Vista previa</div>
+    <div class="demo">
+      <label class="demo-check"><input type="checkbox" checked> Python</label>
+      <label class="demo-check"><input type="checkbox"> Bases de datos</label>
+      <label class="demo-check"><input type="checkbox"> Redes</label>
+    </div>
+  </div>
+
+  <h3>6.8 Control Radio: selección de una alternativa</h3>
+  <p>Los botones de opción permiten seleccionar <strong>una sola alternativa</strong> dentro de un conjunto. Los controles <code>ft.Radio</code> se organizan dentro de <code>ft.RadioGroup</code>.</p>
+  <pre><code>grupo = ft.RadioGroup(
+    content=ft.Column(
+        controls=[
+            ft.Radio(value="Primero", label="Primero de Bachillerato"),
+            ft.Radio(value="Segundo", label="Segundo de Bachillerato"),
+            ft.Radio(value="Tercero", label="Tercero de Bachillerato")
+        ]
+    )
+)</code></pre>
+  <h4>6.8.2 Obtener la alternativa seleccionada</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    grupo = ft.RadioGroup(
+        content=ft.Column(
+            controls=[
+                ft.Radio(value="Informática", label="Informática"),
+                ft.Radio(value="Contabilidad", label="Contabilidad")
+            ]
+        )
+    )
+    resultado = ft.Text()
+
+    def consultar(e):
+        resultado.value = f"Especialidad: {grupo.value}"
+
+    page.add(
+        ft.Text("Seleccione una especialidad:"),
+        grupo,
+        ft.Button(content="Confirmar", on_click=consultar),
+        resultado
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>La propiedad <code>grupo.value</code> contiene el valor de la alternativa seleccionada.</p>
+  <h4>Diferencia entre Checkbox y Radio</h4>
+  <table>
+    <tr><th>Checkbox</th><th>Radio</th></tr>
+    <tr><td>Permite seleccionar varias opciones independientes.</td><td>Permite elegir una alternativa del grupo.</td></tr>
+    <tr><td>Cada casilla tiene su propio estado.</td><td>Las opciones comparten un valor seleccionado.</td></tr>
+    <tr><td>Se utiliza para preferencias múltiples.</td><td>Se utiliza para elecciones excluyentes.</td></tr>
+  </table>
+  <div class="control-preview">
+    <div class="label">Vista previa</div>
+    <div class="demo">
+      <label class="demo-check"><input type="radio" name="demo-r" checked> Informática</label>
+      <label class="demo-check"><input type="radio" name="demo-r"> Contabilidad</label>
+    </div>
+  </div>
+
+  <h3>6.9 Control Switch: interruptores</h3>
+  <p><code>ft.Switch</code> representa un interruptor que permite activar o desactivar una opción. Se usa para preferencias: activar notificaciones, habilitar modo oscuro, activar sonidos, permitir funciones.</p>
+  <pre><code>ft.Switch(
+    label="Activar notificaciones",
+    value=True
+)</code></pre>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    mensaje = ft.Text()
+
+    def cambiar(e):
+        if interruptor.value:
+            mensaje.value = "Notificaciones activadas"
+        else:
+            mensaje.value = "Notificaciones desactivadas"
+
+    interruptor = ft.Switch(
+        label="Notificaciones",
+        value=False,
+        on_change=cambiar
+    )
+
+    page.add(interruptor, mensaje)
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p><code>interruptor.value</code> será <code>True</code> cuando esté activado y <code>False</code> cuando esté desactivado.</p>
+  <div class="control-preview">
+    <div class="label">Vista previa</div>
+    <div class="demo">
+      <span class="demo-switch"></span> <span style="margin-left:8px">Notificaciones</span>
+    </div>
+  </div>
+
+  <h3>6.10 Control Dropdown: listas desplegables</h3>
+  <p><code>ft.Dropdown</code> permite seleccionar una opción de una lista. Es útil en formularios donde se necesita escoger un curso, una provincia, una categoría, un tipo de documento o cualquier valor previamente definido.</p>
+  <pre><code>ft.Dropdown(
+    label="Seleccione un curso",
+    options=[
+        ft.DropdownOption(key="1B", text="Primero de Bachillerato"),
+        ft.DropdownOption(key="2B", text="Segundo de Bachillerato"),
+        ft.DropdownOption(key="3B", text="Tercero de Bachillerato")
+    ]
+)</code></pre>
+  <p>Cada <code>DropdownOption</code> contiene una clave (<code>key</code>) y un texto visible (<code>text</code>).</p>
+  <h4>6.10.2 Obtener la opción seleccionada</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    curso = ft.Dropdown(
+        label="Curso",
+        options=[
+            ft.DropdownOption(key="1B", text="Primero de Bachillerato"),
+            ft.DropdownOption(key="2B", text="Segundo de Bachillerato"),
+            ft.DropdownOption(key="3B", text="Tercero de Bachillerato")
+        ]
+    )
+    resultado = ft.Text()
+
+    def consultar(e):
+        resultado.value = f"Código del curso: {curso.value}"
+
+    page.add(
+        curso,
+        ft.Button(content="Consultar", on_click=consultar),
+        resultado
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>La propiedad <code>curso.value</code> contiene la clave (<code>key</code>) de la opción seleccionada.</p>
+  <h4>6.10.3 Utilizar el evento on_change</h4>
+  <pre><code>def seleccionar(e):
+    print("Opción seleccionada:", e.control.value)
+
+curso = ft.Dropdown(
+    label="Curso",
+    options=[
+        ft.DropdownOption(key="1B", text="Primero"),
+        ft.DropdownOption(key="2B", text="Segundo"),
+        ft.DropdownOption(key="3B", text="Tercero")
+    ],
+    on_change=seleccionar
+)</code></pre>
+  <p>La lista desplegable reduce los errores que pueden producirse cuando el usuario escribe manualmente valores que deberían pertenecer a un conjunto definido.</p>
+  <div class="control-preview">
+    <div class="label">Vista previa</div>
+    <div class="demo">
+      <span class="demo-dropdown">Seleccione un curso ▾</span>
+    </div>
+  </div>
+  <div class="capsule reto"><b>Reto rápido</b>Vuelve a tu hipótesis de la activación. ¿Ya puedes diferenciar cuándo usar Checkbox (varias opciones), Radio (una sola opción del grupo), Switch (activar/desactivar) y Dropdown (elegir de una lista definida)? Ajusta tu respuesta si es necesario.</div>
+
+  <h3>6.11 Control Slider: selección de valores mediante una barra</h3>
+  <p><code>ft.Slider</code> permite seleccionar un valor dentro de un intervalo. Se usa para volumen, brillo, tamaño, intensidad y otras propiedades que admiten valores dentro de un rango.</p>
+  <pre><code>ft.Slider(
+    min=0,
+    max=100,
+    value=50,
+    divisions=10,
+    label="{value}"
+)</code></pre>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    valor = ft.Text("Nivel: 50")
+
+    def actualizar(e):
+        valor.value = f"Nivel: {int(e.control.value)}"
+
+    barra = ft.Slider(
+        min=0, max=100, value=50,
+        divisions=10, on_change=actualizar
+    )
+
+    page.add(
+        ft.Text("Seleccione un nivel:"),
+        barra,
+        valor
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>El evento <code>on_change</code> permite conocer el valor seleccionado y actualizar la interfaz.</p>
+  <div class="control-preview">
+    <div class="label">Vista previa</div>
+    <div class="demo">
+      <span class="demo-slider"></span>
+    </div>
+  </div>
+
+  <h3>6.12 Control Image: presentación de imágenes</h3>
+  <p><code>ft.Image</code> incorpora imágenes a la interfaz: logotipos, fotografías, ilustraciones, imágenes de productos, fotografías de perfil, material educativo.</p>
+  <pre><code>ft.Image(
+    src="assets/images/logo.png",
+    width=160,
+    height=160,
+    fit=ft.BoxFit.CONTAIN
+)
+
+ft.Image(
+    src="https://flet.dev/img/logo.svg",
+    width=150,
+    height=150
+)</code></pre>
+  <p>Para una aplicación móvil que debe funcionar sin conexión, conviene almacenar localmente los recursos que necesite mostrar.</p>
+  <h4>6.12.3 Ajustar una imagen</h4>
+  <table>
+    <tr><th>Propiedad</th><th>Resultado</th></tr>
+    <tr><td><code>ft.BoxFit.CONTAIN</code></td><td>Muestra la imagen completa.</td></tr>
+    <tr><td><code>ft.BoxFit.COVER</code></td><td>Ocupa el espacio y puede recortar la imagen.</td></tr>
+    <tr><td><code>ft.BoxFit.FILL</code></td><td>Ajusta la imagen al espacio disponible.</td></tr>
+  </table>
+  <pre><code>ft.Image(
+    src="assets/imagenes/estudiante.jpg",
+    width=180,
+    height=180,
+    fit=ft.BoxFit.COVER,
+    border_radius=15
+)</code></pre>
+
+  <h3>6.13 Control Icon: utilización de iconos</h3>
+  <p><code>ft.Icon</code> representa visualmente una función o un elemento. Los iconos facilitan la identificación de acciones y reducen la necesidad de textos extensos.</p>
+  <pre><code>ft.Icon(ft.Icons.HOME, size=35, color=ft.Colors.BLUE)
+
+ft.Row(
+    controls=[
+        ft.Icon(ft.Icons.SCHOOL, size=30, color=ft.Colors.BLUE),
+        ft.Text("Aula virtual", size=20, weight=ft.FontWeight.BOLD)
+    ],
+    spacing=10
+)</code></pre>
+  <table>
+    <tr><th>Identificador</th><th>Aplicación</th></tr>
+    <tr><td><code>ft.Icons.HOME</code></td><td>Inicio</td></tr>
+    <tr><td><code>ft.Icons.PERSON</code></td><td>Usuario</td></tr>
+    <tr><td><code>ft.Icons.SEARCH</code></td><td>Búsqueda</td></tr>
+    <tr><td><code>ft.Icons.SAVE</code></td><td>Guardar</td></tr>
+    <tr><td><code>ft.Icons.EDIT</code></td><td>Editar</td></tr>
+    <tr><td><code>ft.Icons.DELETE</code></td><td>Eliminar</td></tr>
+    <tr><td><code>ft.Icons.SETTINGS</code></td><td>Configuración</td></tr>
+    <tr><td><code>ft.Icons.SCHOOL</code></td><td>Educación</td></tr>
+    <tr><td><code>ft.Icons.BOOK</code></td><td>Material de estudio</td></tr>
+    <tr><td><code>ft.Icons.CHECK_CIRCLE</code></td><td>Confirmación</td></tr>
+  </table>
+  <h4>6.13.4 IconButton</h4>
+  <pre><code>ft.IconButton(
+    icon=ft.Icons.SEARCH,
+    tooltip="Buscar"
+)
+
+def buscar(e):
+    print("Ejecutando búsqueda")
+
+boton_buscar = ft.IconButton(
+    icon=ft.Icons.SEARCH,
+    tooltip="Buscar",
+    on_click=buscar
+)</code></pre>
+  <p>La propiedad <code>tooltip</code> proporciona una descripción de la función, especialmente útil cuando el botón no tiene texto visible.</p>
+  <div class="capsule ojo"><b>Ojo con esto</b>Si usas un ícono sin tooltip y sin texto visible, un usuario nuevo no sabrá qué hace. El tooltip es una forma mínima de accesibilidad.</div>
+
+  <h3>6.14 Control ProgressBar: barra de progreso</h3>
+  <p><code>ft.ProgressBar</code> muestra visualmente el avance de una operación: descarga de archivos, procesamiento, carga de datos, avance de una actividad, porcentaje completado.</p>
+  <pre><code>ft.ProgressBar(value=0.65, width=300)
+
+ft.ProgressBar(value=None, width=300)</code></pre>
+  <p><code>value</code> es una proporción entre 0 y 1. En el ejemplo, 0.65 corresponde al 65 %. <code>value=None</code> produce un indicador indeterminado (cuando no se sabe cuánto durará la operación).</p>
+  <h4>6.14.3 Actualizar el progreso</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    progreso = ft.ProgressBar(value=0, width=300)
+    porcentaje = ft.Text("0 %")
+    valor = 0
+
+    def avanzar(e):
+        nonlocal valor
+        valor += 10
+        if valor > 100:
+            valor = 0
+        progreso.value = valor / 100
+        porcentaje.value = f"{valor} %"
+
+    page.add(
+        ft.Text("Avance de la actividad"),
+        progreso,
+        porcentaje,
+        ft.Button(content="Avanzar", on_click=avanzar)
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>Cada vez que se presiona el botón, el progreso aumenta diez puntos porcentuales. Al superar el 100 %, vuelve a cero.</p>
+  <div class="control-preview">
+    <div class="label">Vista previa</div>
+    <div class="demo">
+      <span class="demo-progress"><div></div></span> <span style="margin-left:8px">65 %</span>
+    </div>
+  </div>
+
+  <h3>6.15 Control ProgressRing: indicador circular</h3>
+  <p><code>ft.ProgressRing</code> presenta el progreso mediante un indicador circular. Se usa para mostrar que una operación está en proceso o representar un porcentaje de avance.</p>
+  <pre><code>ft.ProgressRing(
+    value=0.75,
+    color=ft.Colors.BLUE,
+    bgcolor=ft.Colors.BLUE_100,
+    stroke_width=6
+)</code></pre>
+  <p>En este caso se representa un avance del 75 %.</p>
+  <h4>6.15.2 Indicador indeterminado</h4>
+  <p class="muted"><em>(El documento fuente se interrumpe aquí. No se ha inventado contenido adicional para las secciones posteriores.)</em></p>
+  <div class="capsule piensa"><b>Piensa un momento</b>Si una descarga no sabe cuánto durará, ¿qué usarías: una barra con valor fijo o un indicador indeterminado? Piensa en apps reales: cuando WhatsApp dice "conectando…" no muestra un porcentaje, muestra un spinner. Esa decisión de diseño comunica honestidad: "no sé cuánto falta".</div>
+
+  <h3>Actividades de análisis</h3>
+  <details>
+    <summary>1. Observa y clasifica</summary>
+    <div class="body"><p>Elige tres aplicaciones de tu teléfono. Para cada una identifica al menos cinco controles visuales (Text, Button, TextField, Checkbox, Radio, Switch, Dropdown, Slider, Image, Icon, ProgressBar, ProgressRing) y clasifícalos según la tabla 6.3.1.</p></div>
+  </details>
+  <details>
+    <summary>2. Combina controles</summary>
+    <div class="body"><p>Diseña en papel un formulario de inscripción a una actividad escolar que use al menos: 2 TextField, 1 Dropdown, 1 Checkbox, 1 RadioGroup, 1 Slider, 1 ProgressBar y 1 Button. Dibuja la distribución en pantalla de teléfono.</p></div>
+  </details>
+  <details>
+    <summary>3. Reflexión metacognitiva</summary>
+    <div class="body"><p>¿Cuál de los controles te resultó más difícil de comprender: Checkbox vs Radio vs Switch, Dropdown con key/text, Slider, o ProgressBar indeterminado? ¿Por qué crees que fue así?</p></div>
+  </details>
+</section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<section id="laboratorio">
+  <h2><span class="num">7</span> Laboratorio práctico</h2>
+  <h3>Objetivo</h3>
+  <p>Analizar un formulario Flet completo y comprobar si cumple los elementos esenciales del capítulo: controles de presentación, entrada, selección, acción y progreso, con eventos asociados y organización coherente.</p>
+  <h3>Contextualización</h3>
+  <p>La Unidad Educativa “Ibarra” necesita una aplicación Flet para registrar a los estudiantes del primer quimestre. El formulario debe pedir nombres, curso (dropdown), aceptar términos (checkbox), elegir modalidad (radio), indicar intensidad de compromiso (slider), mostrar progreso de inscripción y permitir guardar.</p>
+  <h3>Recursos</h3>
+  <p class="muted">Simulación estructural segura: el sistema analiza los controles, propiedades y eventos del código sin ejecutarlo (sin <code>eval</code>).</p>
+
+  <div class="lab" id="lab1">
+    <div class="lab-title">Laboratorio · Verificador de formulario Flet</div>
+    <p class="muted">Escribe o modifica tu código. El sistema verificará si contiene los controles y propiedades esenciales del capítulo.</p>
+    <textarea id="labCode" aria-label="Código Flet del laboratorio">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Registro de estudiantes"
+    page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+
+    titulo = ft.Text("Registro de estudiantes", size=24, weight=ft.FontWeight.BOLD)
+    subtitulo = ft.Text("Completa tus datos personales", size=14, color=ft.Colors.GREY_700)
+
+    nombre = ft.TextField(label="Nombres completos", hint_text="Ej: Ana María")
+    edad = ft.TextField(label="Edad", keyboard_type=ft.KeyboardType.NUMBER)
+
+    curso = ft.Dropdown(
+        label="Curso",
+        options=[
+            ft.DropdownOption(key="1B", text="Primero de Bachillerato"),
+            ft.DropdownOption(key="2B", text="Segundo de Bachillerato"),
+            ft.DropdownOption(key="3B", text="Tercero de Bachillerato")
+        ]
+    )
+
+    modalidad = ft.RadioGroup(
+        content=ft.Column(
+            controls=[
+                ft.Radio(value="presencial", label="Presencial"),
+                ft.Radio(value="virtual", label="Virtual")
+            ]
+        )
+    )
+
+    acepto = ft.Checkbox(label="Acepto las condiciones del quimestre", value=False)
+    notificaciones = ft.Switch(label="Recibir notificaciones", value=True)
+
+    nivel = ft.Slider(min=0, max=100, value=50, divisions=10, label="{value}")
+    progreso = ft.ProgressBar(value=0.0, width=300)
+    estado = ft.Text("Esperando acción", size=14)
+
+    def guardar(e):
+        if not nombre.value or not acepto.value:
+            estado.value = "Completa los campos obligatorios"
+        else:
+            estado.value = "Registro exitoso"
+            progreso.value = 1.0
+
+    boton = ft.Button(content="Guardar", icon=ft.Icons.SAVE, on_click=guardar)
+
+    page.add(
+        ft.Column(
+            controls=[
+                titulo, subtitulo,
+                nombre, edad, curso, modalidad,
+                acepto, notificaciones, nivel,
+                progreso, estado, boton
+            ],
+            spacing=15
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</textarea>
+    <div class="controls">
+      <button class="btn small" id="btnSimular">Verificar formulario</button>
+      <button class="btn small ghost" id="btnRestaurar">Restaurar ejemplo</button>
+    </div>
+    <div class="lab-output" id="labOutput" aria-live="polite"></div>
+    <div class="status" id="labStatus"></div>
+  </div>
+
+  <h3>Procedimiento sugerido</h3>
+  <ol>
+    <li>Verifica el código inicial y observa los criterios cumplidos.</li>
+    <li>Elimina el <code>RadioGroup</code> y verifica: ¿qué detecta el sistema?</li>
+    <li>Quita <code>on_click=guardar</code> del botón y verifica de nuevo.</li>
+    <li>Cambia <code>value=0.0</code> del ProgressBar a <code>value=None</code> y verifica.</li>
+    <li>Añade un <code>ft.Image</code> del logotipo y verifica cómo cambia el reporte.</li>
+    <li>Responde: ¿cuál es el control más apropiado para "modalidad" y por qué no usarías un Checkbox ahí?</li>
+  </ol>
+  <div class="capsule piensa"><b>Piensa un momento</b>La verificación no ejecuta Flet real: te ayuda a razonar la estructura. Cuando pases a Thonny, ya tendrás la lógica clara.</div>
+  <h3>Análisis de resultados</h3>
+  <p>¿Cuántos controles distintos detectó el sistema? ¿Cumple tu formulario los principios de una buena interfaz (claridad, simplicidad, consistencia, legibilidad, accesibilidad, adaptabilidad, retroalimentación)? ¿Qué pasaría si el usuario no acepta las condiciones? Anota tus respuestas en el diario.</p>
+</section>
+
+<!-- ===================== DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio">
+  <h2><span class="num">8</span> Desafío integrador</h2>
+  <h3>Nombre</h3>
+  <p><strong>“Formulario de inscripción para la feria de emprendimiento”</strong></p>
+  <h3>Problema</h3>
+  <p>El colegio organiza una feria de emprendimiento y necesita registrar a los estudiantes participantes. La secretaría pide una aplicación Flet que recoja los datos del proyecto, permita elegir categoría, aceptar condiciones y ver el progreso de inscripción.</p>
+  <h3>Objetivo</h3>
+  <p>Construir un formulario Flet completo que integre al menos ocho controles visuales distintos, con eventos que capturen la información, validen campos y retroalimenten al usuario.</p>
+  <h3>Producto esperado</h3>
+  <ul>
+    <li>Un archivo <code>main.py</code> funcional con el formulario.</li>
+    <li>Al menos ocho controles distintos del capítulo.</li>
+    <li>Al menos dos eventos (<code>on_click</code>, <code>on_change</code>, <code>on_submit</code>…).</li>
+    <li>Un área de mensajes que retroalimente al usuario.</li>
+    <li>Justificación escrita (máx. 150 palabras) de qué control usaste para cada campo y por qué.</li>
+  </ul>
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Define los datos que necesitas: nombre del equipo, integrantes, categoría, descripción, contacto, aceptación de términos.</li>
+    <li>Elige el control más adecuado para cada campo (TextField para texto libre, Dropdown para categoría predefinida, RadioGroup para opciones excluyentes, Checkbox para aceptar condiciones, Slider para nivel de avance).</li>
+    <li>Organiza los controles verticalmente (Column) y agrupa por secciones.</li>
+    <li>Asocia eventos que capturen la información y actualicen un área de mensajes.</li>
+    <li>Usa ProgressBar para mostrar el avance del formulario según los campos completados.</li>
+    <li>Prueba en tamaños de ventana diferentes.</li>
+  </ol>
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Al menos 8 controles distintos del capítulo.</li>
+    <li>Uso de <code>on_click</code> en un botón.</li>
+    <li>Uso de <code>on_change</code> en al menos un control de entrada o selección.</li>
+    <li>Validación de campos obligatorios.</li>
+    <li>Retroalimentación visual (mensaje y/o ProgressBar).</li>
+  </ul>
+  <h3>Evidencias</h3>
+  <ul>
+    <li>Código <code>main.py</code> comentado.</li>
+    <li>Justificación escrita por control.</li>
+    <li>Diario metacognitivo.</li>
+  </ul>
+  <h3>Criterios de evaluación</h3>
+  <p>Rúbrica del Bloque 16: comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+  <h3>Preguntas de reflexión</h3>
+  <ul>
+    <li>¿Por qué elegiste Dropdown para la categoría y no un TextField?</li>
+    <li>¿Cómo validaste que el usuario haya completado todos los campos?</li>
+    <li>¿Qué cambiarías si tuvieras que añadir diez categorías más?</li>
+    <li>¿Qué control te costó más usar y por qué?</li>
+  </ul>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Un formulario no está listo cuando "captura datos". Está listo cuando valida, retroalimenta y no permite que el usuario se pierda. Eso es pensar en el usuario, no solo en el código.</div>
+</section>
+
+<!-- ===================== EVALUACIÓN FINAL ===================== -->
+<section id="evaluacion">
+  <h2><span class="num">9</span> Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. No podrás avanzar sin responder. Al final verás tu resultado e interpretación.</p>
+  <div class="progress-pill" id="quizProgress">Pregunta 1 de 5</div>
+  <div id="finalQuiz"></div>
+  <div id="finalResult" class="feedback"></div>
+  <div class="controls" style="margin-top:12px">
+    <button class="btn small ghost" id="btnReiniciarQuiz" style="display:none">Reiniciar cuestionario</button>
+  </div>
+</section>
+
+<!-- ===================== RÚBRICA ===================== -->
+<section id="rubrica">
+  <h2><span class="num">10</span> Rúbrica de evaluación por competencias</h2>
+  <table class="rubric">
+    <tr>
+      <th>Criterio (peso)</th>
+      <th>Excelente</th>
+      <th>Satisfactorio</th>
+      <th>En proceso</th>
+      <th>Inicial</th>
+    </tr>
+    <tr>
+      <td><strong>Comprensión conceptual</strong> (20 %)</td>
+      <td>Explica con precisión la función de cada control y cuándo usarlo (Checkbox vs Radio vs Switch vs Dropdown).</td>
+      <td>Explica correctamente la mayoría de los controles.</td>
+      <td>Confunde algunos controles o los describe superficialmente.</td>
+      <td>No identifica los controles básicos.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplicación técnica</strong> (30 %)</td>
+      <td>Construye un formulario con 8+ controles bien combinados, eventos funcionales, validación y retroalimentación.</td>
+      <td>Formulario funcional con errores menores.</td>
+      <td>Formulario parcial o sin eventos asociados.</td>
+      <td>El código no compila o no ejecuta la función principal.</td>
+    </tr>
+    <tr>
+      <td><strong>Resolución de problemas</strong> (20 %)</td>
+      <td>Detecta y corrige problemas de eventos, validación o estructura con criterio propio.</td>
+      <td>Corrige problemas con pistas del docente.</td>
+      <td>Reconoce problemas pero no logra corregirlos.</td>
+      <td>No identifica problemas.</td>
+    </tr>
+    <tr>
+      <td><strong>Creatividad e innovación</strong> (15 %)</td>
+      <td>Personaliza el formulario con identidad propia y mensajes contextualizados al colegio o al entorno.</td>
+      <td>Personaliza el formulario de forma adecuada.</td>
+      <td>Reutiliza el ejemplo sin adaptarlo.</td>
+      <td>No propone personalización.</td>
+    </tr>
+    <tr>
+      <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+      <td>Entrega evidencias completas, código comentado, justificación detallada y reflexión profunda.</td>
+      <td>Evidencias completas con reflexión básica.</td>
+      <td>Evidencias incompletas o reflexión superficial.</td>
+      <td>No presenta evidencias.</td>
+    </tr>
+  </table>
+  <p class="muted">La rúbrica orienta la mejora: identifica en qué nivel estás y qué paso concreto puedes dar para avanzar.</p>
+</section>
+
+<!-- ===================== DIARIO ===================== -->
+<section id="diario" class="journal">
+  <h2><span class="num">11</span> Diario de aprendizaje</h2>
+  <p class="muted">Espacio voluntario de reflexión. Tus respuestas permanecen en tu dispositivo y no se envían a ningún servidor.</p>
+  <label for="j1">¿Qué aprendí hoy sobre controles visuales?</label>
+  <textarea id="j1" placeholder="Escribe tu reflexión..."></textarea>
+  <label for="j2">¿Qué fue lo más difícil de entender?</label>
+  <textarea id="j2"></textarea>
+  <label for="j3">¿Qué error detecté y cómo lo solucioné?</label>
+  <textarea id="j3"></textarea>
+  <label for="j4">¿Cómo aplicaría estos controles en mi entorno?</label>
+  <textarea id="j4"></textarea>
+  <button class="btn small ghost" id="btnGuardarDiario" style="margin-top:12px">Guardar en mi dispositivo</button>
+  <span id="diarioStatus" class="status ok" style="margin-left:10px"></span>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section id="cierre">
+  <h2><span class="num">12</span> Cierre pedagógico</h2>
+  <h3>Síntesis conceptual</h3>
+  <p>Los controles visuales de Flet se organizan en categorías (presentación, interacción, entrada, selección, organización, información, navegación, mensajes) y cumplen funciones específicas: <code>Text</code> informa, <code>Button</code> acciona, <code>TextField</code> recibe, <code>Checkbox</code> permite varias opciones independientes, <code>Radio</code> permite una sola alternativa del grupo, <code>Switch</code> activa/desactiva, <code>Dropdown</code> presenta opciones predefinidas, <code>Slider</code> selecciona valores en un rango, <code>Image</code> incorpora recursos gráficos, <code>Icon</code> representa funciones, <code>ProgressBar</code> y <code>ProgressRing</code> muestran avance. Los eventos (<code>on_click</code>, <code>on_change</code>, <code>on_submit</code>, <code>on_focus</code>, <code>on_blur</code>) conectan la acción del usuario con la lógica de la aplicación.</p>
+  <h3>Principales aprendizajes</h3>
+  <ul>
+    <li>Cada control cumple una función específica: no uses Checkbox donde va Radio.</li>
+    <li>Un botón sin evento no hace nada: es decoración.</li>
+    <li>El valor de cada control (value) es la información que se procesa.</li>
+    <li>Dropdown con key/text reduce errores porque limita las opciones.</li>
+    <li>El tooltip en IconButton es una forma mínima de accesibilidad.</li>
+    <li>ProgressBar con value=None comunica honestidad cuando no se sabe cuánto durará.</li>
+    <li>Los formularios necesitan validación y retroalimentación para no perder al usuario.</li>
+  </ul>
+  <h3>Habilidades desarrolladas</h3>
+  <p>Pensamiento computacional (descomposición, abstracción, diseño de flujos de interacción), criterio de selección de controles, validación de información, documentación de decisiones, empatía por el usuario móvil.</p>
+  <h3>Aplicaciones prácticas</h3>
+  <p>Formularios de registro escolar, encuestas de satisfacción del barrio, catálogos de productos de emprendimientos familiares, paneles de control para la cooperativa, sistemas de inscripción para eventos comunitarios.</p>
+  <h3>Actividad de transferencia</h3>
+  <p>Identifica una necesidad real de tu entorno (registro para la catequesis, inscripción a un torneo deportivo, encuesta para la tienda del barrio) y diseña en papel el formulario Flet que la resuelva. Elige los controles adecuados y justifica cada elección.</p>
+  <h3>Reflexión final</h3>
+  <p>Has aprendido que cada control es una decisión: qué información pides, cómo la pides, qué permites elegir, cómo retroalimentas. Programar con esa mirada es respetar el tiempo y la atención de quien usará tu aplicación.</p>
+  <div class="capsule idea"><b>Mensaje inspirador</b>No necesitas construir la aplicación más grande: necesitas construir la más clara para quien la usará. Eso es <em>Bucle creativo</em>.</div>
+</section>
+
+<!-- ===================== PANEL DOCENTE ===================== -->
+<section id="docente">
+  <h2><span class="num">13</span> Panel docente</h2>
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="body">
+      <p><strong>Propósito:</strong> que el estudiante desarrolle criterio para elegir controles y construir formularios funcionales, no solo memorizar sintaxis.</p>
+      <p><strong>Estrategias:</strong> mostrar aplicaciones reales y pedir a los estudiantes que identifiquen controles; comparar Checkbox vs Radio vs Switch con ejemplos cotidianos; trabajar el formulario en papel antes de codificar; revisar entre pares con foco en validación y retroalimentación.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Planificación</summary>
+    <div class="body">
+      <p><strong>Secuencia:</strong> activación (10 min) → diagnóstico (10 min) → contenido 6.3 a 6.6 (40 min) → laboratorio (20 min) → 6.7 a 6.11 (40 min) → 6.12 a 6.15 (30 min) → desafío (40 min) → evaluación final (15 min) → cierre (10 min).</p>
+      <p><strong>Recursos:</strong> este recurso HTML, computadora con Python y Flet, Thonny, teléfono o tablet para pruebas.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Evaluación</summary>
+    <div class="body">
+      <p>Rúbrica del Bloque 16: comprensión 20 %, aplicación 30 %, resolución 20 %, creatividad 15 %, responsabilidad 15 %. Evidencias: código funcional, justificación por control, diario y evaluación final.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="body">
+      <p><strong>Mayor acompañamiento:</strong> partir del formulario de registro (6.6.5) y añadir un control a la vez. <strong>Conectividad limitada:</strong> trabajar el laboratorio y el desafío en papel; usar solo el diagnóstico y la evaluación final cuando haya conexión. <strong>Equipos sin teléfono:</strong> simular tamaños de ventana en el editor.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="body">
+      <p>Extensión: pedir a los estudiantes que rediseñen un formulario real del colegio (matrícula, autorización de salida) usando los controles del capítulo. Conexión futura: integrar el formulario con el capítulo 5 (creación de interfaces) y el capítulo 7 (distribución y organización de componentes).</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  menu.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}));
+
+/* ============ Barra de progreso ============ */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, {passive:true});
+
+/* ============ Diagnóstico inicial ============ */
+const diagnostico = [
+  {
+    q: "Necesitas que el usuario acepte las condiciones de uso de tu aplicación (una sola opción, activar/desactivar). ¿Qué control usas?",
+    opts: ["ft.RadioGroup","ft.Checkbox","ft.Dropdown","ft.Slider"],
+    correct: 1,
+    exp: "Checkbox permite marcar o desmarcar una opción independiente. Es ideal para aceptar condiciones, activar notificaciones, etc."
+  },
+  {
+    q: "Quieres que el usuario elija UNA sola especialidad entre Informática, Contabilidad y Turismo. ¿Qué control usas?",
+    opts: ["ft.Checkbox","ft.Switch","ft.RadioGroup con ft.Radio","ft.Dropdown"],
+    correct: 2,
+    exp: "RadioGroup permite elegir una sola alternativa dentro de un grupo (opciones excluyentes). El Dropdown también permitiría una selección única, pero para un conjunto pequeño de opciones visibles se usa RadioGroup."
+  },
+  {
+    q: "Un campo debe aceptar solo números y, en Android, mostrar el teclado numérico. ¿Qué propiedad de TextField usas?",
+    opts: ["keyboard_type=ft.KeyboardType.NUMBER","password=True","multiline=True","hint_text='Número'"],
+    correct: 0,
+    exp: "keyboard_type sugiere el tipo de teclado apropiado (NUMBER en este caso), especialmente útil en dispositivos Android."
+  },
+  {
+    q: "Quieres mostrar que una descarga está en proceso pero no sabes cuánto falta. ¿Qué valor de ProgressBar usarías?",
+    opts: ["value=0","value=1","value=None","value='cargando'"],
+    correct: 2,
+    exp: "value=None produce un indicador indeterminado: comunica que la operación está en proceso sin mostrar un porcentaje."
+  }
+];
+
+const diagContainer = document.getElementById('diagnosticoQuiz');
+const diagResult = document.getElementById('diagnosticoResult');
+
+function renderDiagnostico(){
+  diagContainer.innerHTML = '';
+  diagnostico.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<h4>${i+1}. ${item.q}</h4>`;
+    item.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + i;
+      input.value = j;
+      input.addEventListener('change', () => {
+        if (j === item.correct) {
+          label.classList.add('correct');
+        } else {
+          label.classList.add('incorrect');
+        }
+        let fb = div.querySelector('.feedback');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+          div.appendChild(fb);
+        }
+        fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+        fb.textContent = (j === item.correct ? '✔ Correcto. ' : '✘ Aún no. ') + item.exp;
+        div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+        div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+        actualizarResultadoDiagnostico();
+      });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(opt));
+      div.appendChild(label);
+    });
+    diagContainer.appendChild(div);
+  });
+}
+function actualizarResultadoDiagnostico(){
+  const respondidas = diagnostico.filter((_, i) => {
+    const sel = document.querySelector(`input[name="diag${i}"]:checked`);
+    return sel !== null;
+  }).length;
+  if (respondidas === diagnostico.length) {
+    diagResult.className = 'feedback show good';
+    diagResult.innerHTML = '<strong>Diagnóstico completado.</strong> Este resultado no es una nota: es tu punto de partida. Si acertaste menos de lo esperado, el contenido que sigue fue diseñado para construir estas ideas paso a paso.';
+  } else {
+    diagResult.className = 'feedback show warn';
+    diagResult.textContent = 'Has respondido ' + respondidas + ' de ' + diagnostico.length + ' preguntas.';
+  }
+}
+renderDiagnostico();
+
+/* ============ Laboratorio: verificador de formulario Flet (sin eval) ============ */
+const labCode = document.getElementById('labCode');
+const labOutput = document.getElementById('labOutput');
+const labStatus = document.getElementById('labStatus');
+const CODIGO_INICIAL = labCode.value;
+
+function verificarFormulario(codigo){
+  labOutput.innerHTML = '';
+  const criterios = [];
+
+  // Controles obligatorios de distintas categorías
+  const controles = [
+    {patron: /ft\.Text\s*\(/, label: 'ft.Text (presentación)', obligatorio: true},
+    {patron: /ft\.Button\s*\(/, label: 'ft.Button (acción)', obligatorio: true},
+    {patron: /ft\.TextField\s*\(/, label: 'ft.TextField (entrada)', obligatorio: true},
+    {patron: /ft\.Checkbox\s*\(/, label: 'ft.Checkbox (selección múltiple)', obligatorio: false},
+    {patron: /ft\.RadioGroup\s*\(/, label: 'ft.RadioGroup (opción excluyente)', obligatorio: false},
+    {patron: /ft\.Switch\s*\(/, label: 'ft.Switch (activar/desactivar)', obligatorio: false},
+    {patron: /ft\.Dropdown\s*\(/, label: 'ft.Dropdown (lista desplegable)', obligatorio: false},
+    {patron: /ft\.Slider\s*\(/, label: 'ft.Slider (rango de valores)', obligatorio: false},
+    {patron: /ft\.Image\s*\(/, label: 'ft.Image (imagen)', obligatorio: false},
+    {patron: /ft\.Icon\s*\(/, label: 'ft.Icon (icono)', obligatorio: false},
+    {patron: /ft\.ProgressBar\s*\(/, label: 'ft.ProgressBar (progreso)', obligatorio: false},
+    {patron: /ft\.ProgressRing\s*\(/, label: 'ft.ProgressRing (progreso circular)', obligatorio: false}
+  ];
+
+  let controlesDetectados = 0;
+  controles.forEach(c => {
+    const ok = c.patron.test(codigo);
+    if (ok) controlesDetectados++;
+    criterios.push({
+      ok: ok || !c.obligatorio,
+      label: c.label,
+      detalle: ok ? 'detectado' : (c.obligatorio ? 'OBLIGATORIO: falta en el código' : 'no detectado (opcional)')
+    });
+  });
+
+  // Eventos
+  const tieneOnClick = /on_click\s*=/.test(codigo);
+  criterios.push({ok: tieneOnClick, label: 'Evento on_click', detalle: tieneOnClick ? 'detectado' : 'falta: los botones no ejecutarán acciones'});
+
+  const tieneOnChange = /on_change\s*=/.test(codigo);
+  criterios.push({ok: tieneOnChange, label: 'Evento on_change', detalle: tieneOnChange ? 'detectado' : 'recomendable en campos de entrada o selección'});
+
+  // Uso de value
+  const tieneValue = /\.value\s*=/.test(codigo);
+  criterios.push({ok: tieneValue, label: 'Actualización de propiedades (.value = ...)', detalle: tieneValue ? 'detectado' : 'no se actualiza ningún control'});
+
+  // Organización
+  const tieneColumna = /ft\.(Column|Row)\s*\(/.test(codigo);
+  criterios.push({ok: tieneColumna, label: 'Organización con Column o Row', detalle: tieneColumna ? 'detectada' : 'falta organización'});
+
+  // Render resumen
+  const resumen = document.createElement('div');
+  resumen.style.fontWeight = '700';
+  resumen.style.color = '#4dd4ac';
+  resumen.style.marginBottom = '8px';
+  resumen.textContent = 'Resultado de la verificación de formulario: (' + controlesDetectados + ' controles distintos detectados)';
+  labOutput.appendChild(resumen);
+
+  let okCount = 0;
+  criterios.forEach(c => {
+    const item = document.createElement('div');
+    item.style.padding = '5px 0';
+    item.style.fontSize = '.88rem';
+    item.innerHTML = (c.ok ? '<span style="color:#4dd4ac;font-weight:700">✔</span> ' : '<span style="color:#f2726f;font-weight:700">✘</span> ') +
+      '<strong>' + c.label + '</strong> — <span style="color:#9fb0c9">' + c.detalle + '</span>';
+    labOutput.appendChild(item);
+    if (c.ok) okCount++;
+  });
+
+  const total = criterios.length;
+  const porcentaje = Math.round(okCount / total * 100);
+  labStatus.className = 'status ' + (porcentaje >= 80 ? 'ok' : porcentaje >= 55 ? 'warn' : 'err');
+  labStatus.textContent = 'Cumplimiento: ' + okCount + ' de ' + total + ' criterios (' + porcentaje + '%). ' +
+    (porcentaje >= 80 ? '¡Formulario completo según el capítulo!' :
+     porcentaje >= 55 ? 'Avance parcial: revisa los elementos faltantes.' :
+     'Faltan elementos esenciales. Revisa el capítulo 6.4 a 6.15.');
+}
+
+document.getElementById('btnSimular').addEventListener('click', () => verificarFormulario(labCode.value));
+document.getElementById('btnRestaurar').addEventListener('click', () => {
+  labCode.value = CODIGO_INICIAL;
+  labOutput.innerHTML = '';
+  labStatus.textContent = '';
+  labStatus.className = 'status';
+});
+
+/* ============ Evaluación final: 5 preguntas ============ */
+const finalQuizData = [
+  {
+    q: "Un usuario debe elegir UNA sola modalidad de estudio (Presencial / Virtual / Híbrida). ¿Qué control es el más adecuado?",
+    opts: [
+      "Tres ft.Checkbox independientes",
+      "Un ft.RadioGroup con tres ft.Radio",
+      "Un ft.Slider con tres posiciones",
+      "Tres ft.TextField"
+    ],
+    correct: 1,
+    exp: "RadioGroup permite elegir una sola alternativa dentro de un grupo (opciones excluyentes). El capítulo lo recomienda para elecciones excluyentes (6.8 y tabla comparativa Checkbox/Radio)."
+  },
+  {
+    q: "Tienes un Dropdown con opciones definidas por key y text. Al consultar curso.value, ¿qué obtienes?",
+    opts: [
+      "El texto visible de la opción",
+      "La clave (key) de la opción seleccionada",
+      "Un objeto DropdownOption completo",
+      "Un número índice de la opción"
+    ],
+    correct: 1,
+    exp: "El capítulo indica: 'La propiedad curso.value contiene la clave de la opción seleccionada' (6.10.2). key es el código interno; text es lo que ve el usuario."
+  },
+  {
+    q: "En un Slider con on_change=actualizar, escribes actualizar(e) y quieres mostrar el valor seleccionado. ¿Cómo lo obtienes correctamente?",
+    opts: [
+      "Con e.value",
+      "Con e.control.value",
+      "Con barra.value del objeto global",
+      "Con e.slider"
+    ],
+    correct: 1,
+    exp: "Como en otros eventos, e.control accede al control que generó el evento. En el ejemplo del capítulo (6.11.2) se usa int(e.control.value) para mostrar el nivel."
+  },
+  {
+    q: "Un estudiante va a mostrar una foto de perfil en una tarjeta circular. Quiere que la imagen ocupe todo el espacio disponible aunque se recorte un poco. ¿Qué configuración usa?",
+    opts: [
+      "ft.BoxFit.CONTAIN y border_radius=15",
+      "ft.BoxFit.COVER y border_radius=15",
+      "ft.BoxFit.FILL y border_radius=0",
+      "ft.BoxFit.NONE y border_radius=15"
+    ],
+    correct: 1,
+    exp: "COVER ocupa el espacio disponible recortando si es necesario. CONTAIN mostraría la imagen completa con márgenes. El ejemplo del capítulo (6.12.3) usa COVER con border_radius para redondear las esquinas."
+  },
+  {
+    q: "En una aplicación móvil que puede usarse sin conexión, un estudiante usa ft.Image(src='https://...'). ¿Qué evaluación haces?",
+    opts: [
+      "Es la mejor opción porque ahorra espacio",
+      "Es aceptable, pero para funcionar sin conexión conviene almacenar localmente los recursos que necesita mostrar",
+      "No hay ninguna diferencia práctica",
+      "Debe usar siempre rutas de Internet"
+    ],
+    correct: 1,
+    exp: "El capítulo (6.12.2) advierte: 'Para una aplicación móvil que debe funcionar sin conexión, es conveniente almacenar localmente los recursos que necesite mostrar'."
+  }
+];
+
+const finalQuiz = document.getElementById('finalQuiz');
+const finalResult = document.getElementById('finalResult');
+const quizProgress = document.getElementById('quizProgress');
+const btnReiniciarQuiz = document.getElementById('btnReiniciarQuiz');
+
+let currentQ = 0;
+let score = 0;
+let answered = [];
+
+function renderFinalQuiz(){
+  finalQuiz.innerHTML = '';
+  finalResult.className = 'feedback';
+  finalResult.innerHTML = '';
+  btnReiniciarQuiz.style.display = 'none';
+  currentQ = 0;
+  score = 0;
+  answered = new Array(finalQuizData.length).fill(false);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  finalQuiz.innerHTML = '';
+  if (currentQ >= finalQuizData.length) {
+    mostrarResultadoFinal();
+    return;
+  }
+  quizProgress.textContent = `Pregunta ${currentQ+1} de ${finalQuizData.length}`;
+  const item = finalQuizData[currentQ];
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `<h4>${currentQ+1}. ${item.q}</h4>`;
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+
+  item.opts.forEach((opt, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'q' + currentQ;
+    input.value = j;
+
+    input.addEventListener('change', () => {
+      if (answered[currentQ]) return;
+      answered[currentQ] = true;
+      const correct = (j === item.correct);
+      if (correct) { label.classList.add('correct'); score++; }
+      else { label.classList.add('incorrect'); }
+      if (!correct) {
+        div.querySelectorAll('.option').forEach((o, idx) => {
+          if (idx === item.correct) o.classList.add('correct');
+        });
+      }
+      div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+      div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+      fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = (correct ? '✔ ¡Correcto! ' : '✘ Revisa: ') + item.exp;
+      div.appendChild(fb);
+
+      const btnAdv = document.createElement('button');
+      btnAdv.className = 'btn small';
+      btnAdv.style.marginTop = '10px';
+      btnAdv.textContent = (currentQ === finalQuizData.length - 1) ? 'Ver resultado final' : 'Siguiente pregunta ▸';
+      btnAdv.addEventListener('click', () => {
+        currentQ++;
+        renderQuestion();
+      });
+      div.appendChild(btnAdv);
+    });
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(opt));
+    div.appendChild(label);
+  });
+  finalQuiz.appendChild(div);
+}
+
+function mostrarResultadoFinal(){
+  quizProgress.textContent = 'Cuestionario finalizado';
+  finalResult.className = 'feedback show';
+  let msg = '', cls = 'good';
+  if (score === 5) { msg = '¡Excelente! Dominas los controles visuales de Flet. Estás listo para construir formularios completos y funcionales.'; cls = 'good'; }
+  else if (score === 4) { msg = '¡Muy bien! Comprendiste casi todo. Revisa el concepto en el que fallaste y vuelve a intentarlo cuando quieras.'; cls = 'good'; }
+  else if (score === 3) { msg = 'Buen avance. Tienes las bases; repasa las secciones de Checkbox/Radio/Switch y Dropdown.'; cls = 'good'; }
+  else { msg = 'Estás en proceso. No te desanimes: vuelve al contenido, dibuja un formulario en papel y repite el laboratorio. El error es parte del aprendizaje.'; cls = 'bad'; }
+  finalResult.className = 'feedback show ' + cls;
+  finalResult.innerHTML = `<strong>Resultado final: ${score} de ${finalQuizData.length}.</strong><br>${msg}`;
+  btnReiniciarQuiz.style.display = 'inline-flex';
+}
+
+btnReiniciarQuiz.addEventListener('click', () => {
+  renderFinalQuiz();
+});
+
+renderFinalQuiz();
+
+/* ============ Diario: guardar localmente ============ */
+const camposDiario = ['j1','j2','j3','j4'];
+try {
+  camposDiario.forEach(id => {
+    const saved = localStorage.getItem('bucle_diario6_' + id);
+    if (saved) document.getElementById(id).value = saved;
+  });
+} catch(e){ /* localStorage no disponible */ }
+
+document.getElementById('btnGuardarDiario').addEventListener('click', () => {
+  const status = document.getElementById('diarioStatus');
+  try {
+    camposDiario.forEach(id => {
+      localStorage.setItem('bucle_diario6_' + id, document.getElementById(id).value);
+    });
+    status.className = 'status ok';
+    status.textContent = 'Guardado en este dispositivo.';
+  } catch(e) {
+    status.className = 'status warn';
+    status.textContent = 'No se pudo guardar automáticamente en este navegador.';
+  }
+});
+</script>
+</body>
+</html>

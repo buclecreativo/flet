@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Diseño visual y personalización de interfaces en Flet</title>
+<style>
+:root{
+  --bg:#0e1420; --bg2:#131b2b; --surface:#1a2335; --surface2:#212c42;
+  --line:#2c3a55; --txt:#e8eef9; --muted:#9fb0c9;
+  --accent:#4dd4ac; --accent2:#5aa9f5; --accent3:#f5b95a; --danger:#f2726f;
+  --radius:16px; --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 20% -10%,#1b2a44 0%,var(--bg) 55%) fixed;
+  color:var(--txt);line-height:1.65;font-size:16px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 1em}
+a{color:var(--accent2)}
+code,pre{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+code{background:#0b1220;padding:.1em .4em;border-radius:6px;color:#9fe8cf;font-size:.92em}
+pre{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.88rem;color:#cfe3ff}
+pre code{background:none;padding:0;color:inherit}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+  background:rgba(14,20,32,.82);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand strong{font-size:1.15rem;letter-spacing:.3px;color:var(--accent)}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.spacer{flex:1}
+nav.menu{display:flex;gap:6px;flex-wrap:wrap}
+nav.menu a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:6px 10px;border-radius:999px;border:1px solid transparent}
+nav.menu a:hover,nav.menu a:focus{color:var(--txt);border-color:var(--line);background:var(--surface)}
+.burger{display:none;background:var(--surface);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:8px}
+  nav.menu.open{display:flex}
+  .burger{display:block}
+}
+#progressWrap{height:4px;background:#0a101b}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+
+/* Contenedor */
+main{max-width:1000px;margin:0 auto;padding:26px 18px 80px}
+section{background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;margin:0 0 26px;box-shadow:var(--shadow);scroll-margin-top:86px}
+section h2{font-size:1.45rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+section h2 .num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#062018;font-weight:800;font-size:.85rem;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+h3{font-size:1.08rem;color:var(--accent);margin-top:20px}
+h4{font-size:.98rem;color:var(--accent2);margin-top:16px}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+
+/* Hero */
+.hero{text-align:center;padding:46px 24px;
+  background:radial-gradient(600px 260px at 50% 0%,rgba(77,212,172,.16),transparent 70%),
+    linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%)}
+.hero .kicker{color:var(--accent);letter-spacing:2px;font-size:.78rem;text-transform:uppercase}
+.hero h1{font-size:2.1rem;margin:10px 0 6px}
+.hero h1 em{color:var(--accent2);font-style:normal}
+.hero .tag{font-size:1.05rem;color:var(--muted);max-width:620px;margin:0 auto 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:.95rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover,.btn:focus{transform:translateY(-2px);box-shadow:0 8px 22px rgba(77,212,172,.28);outline:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:8px 16px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Grids y tarjetas */
+.grid{display:grid;gap:14px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h4{margin-top:0}
+
+/* Cápsulas */
+.capsule{border-left:4px solid var(--accent);background:#152033;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:.94rem}
+.capsule b{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.capsule.idea{border-color:var(--accent)} .capsule.idea b{color:var(--accent)}
+.capsule.vida{border-color:var(--accent2)} .capsule.vida b{color:var(--accent2)}
+.capsule.ojo{border-color:var(--danger)} .capsule.ojo b{color:var(--danger)}
+.capsule.piensa{border-color:var(--accent3)} .capsule.piensa b{color:var(--accent3)}
+.capsule.digital{border-color:#a78bfa} .capsule.digital b{color:#a78bfa}
+.capsule.mental{border-color:#f472b6} .capsule.mental b{color:#f472b6}
+.capsule.reto{border-color:#34d399} .capsule.reto b{color:#34d399}
+
+/* Tablas */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--accent)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+/* Acordeones */
+details{background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--accent);transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 14px;border-top:1px solid var(--line)}
+
+/* Laboratorio */
+.lab{background:#0d1626;border:1px dashed var(--accent);border-radius:14px;padding:16px;margin:16px 0}
+.lab .lab-title{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.lab textarea{width:100%;min-height:150px;background:#08101c;color:#cfe3ff;border:1px solid var(--line);border-radius:10px;padding:12px;
+  font-family:"Cascadia Code",Consolas,monospace;font-size:.85rem;resize:vertical}
+.lab .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lab-output{margin-top:12px;background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:70px}
+.mock-box{background:#1d2a44;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:.85rem;color:#cfe3ff;margin:4px 0}
+.status{font-size:.82rem;margin-top:8px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--accent3)}
+.status.err{color:var(--danger)}
+
+/* Quiz */
+.quiz-q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.quiz-q h4{margin-top:0}
+.option{display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:all .15s;background:#152033}
+.option:hover{border-color:var(--accent2)}
+.option input{margin-right:10px}
+.option.correct{border-color:var(--accent);background:rgba(77,212,172,.15)}
+.option.incorrect{border-color:var(--danger);background:rgba(242,114,111,.15)}
+.option.locked{cursor:not-allowed;opacity:.85}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(77,212,172,.12);border:1px solid var(--accent);color:#b9f3de}
+.feedback.bad{background:rgba(242,114,111,.12);border:1px solid var(--danger);color:#ffc9c7}
+.feedback.warn{background:rgba(245,185,90,.12);border:1px solid var(--accent3);color:#f7dfae}
+.progress-pill{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+
+/* Rúbrica */
+.rubric td{font-size:.85rem}
+
+/* Diario */
+.journal textarea{width:100%;min-height:70px;background:#08101c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:.9rem;resize:vertical}
+.journal label{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--muted)}
+
+/* Footer */
+footer.foot{text-align:center;padding:30px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer.foot strong{color:var(--accent)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tagline{font-style:italic;color:var(--muted)}
+
+/* Muestra de paleta */
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.swatch{width:80px;height:56px;border-radius:10px;display:grid;place-items:center;font-size:.68rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+</header>
+
+<main>
+
+<!-- ===================== PORTADA ===================== -->
+<section id="portada" class="hero">
+  <div class="kicker">Capítulo 8 · Flet · Bachillerato</div>
+  <h1>Diseño visual y personalización<br><em>de interfaces en Flet</em></h1>
+  <p class="tag">Una aplicación puede funcionar perfectamente… y aun así ser difícil de usar. El color, la tipografía, el espaciado y el tema no son adornos: son la forma en que tu idea se vuelve comprensible para otra persona.</p>
+  <p class="tagline">“Aprender. Experimentar. Reflexionar. Crear.”</p>
+  <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+</section>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section id="objetivo">
+  <h2><span class="num">2</span> Objetivo de aprendizaje</h2>
+  <p>Comprender y aplicar los principios fundamentales del diseño visual en interfaces Flet —armonía cromática, contraste, jerarquía, tipografía, temas claros y oscuros, estilos de botones y campos de entrada— para personalizar aplicaciones con identidad gráfica coherente, accesible y adaptable a dispositivos Android, desarrollando criterio estético, pensamiento crítico y responsabilidad ética en la creación de soluciones visuales que respondan a necesidades reales del contexto educativo ecuatoriano.</p>
+  <div class="capsule idea"><b>Idea clave</b>Diseñar no es decorar: es decidir qué ve primero la persona, qué entiende sin esfuerzo y qué siente al usar tu aplicación.</div>
+</section>
+
+<!-- ===================== COMPETENCIA ===================== -->
+<section id="competencia">
+  <h2><span class="num">3</span> Competencia a desarrollar</h2>
+  <p>El estudiante construye interfaces Flet con identidad visual propia, aplicando criterios de armonía cromática, jerarquía tipográfica y coherencia estilística, configurando temas claros y oscuros, personalizando controles (textos, botones, campos) y justificando sus decisiones de diseño en función de la legibilidad, el contraste, la usabilidad y las necesidades de un contexto educativo ecuatoriano, actuando con responsabilidad y ética digital.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Saber</h4><p class="muted">Principios del diseño visual, paletas, temas, tipografía, estilos y estados de controles.</p></div>
+    <div class="card"><h4>Saber hacer</h4><p class="muted">Configurar temas, definir paletas con constantes, personalizar textos, botones y campos de entrada.</p></div>
+    <div class="card"><h4>Saber ser</h4><p class="muted">Diseñar para todos, respetar el contraste, reconocer errores y mantener coherencia en todo el sistema.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ACTIVACIÓN ===================== -->
+<section id="activacion">
+  <h2><span class="num">4</span> Activación de conocimientos previos</h2>
+  <h3>El uniforme del colegio</h3>
+  <p>En tu colegio, cada institución tiene un uniforme: colores, escudo, tipografía en las camisetas. Cuando alguien ve a un estudiante con ese uniforme, sabe inmediatamente a qué institución pertenece. Si mañana cada curso usara colores diferentes, el uniforme dejaría de comunicar identidad.</p>
+  <p>Con las aplicaciones pasa lo mismo. La cooperativa del barrio, la farmacia de la esquina, la unidad educativa, el emprendimiento de tu familia: todos tienen colores, logotipo y estilo propio. Cuando esa identidad se traslada a una aplicación, la persona que la usa <strong>reconoce</strong> de quién es, confía en ella y sabe cómo moverse.</p>
+  <div class="capsule vida"><b>En la vida real</b>Piensa en la aplicación de tu banco. Si mañana cambiara de color sin avisar, pensarías que algo anda mal. La identidad visual es también una forma de confianza.</div>
+  <h3>Pregunta detonante</h3>
+  <p><strong>¿Cómo harías para que una aplicación de tu colegio se vea igual de coherente en un teléfono, en una tablet y en el proyector del aula, sin perder su identidad?</strong></p>
+  <p class="muted">Escribe tu primera hipótesis antes de continuar. La revisaremos al llegar a la sección de temas (8.3).</p>
+</section>
+
+<!-- ===================== DIAGNÓSTICO ===================== -->
+<section id="diagnostico">
+  <h2><span class="num">5</span> Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. No hay nota: solo queremos saber desde dónde partes.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="feedback"></div>
+</section>
+
+<!-- ===================== CONTENIDO ===================== -->
+<section id="contenido">
+  <h2><span class="num">6</span> Contenido y construcción del conocimiento</h2>
+
+  <h3>8.1 Fundamentos del diseño visual</h3>
+  <p>El diseño visual consiste en organizar y presentar los elementos gráficos de una interfaz para que la información sea <strong>comprensible, atractiva y fácil de utilizar</strong>. No se trata solo de seleccionar colores o botones llamativos: implica establecer relaciones entre elementos, definir prioridades y mantener una apariencia coherente.</p>
+
+  <h4>8.1.1 Principios fundamentales</h4>
+  <table>
+    <tr><th>Principio</th><th>Descripción</th></tr>
+    <tr><td>Simplicidad</td><td>Evitar elementos innecesarios y diseños saturados.</td></tr>
+    <tr><td>Consistencia</td><td>Mantener estilos similares en toda la aplicación.</td></tr>
+    <tr><td>Jerarquía visual</td><td>Destacar la información más importante.</td></tr>
+    <tr><td>Contraste</td><td>Diferenciar los elementos para facilitar su identificación.</td></tr>
+    <tr><td>Alineación</td><td>Organizar los controles siguiendo referencias visuales.</td></tr>
+    <tr><td>Proximidad</td><td>Agrupar elementos relacionados.</td></tr>
+    <tr><td>Equilibrio</td><td>Distribuir adecuadamente los elementos en la pantalla.</td></tr>
+    <tr><td>Legibilidad</td><td>Facilitar la lectura de textos y etiquetas.</td></tr>
+  </table>
+  <p>Estos principios deben aplicarse desde el diseño inicial de la aplicación, no como una corrección posterior.</p>
+
+  <h4>8.1.2 Identidad visual</h4>
+  <p>La identidad visual permite reconocer una aplicación mediante sus características gráficas. Puede incluir: logotipo, colores institucionales, tipografía, iconografía, estilo de botones, apariencia de las tarjetas e imágenes representativas.</p>
+  <p>Por ejemplo, una aplicación educativa institucional puede utilizar azul oscuro como color principal, rojo como color de acento y blanco como fondo predominante. La combinación debe mantenerse en las diferentes pantallas para que el usuario reconozca que pertenece al mismo sistema.</p>
+
+  <h4>8.1.3 Diseño centrado en el usuario</h4>
+  <ul>
+    <li>Utilizar etiquetas comprensibles.</li>
+    <li>Mantener una navegación sencilla.</li>
+    <li>Evitar instrucciones ambiguas.</li>
+    <li>Mostrar mensajes cuando se realizan operaciones.</li>
+    <li>Diferenciar las acciones principales de las secundarias.</li>
+    <li>Mantener tamaños adecuados para la interacción táctil.</li>
+    <li>Facilitar la lectura en diferentes condiciones de iluminación.</li>
+  </ul>
+  <div class="capsule vida"><b>En la vida real</b>Un adulto mayor que usa la aplicación de la cooperativa bajo el sol del mediodía en Guayaquil necesita exactamente lo mismo que un estudiante que la usa de noche en su cuarto: contraste, etiquetas claras y botones grandes.</div>
+
+  <h3>8.2 Administración de colores en Flet</h3>
+  <p>El color permite destacar información, diferenciar secciones, comunicar estados y establecer una identidad gráfica. Flet ofrece dos formas principales de definir colores: <strong>nombres predefinidos</strong> y <strong>valores hexadecimales</strong>.</p>
+
+  <h4>8.2.1 Colores predefinidos</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.add(
+        ft.Container(content=ft.Text("Azul"), bgcolor=ft.Colors.BLUE, padding=20),
+        ft.Container(content=ft.Text("Rojo"), bgcolor=ft.Colors.RED, padding=20),
+        ft.Container(content=ft.Text("Verde"), bgcolor=ft.Colors.GREEN, padding=20)
+    )
+
+ft.run(main)</code></pre>
+  <table>
+    <tr><th>Color</th><th>Identificador</th></tr>
+    <tr><td>Azul</td><td>ft.Colors.BLUE</td></tr>
+    <tr><td>Azul oscuro</td><td>ft.Colors.BLUE_900</td></tr>
+    <tr><td>Rojo</td><td>ft.Colors.RED</td></tr>
+    <tr><td>Rojo oscuro</td><td>ft.Colors.RED_900</td></tr>
+    <tr><td>Verde</td><td>ft.Colors.GREEN</td></tr>
+    <tr><td>Amarillo</td><td>ft.Colors.YELLOW</td></tr>
+    <tr><td>Blanco</td><td>ft.Colors.WHITE</td></tr>
+    <tr><td>Negro</td><td>ft.Colors.BLACK</td></tr>
+    <tr><td>Gris</td><td>ft.Colors.GREY</td></tr>
+    <tr><td>Naranja</td><td>ft.Colors.ORANGE</td></tr>
+    <tr><td>Violeta</td><td>ft.Colors.PURPLE</td></tr>
+  </table>
+  <p>Las tonalidades numeradas permiten versiones más claras u oscuras de un mismo color: <code>BLUE_100</code>, <code>BLUE_300</code>, <code>BLUE_500</code>, <code>BLUE_700</code>, <code>BLUE_900</code>.</p>
+  <div class="capsule idea"><b>Idea clave</b>Los números más bajos son más claros; los más altos, más oscuros. Es como mezclar pintura con blanco o negro: <code>BLUE_100</code> es casi celeste; <code>BLUE_900</code> es casi negro azulado.</div>
+
+  <h4>8.2.2 Códigos hexadecimales</h4>
+  <p>Un código hexadecimal representa la composición de un color mediante valores RGB: <code>#RRGGBB</code> (rojo, verde, azul). También existe el formato con transparencia <code>#AARRGGBB</code>, donde <code>AA</code> representa el canal alfa o nivel de opacidad.</p>
+  <pre><code>ft.Container(
+    content=ft.Text("Color personalizado", color="#FFFFFF"),
+    bgcolor="#17365D",
+    padding=20
+)</code></pre>
+
+  <h4>8.2.3 Crear una paleta de colores</h4>
+  <p>Una paleta es un conjunto de colores seleccionados para mantener la coherencia visual. Ejemplo de paleta institucional:</p>
+  <table>
+    <tr><th>Función</th><th>Color</th><th>Código</th></tr>
+    <tr><td>Principal</td><td>Azul marino</td><td>#17365D</td></tr>
+    <tr><td>Secundario</td><td>Rojo</td><td>#C62828</td></tr>
+    <tr><td>Fondo</td><td>Gris muy claro</td><td>#F5F6F8</td></tr>
+    <tr><td>Superficie</td><td>Blanco</td><td>#FFFFFF</td></tr>
+    <tr><td>Texto principal</td><td>Gris oscuro</td><td>#263238</td></tr>
+    <tr><td>Texto secundario</td><td>Gris</td><td>#607D8B</td></tr>
+    <tr><td>Éxito</td><td>Verde</td><td>#2E7D32</td></tr>
+    <tr><td>Advertencia</td><td>Naranja</td><td>#EF6C00</td></tr>
+    <tr><td>Error</td><td>Rojo oscuro</td><td>#B71C1C</td></tr>
+  </table>
+  <div class="swatches">
+    <div class="swatch" style="background:#17365D">#17365D</div>
+    <div class="swatch" style="background:#C62828">#C62828</div>
+    <div class="swatch" style="background:#F5F6F8;color:#263238">#F5F6F8</div>
+    <div class="swatch" style="background:#263238">#263238</div>
+    <div class="swatch" style="background:#607D8B">#607D8B</div>
+    <div class="swatch" style="background:#2E7D32">#2E7D32</div>
+    <div class="swatch" style="background:#EF6C00">#EF6C00</div>
+    <div class="swatch" style="background:#B71C1C">#B71C1C</div>
+  </div>
+  <p>Para organizar estos colores se pueden utilizar constantes:</p>
+  <pre><code>AZUL_PRINCIPAL = "#17365D"
+ROJO_SECUNDARIO = "#C62828"
+FONDO_GENERAL = "#F5F6F8"
+BLANCO = "#FFFFFF"
+TEXTO_PRINCIPAL = "#263238"
+TEXTO_SECUNDARIO = "#607D8B"
+
+ft.Container(
+    content=ft.Text("Panel institucional", color=BLANCO),
+    bgcolor=AZUL_PRINCIPAL,
+    padding=20
+)</code></pre>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Si mañana tu colegio cambia de color institucional, ¿preferirías editar una línea o cien? Las constantes son la respuesta. Es programar pensando en el futuro.</div>
+
+  <h4>8.2.4 Transparencia y opacidad</h4>
+  <p>Flet permite definir opacidad mediante códigos hexadecimales con canal alfa o con <code>ft.Colors.with_opacity()</code>:</p>
+  <pre><code>ft.Container(
+    content=ft.Text("Fondo semitransparente"),
+    bgcolor=ft.Colors.with_opacity(0.5, ft.Colors.BLUE),
+    padding=20
+)</code></pre>
+  <p>El valor <code>0.5</code> representa una opacidad del 50 %. Utilízalo con moderación, especialmente cuando el fondo contiene texto.</p>
+  <div class="capsule ojo"><b>Ojo con esto</b>Texto oscuro sobre fondo claro semitransparente es casi ilegible. La transparencia es elegante, pero nunca debe sacrificar la legibilidad.</div>
+
+  <h3>8.3 Configuración de temas en Flet</h3>
+  <p>Un tema es un conjunto de reglas visuales que establece la apariencia general de una aplicación: colores principales y secundarios, tipografía, apariencia de botones y campos, colores de superficies, estilos de controles y características de los modos claro y oscuro. Flet utiliza el control <code>Theme</code>.</p>
+
+  <h4>8.3.1 Configurar un tema general</h4>
+  <pre><code>page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+page.add(
+    ft.Text("Aplicación con tema personalizado"),
+    ft.FilledButton("Continuar")
+)</code></pre>
+  <p><code>color_scheme_seed</code> establece un color inicial a partir del cual Flet genera una combinación de colores relacionados. Mantiene coherencia sin definir manualmente todos los colores.</p>
+
+  <h4>8.3.2 Personalizar el esquema de colores</h4>
+  <pre><code>page.theme = ft.Theme(
+    color_scheme=ft.ColorScheme(
+        primary="#17365D",
+        secondary="#C62828",
+        error="#B71C1C"
+    )
+)
+page.add(
+    ft.FilledButton("Acción principal"),
+    ft.OutlinedButton("Acción secundaria")
+)</code></pre>
+  <p><code>primary</code> es el color principal, <code>secondary</code> el secundario y <code>error</code> el usado para comunicar errores.</p>
+
+  <h4>8.3.3 Colores de superficie</h4>
+  <p>Las superficies son las áreas donde se presenta el contenido: fondo de la aplicación, tarjetas, cuadros de diálogo, campos de texto, menús, paneles.</p>
+  <p>En Flet 1.1 los temas utilizan superficies neutras por defecto: fondo claro con blancos y grises, modo oscuro con tonos cercanos al negro. Para recuperar superficies teñidas por el color principal:</p>
+  <pre><code>page.theme = ft.Theme(
+    color_scheme_seed=ft.Colors.BLUE,
+    surfaces=ft.ThemeSurfaces.TONAL
+)</code></pre>
+
+  <h4>8.3.4 Tema claro y tema oscuro</h4>
+  <p>Flet permite dos temas: <code>page.theme</code> (claro) y <code>page.dark_theme</code> (oscuro). La propiedad <code>page.theme_mode</code> determina cuál se usa:</p>
+  <table>
+    <tr><th>Valor</th><th>Función</th></tr>
+    <tr><td>ft.ThemeMode.LIGHT</td><td>Utiliza siempre el tema claro.</td></tr>
+    <tr><td>ft.ThemeMode.DARK</td><td>Utiliza siempre el tema oscuro.</td></tr>
+    <tr><td>ft.ThemeMode.SYSTEM</td><td>Sigue la configuración del sistema operativo.</td></tr>
+  </table>
+  <pre><code>page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+page.dark_theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+page.theme_mode = ft.ThemeMode.SYSTEM
+page.add(
+    ft.Text("Tema adaptado al sistema"),
+    ft.FilledButton("Continuar")
+)</code></pre>
+  <div class="capsule digital"><b>Conexión digital</b>Cuando tu aplicación respeta el modo oscuro del sistema, está respetando también la vista y la batería del usuario. Es un gesto pequeño de empatía digital.</div>
+  <div class="capsule reto"><b>Reto rápido</b>Vuelve a tu hipótesis de la activación. ¿Bastaba con definir un solo tema para toda la aplicación? Ahora sabes que existe <code>page.theme</code>, <code>page.dark_theme</code> y <code>theme_mode</code>: la coherencia es configuración global, no repetición control por control.</div>
+
+  <h3>8.4 Personalización de textos y tipografía</h3>
+  <p>La tipografía influye directamente en la legibilidad y en la identidad visual. Flet permite personalizar textos con: <code>size</code>, <code>color</code>, <code>weight</code>, <code>italic</code>, <code>font_family</code>, <code>max_lines</code>, <code>text_align</code> y <code>overflow</code>.</p>
+
+  <h4>8.4.1 Tamaño del texto</h4>
+  <pre><code>ft.Text("Título principal", size=28)</code></pre>
+  <table>
+    <tr><th>Elemento</th><th>Tamaño orientativo</th></tr>
+    <tr><td>Título principal</td><td>26-32</td></tr>
+    <tr><td>Título de sección</td><td>20-24</td></tr>
+    <tr><td>Subtítulo</td><td>16-20</td></tr>
+    <tr><td>Texto normal</td><td>14-16</td></tr>
+    <tr><td>Etiqueta complementaria</td><td>12-14</td></tr>
+  </table>
+  <p>Son referencias de diseño, no reglas obligatorias: deben comprobarse en el dispositivo donde se ejecutará la aplicación.</p>
+
+  <h4>8.4.2 Color del texto</h4>
+  <pre><code>ft.Text("Información importante", size=20, color=ft.Colors.BLUE_900)</code></pre>
+  <p>Debe existir suficiente contraste entre texto y fondo.</p>
+
+  <h4>8.4.3 Grosor de la fuente</h4>
+  <pre><code>ft.Text("Título destacado", size=24, weight=ft.FontWeight.BOLD)</code></pre>
+  <p>Valores utilizados: <code>NORMAL</code>, <code>W_300</code>, <code>W_400</code>, <code>W_500</code>, <code>W_600</code>, <code>BOLD</code>.</p>
+
+  <h4>8.4.4 Texto en cursiva</h4>
+  <pre><code>ft.Text("Información complementaria", italic=True, size=14)</code></pre>
+
+  <h4>8.4.5 Alineación del texto</h4>
+  <pre><code>ft.Text(
+    "UNIDAD EDUCATIVA",
+    size=24,
+    weight=ft.FontWeight.BOLD,
+    text_align=ft.TextAlign.CENTER
+)</code></pre>
+  <p>Valores: <code>LEFT</code>, <code>CENTER</code>, <code>RIGHT</code>, <code>JUSTIFY</code>.</p>
+
+  <h4>8.4.6 Diferentes estilos de texto</h4>
+  <pre><code>ft.Column(
+    controls=[
+        ft.Text("Título principal", size=30, weight=ft.FontWeight.BOLD),
+        ft.Text("Título de sección", size=22, weight=ft.FontWeight.W_600),
+        ft.Text("Texto normal de la aplicación.", size=16),
+        ft.Text("Información complementaria.", size=13, color=ft.Colors.GREY_600)
+    ],
+    spacing=12
+)</code></pre>
+  <div class="capsule idea"><b>Idea clave</b>La jerarquía tipográfica se construye con tamaño, peso y color. Si todo está en negrita, nada destaca. Si todo es gris, nada se calla.</div>
+
+  <h3>8.5 Incorporación de fuentes tipográficas personalizadas</h3>
+  <h4>8.5.1 Utilizar una fuente del sistema</h4>
+  <pre><code>ft.Text("Aplicación educativa", font_family="Arial", size=24)</code></pre>
+  <p>También se pueden usar fuentes del sistema operativo como Consolas, Verdana o Tahoma. La disponibilidad depende de la plataforma y el entorno.</p>
+
+  <h4>8.5.2 Incorporar una fuente desde assets</h4>
+  <p>Estructura del proyecto:</p>
+  <pre><code>MiAplicacion/
+├── main.py
+└── assets/
+    └── fonts/
+        ├── OpenSans-Regular.ttf
+        └── OpenSans-Bold.ttf</code></pre>
+  <pre><code>page.fonts = {
+    "OpenSans": "fonts/OpenSans-Regular.ttf",
+    "OpenSansBold": "fonts/OpenSans-Bold.ttf"
+}
+page.add(
+    ft.Text("Texto con fuente personalizada", font_family="OpenSans", size=24)
+)
+
+ft.run(main, assets_dir="assets")</code></pre>
+
+  <h4>8.5.3 Establecer una fuente para toda la aplicación</h4>
+  <pre><code>page.fonts = {"OpenSans": "fonts/OpenSans-Regular.ttf"}
+page.theme = ft.Theme(
+    font_family="OpenSans",
+    color_scheme_seed=ft.Colors.BLUE
+)</code></pre>
+  <p>Los controles de texto usarán esta fuente como valor predeterminado, salvo que se establezca otra individualmente.</p>
+  <div class="capsule ojo"><b>Ojo con esto</b>Utiliza una o dos familias tipográficas como máximo en una aplicación sencilla. Demasiadas fuentes perjudican la coherencia visual.</div>
+
+  <h3>8.6 Personalización de botones</h3>
+  <p>Los botones representan acciones que el usuario puede ejecutar. Su apariencia debe comunicar claramente su función. Flet dispone de: <code>FilledButton</code>, <code>OutlinedButton</code>, <code>TextButton</code>, <code>IconButton</code> y <code>Button</code>.</p>
+  <pre><code>ft.FilledButton(content="Guardar", icon=ft.icons.SAVE)
+ft.OutlinedButton(content="Cancelar", icon=ft.icons.CANCEL)
+ft.TextButton(content="Ver información")
+ft.IconButton(icon=ft.Icons.SETTINGS, tooltip="Configuración")</code></pre>
+
+  <h4>8.6.5 Personalizar ButtonStyle</h4>
+  <p>Con <code>ButtonStyle</code> se puede configurar color del texto, color de fondo, forma, bordes, relleno, elevación, color de iconos y apariencia según el estado del control.</p>
+  <pre><code>boton = ft.FilledButton(
+    content="Guardar información",
+    icon=ft.Icons.SAVE,
+    style=ft.ButtonStyle(
+        bgcolor=ft.Colors.BLUE_900,
+        color=ft.Colors.WHITE,
+        padding=20,
+        shape=ft.RoundedRectangleBorder(radius=12)
+    )
+)</code></pre>
+
+  <h4>8.6.6 Personalizar los estados del botón</h4>
+  <p>Un botón puede estar normal, enfocado, presionado, deshabilitado o con el puntero encima (cuando la plataforma lo permite). <code>ButtonStyle</code> permite estilos diferentes por estado:</p>
+  <pre><code>boton = ft.FilledButton(
+    content="Acceder",
+    style=ft.ButtonStyle(
+        color={
+            ft.ControlState.DEFAULT: ft.Colors.WHITE,
+            ft.ControlState.HOVERED: ft.Colors.WHITE
+        },
+        bgcolor={
+            ft.ControlState.DEFAULT: ft.Colors.BLUE_900,
+            ft.ControlState.HOVERED: ft.Colors.BLUE_700
+        },
+        shape=ft.RoundedRectangleBorder(radius=10)
+    )
+)</code></pre>
+  <p>Los efectos de desplazamiento del puntero son útiles en computadoras; en teléfonos la interacción principal es táctil, así que también deben considerarse los estados de presión y enfoque.</p>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Personalizar estados no es "adorno para que se vea cool": es comunicar al usuario que la aplicación reacciona a lo que hace. Un botón que no responde visualmente parece roto.</div>
+
+  <h3>8.7 Personalización de campos de entrada</h3>
+  <p>Los campos de entrada permiten introducir información. Deben mantener apariencia coherente y etiquetas fáciles de identificar. Flet permite personalizar <code>TextField</code> mediante propiedades individuales y mediante <code>InputDecorationTheme</code>.</p>
+  <h4>8.7.1 Personalización individual</h4>
+  <pre><code>ft.TextField(
+    label="Nombre completo",
+    hint_text="Ingrese sus nombres",
+    border_radius=10,
+    filled=True,
+    bgcolor=ft.Colors.WHITE,
+    prefix_icon=ft.Icons.PERSON
+)</code></pre>
+  <table>
+    <tr><th>Propiedad</th><th>Función</th></tr>
+    <tr><td>label</td><td>Muestra una etiqueta.</td></tr>
+    <tr><td>hint_text</td><td>Presenta una indicación dentro del campo.</td></tr>
+    <tr><td>border_radius</td><td>Define el redondeo del borde.</td></tr>
+    <tr><td>filled</td><td>Activa el relleno del campo.</td></tr>
+    <tr><td>bgcolor</td><td>Establece el fondo.</td></tr>
+    <tr><td>prefix_icon</td><td>Muestra un icono al inicio.</td></tr>
+  </table>
+  <div class="capsule piensa"><b>Piensa un momento</b>¿Qué le dice a un estudiante un campo con <code>prefix_icon=PERSON</code> y otro sin ícono? El primero comunica antes de que el usuario lea la etiqueta.</div>
+
+  <h3>Actividades de análisis</h3>
+  <details>
+    <summary>1. Observa tu entorno</summary>
+    <div class="body"><p>Elige tres aplicaciones que uses en tu teléfono. Identifica: color principal, color de acento, tipografía aproximada (moderna, clásica, sans-serif) y si tiene tema oscuro. ¿Mantienen coherencia entre pantallas?</p></div>
+  </details>
+  <details>
+    <summary>2. Analiza el contraste</summary>
+    <div class="body"><p>¿Qué contraste ofrece un texto <code>ft.Colors.GREY_600</code> sobre fondo <code>ft.Colors.GREY_100</code>? ¿Se leería bien bajo el sol del mediodía en el patio del colegio? Propón una alternativa.</p></div>
+  </details>
+  <details>
+    <summary>3. Reflexión metacognitiva</summary>
+    <div class="body"><p>¿Qué parte del diseño visual te resultó más difícil de entender? ¿Por qué crees que fue así? ¿Qué estrategia usarías para dominarla?</p></div>
+  </details>
+</section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<section id="laboratorio">
+  <h2><span class="num">7</span> Laboratorio práctico</h2>
+  <h3>Objetivo</h3>
+  <p>Construir una paleta visual para una aplicación Flet y comprobar cómo se aplica a un contenedor y a un botón, analizando contraste, jerarquía y coherencia con los principios del diseño visual.</p>
+  <h3>Contextualización</h3>
+  <p>La Unidad Educativa “Rosa Zárate” de Quito quiere una aplicación de consulta de calificaciones. Los colores institucionales son azul marino, rojo y blanco. Tu tarea: definir una paleta coherente con constantes y probar cómo se vería un panel con ella.</p>
+  <h3>Recursos</h3>
+  <p class="muted">Simulación estructural segura: el sistema analiza los códigos hexadecimales y las constantes de color declaradas en tu código y muestra una vista aproximada. No se ejecuta código del estudiante (sin <code>eval</code>).</p>
+
+  <div class="lab" id="lab1">
+    <div class="lab-title">Laboratorio · Paleta y panel institucional</div>
+    <p class="muted">Escribe o modifica el código. El sistema buscará códigos hexadecimales (<code>#RRGGBB</code>) y mostrará una muestra de la paleta y un panel aproximado.</p>
+    <textarea id="labCode" aria-label="Código Flet del laboratorio">AZUL_PRINCIPAL = "#17365D"
+ROJO_SECUNDARIO = "#C62828"
+FONDO_GENERAL = "#F5F6F8"
+BLANCO = "#FFFFFF"
+TEXTO_PRINCIPAL = "#263238"
+
+ft.Container(
+    content=ft.Column(
+        controls=[
+            ft.Text("Calificaciones", size=24, weight=ft.FontWeight.BOLD, color=AZUL_PRINCIPAL),
+            ft.Text("Consulta tus notas del primer quimestre.", size=14, color=TEXTO_PRINCIPAL),
+            ft.FilledButton(
+                content="Ver boletín",
+                style=ft.ButtonStyle(
+                    bgcolor=AZUL_PRINCIPAL,
+                    color=BLANCO,
+                    shape=ft.RoundedRectangleBorder(radius=12)
+                )
+            )
+        ],
+        spacing=12
+    ),
+    padding=20,
+    bgcolor=FONDO_GENERAL,
+    border_radius=12
+)</textarea>
+    <div class="controls">
+      <button class="btn small" id="btnSimular">Simular paleta y panel</button>
+      <button class="btn small ghost" id="btnRestaurar">Restaurar ejemplo</button>
+    </div>
+    <div class="lab-output" id="labOutput" aria-live="polite"></div>
+    <div class="status" id="labStatus"></div>
+  </div>
+
+  <h3>Procedimiento sugerido</h3>
+  <ol>
+    <li>Simula el código inicial y observa la paleta detectada.</li>
+    <li>Cambia <code>AZUL_PRINCIPAL</code> por <code>"#0D47A1"</code> y compara la sensación visual.</li>
+    <li>Prueba <code>"#FFF9C4"</code> como fondo y observa el contraste con el texto.</li>
+    <li>Agrega <code>ERROR = "#B71C1C"</code> y úsalo en un texto que anuncie un error simulado.</li>
+    <li>Responde: ¿qué paleta usarías para una aplicación de noche? Justifica.</li>
+  </ol>
+  <div class="capsule piensa"><b>Piensa un momento</b>La simulación no ejecuta Flet: te ayuda a decidir con criterio. Cuando pases al entorno real, tu paleta ya estará pensada y justificada.</div>
+  <h3>Análisis de resultados</h3>
+  <p>¿Cuántos colores distintos detectó la simulación? ¿Cumple tu paleta los principios de simplicidad y consistencia? ¿Qué pasaría con la legibilidad si el texto fuera <code>#FFFFFF</code> sobre <code>#F5F6F8</code>? Escribe tus respuestas en el diario de aprendizaje.</p>
+</section>
+
+<!-- ===================== DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio">
+  <h2><span class="num">8</span> Desafío integrador</h2>
+  <h3>Nombre</h3>
+  <p><strong>“Identidad visual para la aplicación de mi emprendimiento”</strong></p>
+  <h3>Problema</h3>
+  <p>El emprendimiento familiar de tu barrio (panadería, papelería, tienda, servicio de internet) quiere digitalizar su atención al cliente con una aplicación Flet, pero no sabe cómo verse profesional sin perder su identidad. Te piden diseñar la identidad visual completa.</p>
+  <h3>Objetivo</h3>
+  <p>Definir y aplicar una identidad visual completa en Flet: paleta con constantes, tema claro y oscuro, tipografía coherente, estilos de botones y campos de entrada, todo justificado desde los principios del diseño visual.</p>
+  <h3>Producto esperado</h3>
+  <ul>
+    <li>Documento breve con: nombre del emprendimiento, paleta (mínimo 5 colores con función y código), tipografía elegida y justificación de 150 palabras.</li>
+    <li>Código Flet con: constantes de paleta, <code>page.theme</code> y <code>page.dark_theme</code> configurados, un <code>FilledButton</code> y un <code>TextField</code> personalizados.</li>
+    <li>Reflexión sobre el contraste y la legibilidad en condiciones adversas (luz solar, uso nocturno).</li>
+  </ul>
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Investiga los colores que ya usa el emprendimiento (fachada, letrero, tarjetas).</li>
+    <li>Define tu paleta con constantes claras: principal, secundario, fondo, superficie, texto principal, texto secundario, éxito, advertencia, error.</li>
+    <li>Elige una o dos fuentes tipográficas como máximo.</li>
+    <li>Configura <code>page.theme</code> y <code>page.dark_theme</code> con <code>color_scheme_seed</code> coherente.</li>
+    <li>Personaliza un botón principal y un campo de texto con propiedades de 8.6 y 8.7.</li>
+  </ol>
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Mínimo 5 colores definidos como constantes.</li>
+    <li><code>page.theme</code> y <code>page.dark_theme</code> configurados.</li>
+    <li>Al menos un <code>ButtonStyle</code> personalizado.</li>
+    <li>Al menos un <code>TextField</code> con <code>label</code>, <code>hint_text</code>, <code>border_radius</code> y <code>prefix_icon</code>.</li>
+  </ul>
+  <h3>Evidencias</h3>
+  <ul>
+    <li>Documento de identidad visual.</li>
+    <li>Código comentado.</li>
+    <li>Reflexión escrita.</li>
+    <li>Diario metacognitivo.</li>
+  </ul>
+  <h3>Criterios de evaluación</h3>
+  <p>Rúbrica del Bloque 16: comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+  <h3>Preguntas de reflexión</h3>
+  <ul>
+    <li>¿Por qué elegiste esos colores y no otros?</li>
+    <li>¿Cómo comprobaste el contraste en modo oscuro?</li>
+    <li>¿Qué cambiarías si el dueño del emprendimiento te pidiera otra paleta mañana?</li>
+    <li>¿Qué principio del diseño visual te costó más aplicar?</li>
+  </ul>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Un buen diseño visual no se nota. Lo que se nota es cuando falta. Cuando el usuario dice "qué fácil fue usar esta aplicación", tu identidad visual está funcionando.</div>
+</section>
+
+<!-- ===================== EVALUACIÓN FINAL ===================== -->
+<section id="evaluacion">
+  <h2><span class="num">9</span> Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. No podrás avanzar sin responder. Al final verás tu resultado e interpretación.</p>
+  <div class="progress-pill" id="quizProgress">Pregunta 1 de 5</div>
+  <div id="finalQuiz"></div>
+  <div id="finalResult" class="feedback"></div>
+  <div class="controls" style="margin-top:12px">
+    <button class="btn small ghost" id="btnReiniciarQuiz" style="display:none">Reiniciar cuestionario</button>
+  </div>
+</section>
+
+<!-- ===================== RÚBRICA ===================== -->
+<section id="rubrica">
+  <h2><span class="num">10</span> Rúbrica de evaluación por competencias</h2>
+  <table class="rubric">
+    <tr>
+      <th>Criterio (peso)</th>
+      <th>Excelente</th>
+      <th>Satisfactorio</th>
+      <th>En proceso</th>
+      <th>Inicial</th>
+    </tr>
+    <tr>
+      <td><strong>Comprensión conceptual</strong> (20 %)</td>
+      <td>Explica con precisión los principios del diseño visual y su relación con la usabilidad.</td>
+      <td>Explica correctamente la mayoría de los principios.</td>
+      <td>Confunde principios o los describe superficialmente.</td>
+      <td>No identifica los principios del diseño visual.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplicación técnica</strong> (30 %)</td>
+      <td>Configura temas, paletas, tipografía, botones y campos con precisión y coherencia.</td>
+      <td>Configura correctamente con errores menores.</td>
+      <td>Configura parcialmente o con propiedades mal aplicadas.</td>
+      <td>El código no compila o no aplica personalización.</td>
+    </tr>
+    <tr>
+      <td><strong>Resolución de problemas</strong> (20 %)</td>
+      <td>Detecta y corrige problemas de contraste, legibilidad o coherencia con criterio propio.</td>
+      <td>Corrige problemas con pistas del docente.</td>
+      <td>Reconoce problemas pero no logra corregirlos.</td>
+      <td>No identifica problemas visuales.</td>
+    </tr>
+    <tr>
+      <td><strong>Creatividad e innovación</strong> (15 %)</td>
+      <td>Propone una identidad visual original adaptada al emprendimiento ecuatoriano.</td>
+      <td>Propone una identidad adecuada pero poco original.</td>
+      <td>Reutiliza paletas de ejemplos sin adaptar.</td>
+      <td>No propone identidad propia.</td>
+    </tr>
+    <tr>
+      <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+      <td>Entrega evidencias completas, código comentado y reflexión profunda sobre legibilidad.</td>
+      <td>Entrega evidencias completas con reflexión básica.</td>
+      <td>Evidencias incompletas o reflexión superficial.</td>
+      <td>No presenta evidencias.</td>
+    </tr>
+  </table>
+  <p class="muted">La rúbrica orienta la mejora: identifica en qué nivel estás y qué paso concreto puedes dar para avanzar.</p>
+</section>
+
+<!-- ===================== DIARIO ===================== -->
+<section id="diario" class="journal">
+  <h2><span class="num">11</span> Diario de aprendizaje</h2>
+  <p class="muted">Espacio voluntario de reflexión. Tus respuestas permanecen en tu dispositivo y no se envían a ningún servidor.</p>
+  <label for="j1">¿Qué aprendí hoy sobre diseño visual?</label>
+  <textarea id="j1" placeholder="Escribe tu reflexión..."></textarea>
+  <label for="j2">¿Qué fue lo más difícil de entender?</label>
+  <textarea id="j2"></textarea>
+  <label for="j3">¿Qué error cometí y cómo lo solucioné?</label>
+  <textarea id="j3"></textarea>
+  <label for="j4">¿Cómo aplicaría el diseño visual en mi entorno?</label>
+  <textarea id="j4"></textarea>
+  <button class="btn small ghost" id="btnGuardarDiario" style="margin-top:12px">Guardar en mi dispositivo</button>
+  <span id="diarioStatus" class="status ok" style="margin-left:10px"></span>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section id="cierre">
+  <h2><span class="num">12</span> Cierre pedagógico</h2>
+  <h3>Síntesis conceptual</h3>
+  <p>El diseño visual en Flet se apoya en principios (simplicidad, consistencia, jerarquía, contraste, alineación, proximidad, equilibrio, legibilidad) que se aplican con color (nombres y hexadecimales, paletas con constantes), temas (<code>color_scheme_seed</code>, <code>ColorScheme</code>, <code>ThemeSurfaces.TONAL</code>, <code>theme_mode</code>), tipografía (<code>size</code>, <code>color</code>, <code>weight</code>, <code>italic</code>, <code>text_align</code>, <code>font_family</code> con assets), botones (<code>ButtonStyle</code>, estados con <code>ControlState</code>) y campos de entrada (<code>label</code>, <code>hint_text</code>, <code>filled</code>, <code>prefix_icon</code>).</p>
+  <h3>Principales aprendizajes</h3>
+  <ul>
+    <li>El diseño visual no es decoración: es comunicación.</li>
+    <li>Definir un tema global ahorra trabajo y garantiza coherencia.</li>
+    <li>Las constantes de paleta son programar pensando en el futuro.</li>
+    <li>El contraste y la legibilidad están por encima de la estética.</li>
+    <li>Menos fuentes, menos colores, más coherencia.</li>
+  </ul>
+  <h3>Habilidades desarrolladas</h3>
+  <p>Criterio estético, pensamiento crítico, documentación de decisiones, empatía por el usuario, aplicación práctica de principios de accesibilidad.</p>
+  <h3>Aplicaciones prácticas</h3>
+  <p>Aplicaciones para emprendimientos familiares, paneles educativos, sistemas de gestión escolar, catálogos de servicios locales, aplicaciones comunitarias.</p>
+  <h3>Actividad de transferencia</h3>
+  <p>Diseña en papel la identidad visual (paleta, tipografía, jerarquía) de una aplicación Flet para una necesidad real de tu entorno. No necesitas programarla todavía: solo documentarla con criterio.</p>
+  <h3>Reflexión final</h3>
+  <p>Has aprendido que cada color, cada tamaño y cada fuente que eliges está diciéndole algo a la persona que usa tu aplicación. Diseñar con cuidado es una forma de respeto. Y eso también es programar con humanidad.</p>
+  <div class="capsule idea"><b>Mensaje inspirador</b>No necesitas ser diseñador profesional para diseñar bien. Necesitas observar, preguntar, probar y corregir. Eso es <em>Bucle creativo</em>.</div>
+</section>
+
+<!-- ===================== PANEL DOCENTE ===================== -->
+<section id="docente">
+  <h2><span class="num">13</span> Panel docente</h2>
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="body">
+      <p><strong>Propósito:</strong> que el estudiante desarrolle criterio visual, no solo memoria de propiedades.</p>
+      <p><strong>Estrategias:</strong> mostrar ejemplos reales de apps mal y bien diseñadas; trabajar la paleta con papel y lápiz antes de codificar; fomentar la revisión entre pares con foco en contraste y legibilidad.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Planificación</summary>
+    <div class="body">
+      <p><strong>Secuencia:</strong> activación (10 min) → diagnóstico (10 min) → contenido 8.1 a 8.3 (40 min) → laboratorio (20 min) → 8.4 a 8.7 (40 min) → desafío (40 min) → evaluación final (15 min) → cierre (10 min).</p>
+      <p><strong>Recursos:</strong> este recurso HTML, computadora o teléfono con navegador, cuaderno para paleta y tipografía.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Evaluación</summary>
+    <div class="body">
+      <p>Rúbrica del Bloque 16: comprensión 20 %, aplicación 30 %, resolución 20 %, creatividad 15 %, responsabilidad 15 %. Evidencias: documento de identidad visual, código, reflexión, diario y evaluación final.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="body">
+      <p><strong>Mayor acompañamiento:</strong> partir del ejemplo de paleta institucional y modificar solo un color a la vez. <strong>Conectividad limitada:</strong> trabajar la paleta y el tema en papel; usar solo el diagnóstico y la evaluación final cuando haya conexión.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="body">
+      <p>Extensión: comparar dos aplicaciones reales (una bien diseñada, una mal diseñada) y justificar con los ocho principios del diseño visual. Conexión futura: aplicar el tema a la interfaz construida en el capítulo 7 (distribución de componentes) para integrar ambos aprendizajes.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  menu.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}));
+
+/* ============ Barra de progreso ============ */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, {passive:true});
+
+/* ============ Diagnóstico inicial ============ */
+const diagnostico = [
+  {
+    q: "¿Cuál de estos es un principio del diseño visual según el capítulo?",
+    opts: ["Complejidad","Saturación cromática","Consistencia","Opacidad"],
+    correct: 2,
+    exp: "Consistencia es uno de los ocho principios: mantener estilos similares en toda la aplicación."
+  },
+  {
+    q: "Un código hexadecimal como #17365D representa…",
+    opts: ["Un nombre de color predefinido","La composición RGB del color (rojo, verde, azul)","Un tamaño de fuente","Un estado de botón"],
+    correct: 1,
+    exp: "El formato #RRGGBB representa rojo, verde y azul. Con #AARRGGBB se añade el canal alfa (opacidad)."
+  },
+  {
+    q: "¿Qué propiedad de page determina si se usa el tema claro, oscuro o según el sistema?",
+    opts: ["page.color","page.theme_mode","page.fonts","page.dark_theme"],
+    correct: 1,
+    exp: "page.theme_mode acepta LIGHT, DARK o SYSTEM. page.theme y page.dark_theme definen los temas, pero theme_mode decide cuál se usa."
+  },
+  {
+    q: "Si quieres que toda la aplicación use una fuente personalizada por defecto, ¿dónde la configuras?",
+    opts: ["En cada ft.Text individualmente","En page.theme con font_family, tras registrar la fuente en page.fonts","Solo en los botones","En el fondo del Container"],
+    correct: 1,
+    exp: "Se registra la fuente en page.fonts y se indica font_family dentro de page.theme para que sea la fuente predeterminada."
+  }
+];
+
+const diagContainer = document.getElementById('diagnosticoQuiz');
+const diagResult = document.getElementById('diagnosticoResult');
+
+function renderDiagnostico(){
+  diagContainer.innerHTML = '';
+  diagnostico.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<h4>${i+1}. ${item.q}</h4>`;
+    item.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + i;
+      input.value = j;
+      input.addEventListener('change', () => {
+        if (j === item.correct) {
+          label.classList.add('correct');
+        } else {
+          label.classList.add('incorrect');
+        }
+        let fb = div.querySelector('.feedback');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+          div.appendChild(fb);
+        }
+        fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+        fb.textContent = (j === item.correct ? '✔ Correcto. ' : '✘ Aún no. ') + item.exp;
+        div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+        div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+        actualizarResultadoDiagnostico();
+      });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(opt));
+      div.appendChild(label);
+    });
+    diagContainer.appendChild(div);
+  });
+}
+function actualizarResultadoDiagnostico(){
+  const respondidas = diagnostico.filter((_, i) => {
+    const sel = document.querySelector(`input[name="diag${i}"]:checked`);
+    return sel !== null;
+  }).length;
+  if (respondidas === diagnostico.length) {
+    diagResult.className = 'feedback show good';
+    diagResult.innerHTML = '<strong>Diagnóstico completado.</strong> Este resultado no es una nota: es tu punto de partida. Si acertaste menos de lo esperado, el contenido que sigue fue diseñado para construir estas ideas paso a paso.';
+  } else {
+    diagResult.className = 'feedback show warn';
+    diagResult.textContent = 'Has respondido ' + respondidas + ' de ' + diagnostico.length + ' preguntas.';
+  }
+}
+renderDiagnostico();
+
+/* ============ Laboratorio: simulación de paleta y panel (sin eval) ============ */
+const labCode = document.getElementById('labCode');
+const labOutput = document.getElementById('labOutput');
+const labStatus = document.getElementById('labStatus');
+const CODIGO_INICIAL = labCode.value;
+
+function simularPaleta(codigo){
+  labOutput.innerHTML = '';
+  // Extraer códigos hexadecimales (formato #RRGGBB o #AARRGGBB)
+  const hexMatches = [...codigo.matchAll(/#[0-9A-Fa-f]{6,8}/g)].map(m => m[0]);
+  const hexUnicos = [...new Set(hexMatches.map(h => h.toUpperCase()))];
+
+  // Extraer constantes estilo NOMBRE = "#XXXXXX"
+  const constantes = [...codigo.matchAll(/([A-Z][A-Z0-9_]*)\s*=\s*"(#[0-9A-Fa-f]{6,8})"/g)]
+    .map(m => ({nombre: m[1], valor: m[2].toUpperCase()}));
+
+  if (hexUnicos.length === 0) {
+    labStatus.className = 'status err';
+    labStatus.textContent = 'No se detectaron códigos hexadecimales (#RRGGBB) en el código. Prueba añadiendo una paleta con constantes.';
+    return;
+  }
+
+  // Mostrar paleta detectada
+  const titulo = document.createElement('div');
+  titulo.style.fontWeight = '700';
+  titulo.style.color = '#4dd4ac';
+  titulo.style.marginBottom = '6px';
+  titulo.textContent = 'Paleta detectada (' + hexUnicos.length + ' colores):';
+  labOutput.appendChild(titulo);
+
+  const swatches = document.createElement('div');
+  swatches.style.display = 'flex';
+  swatches.style.flexWrap = 'wrap';
+  swatches.style.gap = '8px';
+  swatches.style.marginBottom = '12px';
+  hexUnicos.forEach(h => {
+    const sw = document.createElement('div');
+    sw.style.width = '80px';
+    sw.style.height = '56px';
+    sw.style.borderRadius = '10px';
+    sw.style.border = '1px solid #2c3a55';
+    sw.style.background = h;
+    sw.style.display = 'grid';
+    sw.style.placeItems = 'center';
+    sw.style.fontSize = '.65rem';
+    sw.style.color = '#fff';
+    sw.style.textShadow = '0 1px 2px rgba(0,0,0,.7)';
+    sw.style.fontFamily = 'monospace';
+    sw.textContent = h;
+    swatches.appendChild(sw);
+  });
+  labOutput.appendChild(swatches);
+
+  // Mostrar constantes detectadas
+  if (constantes.length > 0) {
+    const lista = document.createElement('div');
+    lista.style.fontSize = '.82rem';
+    lista.style.color = '#9fb0c9';
+    lista.style.marginBottom = '12px';
+    lista.innerHTML = '<strong style="color:#5aa9f5">Constantes detectadas:</strong><br>' +
+      constantes.map(c => `<code>${c.nombre} = "${c.valor}"</code>`).join(' · ');
+    labOutput.appendChild(lista);
+  }
+
+  // Panel simulado: tomar los primeros hex como fondo y texto aproximados
+  const panel = document.createElement('div');
+  const fondo = hexUnicos[hexUnicos.length - 1] || '#1a2335';
+  const texto = hexUnicos[0] || '#ffffff';
+  panel.style.background = fondo;
+  panel.style.color = texto;
+  panel.style.borderRadius = '14px';
+  panel.style.padding = '20px';
+  panel.style.border = '1px solid #2c3a55';
+  panel.innerHTML = '<div style="font-size:1.2rem;font-weight:700;margin-bottom:6px">Panel simulado</div>' +
+    '<div style="font-size:.9rem;opacity:.85;margin-bottom:12px">Vista aproximada usando tu paleta</div>' +
+    '<div style="display:inline-block;padding:10px 18px;border-radius:12px;background:' + texto + ';color:' + fondo + ';font-weight:700;font-size:.85rem">Botón de ejemplo</div>';
+  labOutput.appendChild(panel);
+
+  labStatus.className = 'status ok';
+  labStatus.textContent = 'Simulación generada. Se detectaron ' + hexUnicos.length + ' colores. Recuerda: esta vista es aproximada y no ejecuta tu código.';
+}
+document.getElementById('btnSimular').addEventListener('click', () => simularPaleta(labCode.value));
+document.getElementById('btnRestaurar').addEventListener('click', () => {
+  labCode.value = CODIGO_INICIAL;
+  labOutput.innerHTML = '';
+  labStatus.textContent = '';
+  labStatus.className = 'status';
+});
+
+/* ============ Evaluación final: 5 preguntas ============ */
+const finalQuizData = [
+  {
+    q: "¿Cuál de las siguientes afirmaciones sobre el diseño visual es correcta según el capítulo?",
+    opts: [
+      "Solo se trata de elegir colores llamativos",
+      "Es una decoración opcional al final del desarrollo",
+      "Implica establecer relaciones, prioridades y coherencia entre los elementos",
+      "Solo aplica a aplicaciones web, no a móviles"
+    ],
+    correct: 2,
+    exp: "El diseño visual no se limita a colores: implica relaciones entre elementos, prioridades y coherencia."
+  },
+  {
+    q: "Tienes una paleta institucional con azul principal, rojo secundario y blanco. ¿Cuál es la mejor práctica para usarla en toda la aplicación?",
+    opts: [
+      "Escribir #17365D y #C62828 en cada control donde se use",
+      "Definir constantes como AZUL_PRINCIPAL = \"#17365D\" y reutilizarlas",
+      "Usar solo ft.Colors.BLUE sin personalizar",
+      "Cambiar los colores en cada pantalla para variar"
+    ],
+    correct: 1,
+    exp: "Las constantes evitan repetir códigos de color y facilitan los cambios futuros, manteniendo coherencia."
+  },
+  {
+    q: "Quieres que tu aplicación respete la preferencia del usuario: si su teléfono está en modo oscuro, la app también. ¿Qué configuración aplicas?",
+    opts: [
+      "page.theme_mode = ft.ThemeMode.LIGHT",
+      "page.theme_mode = ft.ThemeMode.DARK",
+      "page.theme_mode = ft.ThemeMode.SYSTEM y definir page.theme y page.dark_theme",
+      "Solo page.theme con color_scheme_seed"
+    ],
+    correct: 2,
+    exp: "Con ThemeMode.SYSTEM la aplicación sigue la configuración del sistema operativo, y necesita ambos temas (claro y oscuro) definidos."
+  },
+  {
+    q: "Un estudiante quiere que los botones cambien de color cuando el usuario pasa el puntero por encima en la computadora. ¿Qué recurso usa?",
+    opts: [
+      "Cambiar el bgcolor del botón en tiempo real con un bucle",
+      "ButtonStyle con un diccionario de estados: {ft.ControlState.DEFAULT: ..., ft.ControlState.HOVERED: ...}",
+      "Solo es posible con JavaScript",
+      "No es posible en Flet"
+    ],
+    correct: 1,
+    exp: "ButtonStyle permite definir estilos por estado usando las claves de ft.ControlState (DEFAULT, HOVERED, PRESSED, DISABLED, etc.)."
+  },
+  {
+    q: "Un campo de texto en tu aplicación se ve muy plano y no se entiende qué debe escribir el usuario. ¿Cuál es la combinación más adecuada de propiedades para mejorarlo?",
+    opts: [
+      "label y hint_text, sin más cambios",
+      "Solo aumentar size del texto",
+      "label, hint_text, border_radius, filled, bgcolor y prefix_icon",
+      "Cambiar la fuente a Arial"
+    ],
+    correct: 2,
+    exp: "Combinar label, hint_text, border_radius, filled, bgcolor y prefix_icon mejora la orientación visual y la coherencia estética del campo."
+  }
+];
+
+const finalQuiz = document.getElementById('finalQuiz');
+const finalResult = document.getElementById('finalResult');
+const quizProgress = document.getElementById('quizProgress');
+const btnReiniciarQuiz = document.getElementById('btnReiniciarQuiz');
+
+let currentQ = 0;
+let score = 0;
+let answered = [];
+
+function renderFinalQuiz(){
+  finalQuiz.innerHTML = '';
+  finalResult.className = 'feedback';
+  finalResult.innerHTML = '';
+  btnReiniciarQuiz.style.display = 'none';
+  currentQ = 0;
+  score = 0;
+  answered = new Array(finalQuizData.length).fill(false);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  finalQuiz.innerHTML = '';
+  if (currentQ >= finalQuizData.length) {
+    mostrarResultadoFinal();
+    return;
+  }
+  quizProgress.textContent = `Pregunta ${currentQ+1} de ${finalQuizData.length}`;
+  const item = finalQuizData[currentQ];
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `<h4>${currentQ+1}. ${item.q}</h4>`;
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+
+  item.opts.forEach((opt, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'q' + currentQ;
+    input.value = j;
+
+    input.addEventListener('change', () => {
+      if (answered[currentQ]) return;
+      answered[currentQ] = true;
+      const correct = (j === item.correct);
+      if (correct) { label.classList.add('correct'); score++; }
+      else { label.classList.add('incorrect'); }
+      if (!correct) {
+        div.querySelectorAll('.option').forEach((o, idx) => {
+          if (idx === item.correct) o.classList.add('correct');
+        });
+      }
+      div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+      div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+      fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = (correct ? '✔ ¡Correcto! ' : '✘ Revisa: ') + item.exp;
+      div.appendChild(fb);
+
+      const btnAdv = document.createElement('button');
+      btnAdv.className = 'btn small';
+      btnAdv.style.marginTop = '10px';
+      btnAdv.textContent = (currentQ === finalQuizData.length - 1) ? 'Ver resultado final' : 'Siguiente pregunta ▸';
+      btnAdv.addEventListener('click', () => {
+        currentQ++;
+        renderQuestion();
+      });
+      div.appendChild(btnAdv);
+    });
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(opt));
+    div.appendChild(label);
+  });
+  finalQuiz.appendChild(div);
+}
+
+function mostrarResultadoFinal(){
+  quizProgress.textContent = 'Cuestionario finalizado';
+  finalResult.className = 'feedback show';
+  let msg = '', cls = 'good';
+  if (score === 5) { msg = '¡Excelente! Dominas los fundamentos del diseño visual en Flet. Estás listo para crear aplicaciones con identidad propia.'; cls = 'good'; }
+  else if (score === 4) { msg = '¡Muy bien! Comprendiste casi todo. Revisa el concepto en el que fallaste y vuelve a intentarlo cuando quieras.'; cls = 'good'; }
+  else if (score === 3) { msg = 'Buen avance. Tienes las bases; repasa las secciones de temas (8.3) y estilos de botones (8.6).'; cls = 'good'; }
+  else { msg = 'Estás en proceso. No te desanimes: vuelve al contenido, elige una aplicación de tu teléfono y analízala con los ocho principios. El error es parte del aprendizaje.'; cls = 'bad'; }
+  finalResult.className = 'feedback show ' + cls;
+  finalResult.innerHTML = `<strong>Resultado final: ${score} de ${finalQuizData.length}.</strong><br>${msg}`;
+  btnReiniciarQuiz.style.display = 'inline-flex';
+}
+
+btnReiniciarQuiz.addEventListener('click', () => {
+  renderFinalQuiz();
+});
+
+renderFinalQuiz();
+
+/* ============ Diario: guardar localmente ============ */
+const camposDiario = ['j1','j2','j3','j4'];
+try {
+  camposDiario.forEach(id => {
+    const saved = localStorage.getItem('bucle_diario8_' + id);
+    if (saved) document.getElementById(id).value = saved;
+  });
+} catch(e){ /* localStorage no disponible */ }
+
+document.getElementById('btnGuardarDiario').addEventListener('click', () => {
+  const status = document.getElementById('diarioStatus');
+  try {
+    camposDiario.forEach(id => {
+      localStorage.setItem('bucle_diario8_' + id, document.getElementById(id).value);
+    });
+    status.className = 'status ok';
+    status.textContent = 'Guardado en este dispositivo.';
+  } catch(e) {
+    status.className = 'status warn';
+    status.textContent = 'No se pudo guardar automáticamente en este navegador.';
+  }
+});
+</script>
+</body>
+</html>

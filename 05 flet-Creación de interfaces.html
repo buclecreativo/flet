@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Creación de interfaces gráficas con Flet</title>
+<style>
+:root{
+  --bg:#0e1420; --bg2:#131b2b; --surface:#1a2335; --surface2:#212c42;
+  --line:#2c3a55; --txt:#e8eef9; --muted:#9fb0c9;
+  --accent:#4dd4ac; --accent2:#5aa9f5; --accent3:#f5b95a; --danger:#f2726f;
+  --radius:16px; --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 20% -10%,#1b2a44 0%,var(--bg) 55%) fixed;
+  color:var(--txt);line-height:1.65;font-size:16px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 1em}
+a{color:var(--accent2)}
+code,pre{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+code{background:#0b1220;padding:.1em .4em;border-radius:6px;color:#9fe8cf;font-size:.92em}
+pre{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.88rem;color:#cfe3ff;line-height:1.55}
+pre code{background:none;padding:0;color:inherit}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+  background:rgba(14,20,32,.82);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand strong{font-size:1.15rem;letter-spacing:.3px;color:var(--accent)}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.spacer{flex:1}
+nav.menu{display:flex;gap:6px;flex-wrap:wrap}
+nav.menu a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:6px 10px;border-radius:999px;border:1px solid transparent}
+nav.menu a:hover,nav.menu a:focus{color:var(--txt);border-color:var(--line);background:var(--surface)}
+.burger{display:none;background:var(--surface);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:8px}
+  nav.menu.open{display:flex}
+  .burger{display:block}
+}
+#progressWrap{height:4px;background:#0a101b}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+
+/* Contenedor */
+main{max-width:1000px;margin:0 auto;padding:26px 18px 80px}
+section{background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;margin:0 0 26px;box-shadow:var(--shadow);scroll-margin-top:86px}
+section h2{font-size:1.45rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+section h2 .num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#062018;font-weight:800;font-size:.85rem;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+h3{font-size:1.08rem;color:var(--accent);margin-top:20px}
+h4{font-size:.98rem;color:var(--accent2);margin-top:16px}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+
+/* Hero */
+.hero{text-align:center;padding:46px 24px;
+  background:radial-gradient(600px 260px at 50% 0%,rgba(77,212,172,.16),transparent 70%),
+    linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%)}
+.hero .kicker{color:var(--accent);letter-spacing:2px;font-size:.78rem;text-transform:uppercase}
+.hero h1{font-size:2.1rem;margin:10px 0 6px}
+.hero h1 em{color:var(--accent2);font-style:normal}
+.hero .tag{font-size:1.05rem;color:var(--muted);max-width:620px;margin:0 auto 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:.95rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover,.btn:focus{transform:translateY(-2px);box-shadow:0 8px 22px rgba(77,212,172,.28);outline:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:8px 16px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Grids y tarjetas */
+.grid{display:grid;gap:14px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h4{margin-top:0}
+
+/* Cápsulas */
+.capsule{border-left:4px solid var(--accent);background:#152033;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:.94rem}
+.capsule b{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.capsule.idea{border-color:var(--accent)} .capsule.idea b{color:var(--accent)}
+.capsule.vida{border-color:var(--accent2)} .capsule.vida b{color:var(--accent2)}
+.capsule.ojo{border-color:var(--danger)} .capsule.ojo b{color:var(--danger)}
+.capsule.piensa{border-color:var(--accent3)} .capsule.piensa b{color:var(--accent3)}
+.capsule.digital{border-color:#a78bfa} .capsule.digital b{color:#a78bfa}
+.capsule.mental{border-color:#f472b6} .capsule.mental b{color:#f472b6}
+.capsule.reto{border-color:#34d399} .capsule.reto b{color:#34d399}
+
+/* Tablas */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--accent)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+/* Acordeones */
+details{background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--accent);transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 14px;border-top:1px solid var(--line)}
+
+/* Laboratorio */
+.lab{background:#0d1626;border:1px dashed var(--accent);border-radius:14px;padding:16px;margin:16px 0}
+.lab .lab-title{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.lab textarea{width:100%;min-height:220px;background:#08101c;color:#cfe3ff;border:1px solid var(--line);border-radius:10px;padding:12px;
+  font-family:"Cascadia Code",Consolas,monospace;font-size:.85rem;resize:vertical}
+.lab .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lab-output{margin-top:12px;background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:70px}
+.status{font-size:.82rem;margin-top:8px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--accent3)}
+.status.err{color:var(--danger)}
+
+/* Árbol de controles */
+.ctree{background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:"Cascadia Code",Consolas,monospace;font-size:.82rem;color:#cfe3ff;line-height:1.55;white-space:pre;overflow-x:auto}
+.ctree .page{color:#5aa9f5;font-weight:700}
+.ctree .ctrl{color:#9fe8cf}
+.ctree .prop{color:#f5b95a}
+
+/* Quiz */
+.quiz-q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.quiz-q h4{margin-top:0}
+.option{display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:all .15s;background:#152033}
+.option:hover{border-color:var(--accent2)}
+.option input{margin-right:10px}
+.option.correct{border-color:var(--accent);background:rgba(77,212,172,.15)}
+.option.incorrect{border-color:var(--danger);background:rgba(242,114,111,.15)}
+.option.locked{cursor:not-allowed;opacity:.85}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(77,212,172,.12);border:1px solid var(--accent);color:#b9f3de}
+.feedback.bad{background:rgba(242,114,111,.12);border:1px solid var(--danger);color:#ffc9c7}
+.feedback.warn{background:rgba(245,185,90,.12);border:1px solid var(--accent3);color:#f7dfae}
+.progress-pill{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+
+/* Rúbrica */
+.rubric td{font-size:.85rem}
+
+/* Diario */
+.journal textarea{width:100%;min-height:70px;background:#08101c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:.9rem;resize:vertical}
+.journal label{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--muted)}
+
+/* Footer */
+footer.foot{text-align:center;padding:30px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer.foot strong{color:var(--accent)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tagline{font-style:italic;color:var(--muted)}
+
+/* Muestra de paleta */
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.swatch{width:110px;height:64px;border-radius:10px;display:grid;place-items:center;font-size:.68rem;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);border:1px solid var(--line);text-align:center;padding:4px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+</header>
+
+<main>
+
+<!-- ===================== PORTADA ===================== -->
+<section id="portada" class="hero">
+  <div class="kicker">Capítulo 5 · Flet · Bachillerato</div>
+  <h1>Creación de interfaces<br><em>gráficas con Flet</em></h1>
+  <p class="tag">Una interfaz no es un adorno: es la puerta por la que alguien entra a tu aplicación. Si esa puerta está clara, ordenada y responde a lo que la persona necesita, la tecnología deja de ser un obstáculo y se convierte en herramienta.</p>
+  <p class="tagline">“Aprender. Experimentar. Reflexionar. Crear.”</p>
+  <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+</section>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section id="objetivo">
+  <h2><span class="num">2</span> Objetivo de aprendizaje</h2>
+  <p>Comprender y aplicar los fundamentos de las interfaces gráficas en Flet —controles de texto, botones, campos de entrada, iconos, imágenes, contenedores, distribución con Row/Column, diseño adaptable con ResponsiveRow y SafeArea, paletas cromáticas y buenas prácticas para dispositivos móviles— para construir interfaces completas, coherentes, accesibles y adaptables a distintos tamaños de pantalla, desarrollando criterio estético, pensamiento computacional y responsabilidad técnica aplicables a necesidades reales del contexto educativo ecuatoriano.</p>
+  <div class="capsule idea"><b>Idea clave</b>Una buena interfaz no es la que se ve bonita: es la que permite a la persona hacer lo que vino a hacer sin dudar.</div>
+</section>
+
+<!-- ===================== COMPETENCIA ===================== -->
+<section id="competencia">
+  <h2><span class="num">3</span> Competencia a desarrollar</h2>
+  <p>El estudiante construye interfaces Flet completas, aplicando controles fundamentales (<code>Text</code>, <code>Button</code>, <code>TextField</code>, <code>Icon</code>, <code>Image</code>, <code>Container</code>, <code>Row</code>, <code>Column</code>, <code>ResponsiveRow</code>, <code>SafeArea</code>), propiedades de presentación y distribución, principios de diseño adaptable y buenas prácticas para móviles, y justificando sus decisiones con criterios de claridad, simplicidad, consistencia, legibilidad, accesibilidad, adaptabilidad y retroalimentación.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Saber</h4><p class="muted">Elementos de una interfaz, características de una buena interfaz, propiedades de cada control, principios de diseño adaptable.</p></div>
+    <div class="card"><h4>Saber hacer</h4><p class="muted">Construir interfaces completas combinando controles, configurar temas, aplicar paletas, adaptar a diferentes tamaños de pantalla.</p></div>
+    <div class="card"><h4>Saber ser</h4><p class="muted">Diseñar con coherencia, respetar la accesibilidad, retroalimentar al usuario, probar en dispositivos reales.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ACTIVACIÓN ===================== -->
+<section id="activacion">
+  <h2><span class="num">4</span> Activación de conocimientos previos</h2>
+  <h3>La vitrina de la papelería del barrio</h3>
+  <p>Pasa por la papelería de tu barrio. La vitrina tiene cuadernos, bolígrafos, mochilas, cartulinas. Si todo está apilado y sin etiquetas, entras, das una vuelta y sales sin comprar nada: no encuentras lo que buscas. Si los cuadernos están por un lado, los bolígrafos en un exhibidor, las mochilas colgadas y los precios visibles, compras en menos de dos minutos y vuelves.</p>
+  <p>La interfaz de una aplicación es esa vitrina. Los controles son los productos: <code>Text</code>, <code>Button</code>, <code>TextField</code>, <code>Icon</code>, <code>Image</code>. El diseño es cómo los exhibes: qué va primero, qué se agrupa, cómo se ve en la vitrina grande (computadora) y en la vitrina pequeña (teléfono).</p>
+  <div class="capsule vida"><b>En la vida real</b>Cada vez que abandonas una aplicación porque "no encuentras cómo hacer algo", no estás fallando tú: está fallando la vitrina. Hoy vas a aprender a construir vitrinas claras.</div>
+  <h3>Pregunta detonante</h3>
+  <p><strong>¿Qué hace que una aplicación se sienta fácil de usar en un teléfono, incluso cuando tiene muchas opciones?</strong></p>
+  <p class="muted">Escribe tu primera hipótesis antes de continuar. La revisaremos al llegar a la sección de diseño adaptable (5.12).</p>
+</section>
+
+<!-- ===================== DIAGNÓSTICO ===================== -->
+<section id="diagnostico">
+  <h2><span class="num">5</span> Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. No hay nota: solo queremos saber desde dónde partes.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="feedback"></div>
+</section>
+
+<!-- ===================== CONTENIDO ===================== -->
+<section id="contenido">
+  <h2><span class="num">6</span> Contenido y construcción del conocimiento</h2>
+
+  <h3>5.3 Fundamentos de las interfaces gráficas</h3>
+  <p>Una interfaz gráfica permite que el usuario utilice una aplicación mediante elementos visuales en lugar de escribir instrucciones en una consola. Una aplicación educativa puede presentar: un encabezado con el nombre de la aplicación, un menú para acceder a diferentes secciones, tarjetas con información de los cursos, botones para ejecutar operaciones, campos para ingresar información e iconos que representan funciones.</p>
+
+  <h4>5.3.1 Elementos de una interfaz gráfica</h4>
+  <table>
+    <tr><th>Elemento</th><th>Función</th><th>Ejemplo</th></tr>
+    <tr><td>Texto</td><td>Presentar información.</td><td>Título de una pantalla.</td></tr>
+    <tr><td>Botón</td><td>Ejecutar una acción.</td><td>Guardar, continuar.</td></tr>
+    <tr><td>Campo de entrada</td><td>Recibir datos.</td><td>Nombre, correo.</td></tr>
+    <tr><td>Imagen</td><td>Mostrar recursos gráficos.</td><td>Logotipo, fotografía.</td></tr>
+    <tr><td>Icono</td><td>Representar una función.</td><td>Inicio, configuración.</td></tr>
+    <tr><td>Contenedor</td><td>Agrupar elementos.</td><td>Tarjeta informativa.</td></tr>
+    <tr><td>Menú</td><td>Facilitar la navegación.</td><td>Opciones principales.</td></tr>
+    <tr><td>Lista</td><td>Presentar varios registros.</td><td>Lista de estudiantes.</td></tr>
+  </table>
+
+  <h4>5.3.2 Características de una buena interfaz</h4>
+  <ol>
+    <li><strong>Claridad:</strong> los elementos deben ser fáciles de identificar.</li>
+    <li><strong>Simplicidad:</strong> evitar información y controles innecesarios.</li>
+    <li><strong>Consistencia:</strong> utilizar estilos similares en toda la aplicación.</li>
+    <li><strong>Legibilidad:</strong> seleccionar tamaños y colores adecuados.</li>
+    <li><strong>Accesibilidad:</strong> facilitar el uso a personas con diferentes necesidades.</li>
+    <li><strong>Adaptabilidad:</strong> funcionar correctamente en distintas dimensiones de pantalla.</li>
+    <li><strong>Retroalimentación:</strong> informar al usuario cuando realiza una acción.</li>
+  </ol>
+  <p>La interfaz debe permitir que el usuario comprenda qué puede hacer y cómo hacerlo.</p>
+
+  <h3>5.4 El sistema de controles de Flet</h3>
+  <p>Flet utiliza controles para construir los diferentes elementos de una interfaz. Cada control tiene propiedades que permiten configurar su contenido, apariencia y comportamiento.</p>
+  <pre><code>ft.Text(
+    value="Mi aplicación",
+    size=26,
+    color=ft.Colors.BLUE,
+    weight=ft.FontWeight.BOLD
+)
+
+ft.Button(
+    text="Guardar",
+    icon=ft.Icons.SAVE
+)</code></pre>
+  <p>Los controles pueden utilizarse individualmente o combinarse dentro de otros controles.</p>
+
+  <h3>5.5 Creación y personalización de textos</h3>
+  <p>El control <code>ft.Text</code> permite presentar títulos, subtítulos, etiquetas, descripciones y mensajes informativos.</p>
+  <pre><code>ft.Text("Contenido del texto")</code></pre>
+
+  <h4>5.5.1 Propiedades principales</h4>
+  <table>
+    <tr><th>Propiedad</th><th>Descripción</th></tr>
+    <tr><td><code>value</code></td><td>Contenido que se muestra.</td></tr>
+    <tr><td><code>size</code></td><td>Tamaño de la fuente.</td></tr>
+    <tr><td><code>color</code></td><td>Color del texto.</td></tr>
+    <tr><td><code>weight</code></td><td>Grosor de la fuente.</td></tr>
+    <tr><td><code>italic</code></td><td>Presentación en cursiva.</td></tr>
+    <tr><td><code>font_family</code></td><td>Familia tipográfica.</td></tr>
+    <tr><td><code>text_align</code></td><td>Alineación del texto.</td></tr>
+    <tr><td><code>max_lines</code></td><td>Número máximo de líneas.</td></tr>
+  </table>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.add(
+        ft.Text(
+            "Aplicaciones móviles con Flet",
+            size=26,
+            color=ft.Colors.BLUE_900,
+            weight=ft.FontWeight.BOLD
+        ),
+        ft.Text(
+            "Aprende a construir interfaces gráficas.",
+            size=16,
+            color=ft.Colors.GREY_700
+        ),
+        ft.Text(
+            "Contenido del curso",
+            size=14,
+            italic=True
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+
+  <h4>5.5.2 Jerarquía tipográfica</h4>
+  <p>Una interfaz profesional debe diferenciar visualmente los títulos, subtítulos y textos secundarios. Por ejemplo:</p>
+  <ul>
+    <li><strong>ENCABEZADO PRINCIPAL:</strong> "Mis asignaturas".</li>
+    <li><strong>SUBTÍTULO:</strong> "Programación con Python".</li>
+    <li><strong>TEXTO DESCRIPTIVO:</strong> "Aprende a desarrollar soluciones mediante código."</li>
+  </ul>
+  <p>La jerarquía visual permite que el usuario identifique rápidamente la información más importante.</p>
+  <div class="capsule idea"><b>Idea clave</b>Si todo el texto tiene el mismo tamaño y color, nada destaca. La jerarquía tipográfica es la forma en que le dices al usuario: <em>esto es lo importante</em>.</div>
+
+  <h3>5.6 Creación de botones</h3>
+  <p>Los botones permiten ejecutar acciones mediante clics o toques. Flet dispone de: <code>ft.Button</code> (acción principal), <code>ft.OutlinedButton</code> (con borde), <code>ft.TextButton</code> (de texto), <code>ft.IconButton</code> (representado por icono) y <code>ft.FloatingActionButton</code> (acción flotante).</p>
+  <pre><code>ft.Button(
+    content="Guardar información",
+    icon=ft.Icons.SAVE
+)</code></pre>
+  <h4>5.6.2 Botón con evento</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    resultado = ft.Text("Presione el botón")
+
+    def guardar(e):
+        resultado.value = "Información guardada"
+
+    boton = ft.Button(
+        content="Guardar",
+        icon=ft.Icons.SAVE,
+        on_click=guardar
+    )
+
+    page.add(boton, resultado)
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+
+  <h4>5.6.3 Botón deshabilitado</h4>
+  <pre><code>ft.Button(
+    content="Procesar",
+    disabled=True
+)</code></pre>
+
+  <h3>5.7 Campos de entrada de información</h3>
+  <p>El control <code>ft.TextField</code> permite que el usuario introduzca datos mediante un teclado físico o el teclado virtual del dispositivo móvil.</p>
+  <pre><code>ft.TextField(
+    label="Nombre del estudiante",
+    hint_text="Ingrese sus nombres"
+)</code></pre>
+
+  <h4>5.7.2 Propiedades principales</h4>
+  <table>
+    <tr><th>Propiedad</th><th>Función</th></tr>
+    <tr><td><code>label</code></td><td>Presenta la etiqueta del campo.</td></tr>
+    <tr><td><code>hint_text</code></td><td>Muestra una indicación.</td></tr>
+    <tr><td><code>value</code></td><td>Contiene el valor actual.</td></tr>
+    <tr><td><code>password</code></td><td>Oculta el contenido de una contraseña.</td></tr>
+    <tr><td><code>multiline</code></td><td>Permite introducir varias líneas.</td></tr>
+    <tr><td><code>read_only</code></td><td>Impide modificar el contenido.</td></tr>
+    <tr><td><code>disabled</code></td><td>Deshabilita el control.</td></tr>
+    <tr><td><code>prefix_icon</code></td><td>Muestra un icono al inicio.</td></tr>
+    <tr><td><code>suffix_icon</code></td><td>Muestra un icono al final.</td></tr>
+    <tr><td><code>on_change</code></td><td>Responde a cambios en el contenido.</td></tr>
+  </table>
+
+  <h4>5.7.3 Formulario de registro</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    nombre = ft.TextField(label="Nombres", prefix_icon=ft.Icons.PERSON)
+    correo = ft.TextField(label="Correo electrónico", prefix_icon=ft.Icons.EMAIL)
+    clave = ft.TextField(
+        label="Contraseña",
+        password=True,
+        can_reveal_password=True
+    )
+
+    page.add(
+        ft.Column(
+            controls=[
+                ft.Text("Registro de usuario", size=24, weight=ft.FontWeight.BOLD),
+                nombre,
+                correo,
+                clave,
+                ft.Button(content="Registrar")
+            ],
+            spacing=15
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>La propiedad <code>password=True</code> permite ocultar el contenido ingresado. La opción <code>can_reveal_password=True</code> habilita el mecanismo visual para mostrarlo temporalmente.</p>
+
+  <h4>5.7.4 Formularios adaptados a dispositivos móviles</h4>
+  <p>En una pantalla pequeña es recomendable organizar los campos verticalmente, utilizar etiquetas descriptivas y evitar colocar demasiados elementos en una sola fila.</p>
+  <div class="capsule vida"><b>En la vida real</b>En un teléfono, un formulario con tres campos en una misma fila queda apretado, con textos cortados y difícil de tocar. En una columna vertical cada campo tiene su espacio y el pulgar encuentra su objetivo.</div>
+
+  <h3>5.8 Iconos en las interfaces Flet</h3>
+  <p>Los iconos representan visualmente acciones, secciones y estados. Flet proporciona el control <code>ft.Icon</code> y un conjunto de iconos accesibles mediante <code>ft.Icons</code>.</p>
+  <pre><code>ft.Icon(
+    name=ft.Icons.HOME,
+    size=32,
+    color=ft.Colors.BLUE
+)</code></pre>
+  <table>
+    <tr><th>Icono</th><th>Identificador</th></tr>
+    <tr><td>Inicio</td><td><code>ft.Icons.HOME</code></td></tr>
+    <tr><td>Usuario</td><td><code>ft.Icons.PERSON</code></td></tr>
+    <tr><td>Configuración</td><td><code>ft.Icons.SETTINGS</code></td></tr>
+    <tr><td>Buscar</td><td><code>ft.Icons.SEARCH</code></td></tr>
+    <tr><td>Libro</td><td><code>ft.Icons.BOOK</code></td></tr>
+    <tr><td>Guardar</td><td><code>ft.Icons.SAVE</code></td></tr>
+    <tr><td>Correo</td><td><code>ft.Icons.EMAIL</code></td></tr>
+    <tr><td>Notificaciones</td><td><code>ft.Icons.NOTIFICATIONS</code></td></tr>
+  </table>
+  <pre><code>ft.Row(
+    controls=[
+        ft.Icon(ft.Icons.SCHOOL, color=ft.Colors.BLUE, size=28),
+        ft.Text("Aula virtual", size=18, weight=ft.FontWeight.BOLD)
+    ],
+    spacing=10
+)
+
+ft.IconButton(
+    icon=ft.Icons.HOME,
+    tooltip="Ir al inicio"
+)</code></pre>
+  <p>Los iconos ayudan a reducir la cantidad de texto y facilitan la identificación de las funciones, pero deben utilizarse de manera consistente.</p>
+
+  <h3>5.9 Incorporación de imágenes</h3>
+  <p>Las imágenes permiten incorporar logotipos, fotografías, ilustraciones y recursos gráficos. Flet dispone del control <code>ft.Image</code>.</p>
+  <pre><code>ft.Image(
+    src="assets/imagenes/logo.png",
+    width=150,
+    height=150,
+    fit=ft.BoxFit.CONTAIN
+)</code></pre>
+  <p>El parámetro <code>src</code> especifica la ubicación del archivo.</p>
+  <h4>5.9.2 Modos de presentación</h4>
+  <ul>
+    <li><code>ft.BoxFit.CONTAIN</code>: conserva la imagen completa dentro del espacio.</li>
+    <li><code>ft.BoxFit.COVER</code>: ocupa el espacio disponible, recortando si es necesario.</li>
+    <li><code>ft.BoxFit.FILL</code>: ajusta la imagen al espacio, pudiendo modificar sus proporciones.</li>
+  </ul>
+  <h4>5.9.3 Organización de recursos gráficos</h4>
+  <pre><code>MiAplicacion/
+│
+├── src/
+│   └── main.py
+│
+├── assets/
+│   ├── imagenes/
+│   │   ├── logo.png
+│   │   ├── portada.png
+│   │   └── estudiante.jpg
+│   │
+│   └── iconos/
+│
+└── pyproject.toml</code></pre>
+  <p>Es importante configurar correctamente la carpeta de recursos del proyecto y comprobar las rutas antes de generar la aplicación para Android.</p>
+
+  <h3>5.10 Contenedores y tarjetas informativas</h3>
+  <p>El control <code>ft.Container</code> permite agrupar otros controles y aplicar características visuales como fondo, bordes, márgenes, relleno, dimensiones y alineación. Es uno de los controles más importantes para construir interfaces profesionales.</p>
+  <pre><code>ft.Container(
+    content=ft.Text("Información del estudiante"),
+    width=300,
+    padding=20,
+    bgcolor=ft.Colors.BLUE_50,
+    border_radius=12
+)</code></pre>
+  <h4>5.10.2 Propiedades principales</h4>
+  <table>
+    <tr><th>Propiedad</th><th>Función</th></tr>
+    <tr><td><code>content</code></td><td>Control que contiene.</td></tr>
+    <tr><td><code>width</code></td><td>Ancho del contenedor.</td></tr>
+    <tr><td><code>height</code></td><td>Alto del contenedor.</td></tr>
+    <tr><td><code>padding</code></td><td>Espacio interior.</td></tr>
+    <tr><td><code>margin</code></td><td>Espacio exterior.</td></tr>
+    <tr><td><code>bgcolor</code></td><td>Color de fondo.</td></tr>
+    <tr><td><code>border</code></td><td>Configuración del borde.</td></tr>
+    <tr><td><code>border_radius</code></td><td>Redondeo de las esquinas.</td></tr>
+    <tr><td><code>alignment</code></td><td>Alineación del contenido.</td></tr>
+    <tr><td><code>shadow</code></td><td>Sombra del contenedor.</td></tr>
+  </table>
+
+  <h4>5.10.3 Construir una tarjeta informativa</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    tarjeta = ft.Container(
+        content=ft.Column(
+            controls=[
+                ft.Icon(ft.Icons.SCHOOL, size=45, color=ft.Colors.BLUE),
+                ft.Text("Programación", size=22, weight=ft.FontWeight.BOLD),
+                ft.Text("Aprende a desarrollar aplicaciones utilizando Python y Flet."),
+                ft.Button(content="Ver contenido")
+            ],
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+            spacing=12
+        ),
+        width=320,
+        padding=20,
+        bgcolor=ft.Colors.BLUE_50,
+        border_radius=15
+    )
+    page.add(tarjeta)
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+
+  <h3>5.11 Distribución y alineación de los controles</h3>
+  <h4>5.11.1 Alineación horizontal y vertical</h4>
+  <p>En <code>Row</code> se usan <code>alignment</code> (distribución horizontal), <code>vertical_alignment</code> (alineación vertical) y <code>spacing</code> (separación).</p>
+  <pre><code>ft.Row(
+    controls=[
+        ft.Button(content="Aceptar"),
+        ft.Button(content="Cancelar")
+    ],
+    alignment=ft.MainAxisAlignment.CENTER,
+    vertical_alignment=ft.CrossAxisAlignment.CENTER,
+    spacing=15
+)</code></pre>
+  <p>En <code>Column</code> se usan <code>alignment</code> (distribución vertical), <code>horizontal_alignment</code> (alineación horizontal) y <code>spacing</code>.</p>
+  <pre><code>ft.Column(
+    controls=[
+        ft.Text("Registro"),
+        ft.TextField(label="Nombre"),
+        ft.Button(content="Guardar")
+    ],
+    horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+    spacing=15
+)</code></pre>
+
+  <h4>5.11.2 Espaciado y relleno</h4>
+  <ul>
+    <li><code>spacing</code>: separación entre los controles de una fila o columna.</li>
+    <li><code>padding</code>: espacio interior de un contenedor.</li>
+    <li><code>margin</code>: espacio exterior alrededor de un control.</li>
+  </ul>
+  <pre><code>ft.Container(
+    content=ft.Text("Panel de información"),
+    padding=20,
+    margin=10,
+    bgcolor=ft.Colors.BLUE_50,
+    border_radius=12
+)</code></pre>
+
+  <h4>5.11.3 Distribución del espacio disponible</h4>
+  <pre><code>ft.Row(
+    controls=[
+        ft.Container(content=ft.Text("Panel izquierdo"), bgcolor=ft.Colors.BLUE_100, expand=1),
+        ft.Container(content=ft.Text("Panel derecho"), bgcolor=ft.Colors.GREEN_100, expand=2)
+    ]
+)</code></pre>
+  <p>La propiedad <code>expand</code> permite que un control ocupe el espacio disponible dentro de su contenedor. En este caso, el segundo panel recibe una proporción de espacio mayor que el primero.</p>
+
+  <h3>5.12 Diseño adaptable a diferentes pantallas</h3>
+  <p>El diseño adaptable (responsive design) permite modificar la distribución de los controles según el espacio disponible.</p>
+  <h4>5.12.1 Principios del diseño adaptable</h4>
+  <ol>
+    <li>Evitar establecer un ancho fijo para toda la interfaz.</li>
+    <li>Aprovechar el espacio disponible.</li>
+    <li>Organizar los formularios verticalmente en pantallas pequeñas.</li>
+    <li>Utilizar filas cuando exista suficiente espacio horizontal.</li>
+    <li>Evitar que los textos y botones queden fuera de la pantalla.</li>
+    <li>Comprobar el funcionamiento en dispositivos reales.</li>
+  </ol>
+
+  <h4>5.12.2 Utilizar ResponsiveRow</h4>
+  <p>El control <code>ft.ResponsiveRow</code> distribuye los elementos en una cuadrícula virtual de doce columnas por defecto.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.add(
+        ft.ResponsiveRow(
+            controls=[
+                ft.Container(
+                    content=ft.Text("Panel 1"),
+                    bgcolor=ft.Colors.BLUE_100,
+                    padding=20,
+                    col={
+                        ft.ResponsiveRowBreakpoint.XS: 12,
+                        ft.ResponsiveRowBreakpoint.MD: 6
+                    }
+                ),
+                ft.Container(
+                    content=ft.Text("Panel 2"),
+                    bgcolor=ft.Colors.GREEN_100,
+                    padding=20,
+                    col={
+                        ft.ResponsiveRowBreakpoint.XS: 12,
+                        ft.ResponsiveRowBreakpoint.MD: 6
+                    }
+                )
+            ]
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>En pantallas pequeñas cada panel ocupa las doce columnas y aparece en una fila independiente. En pantallas medianas cada panel ocupa seis columnas y ambos pueden colocarse en una misma fila.</p>
+
+  <h4>5.12.3 Utilizar SafeArea</h4>
+  <p>En dispositivos móviles existen zonas de pantalla ocupadas por elementos del sistema (barra de estado, indicadores de navegación). <code>ft.SafeArea</code> permite colocar contenido dentro de una zona segura.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    contenido = ft.SafeArea(
+        expand=True,
+        content=ft.Column(
+            controls=[
+                ft.Text("Mi aplicación móvil", size=24, weight=ft.FontWeight.BOLD),
+                ft.Button(content="Continuar")
+            ],
+            spacing=20
+        )
+    )
+    page.add(contenido)
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <div class="capsule digital"><b>Conexión digital</b>El diseño adaptable (responsive) es un principio universal en aplicaciones modernas. Lo usan desde WhatsApp hasta aplicaciones bancarias. Aprenderlo ahora te prepara para cualquier tecnología.</div>
+
+  <h3>5.13 Colores y temas visuales</h3>
+  <p>Flet proporciona <code>ft.Colors</code> para colores predefinidos (BLUE, RED, GREEN, WHITE, BLACK, GREY, BLUE_100, BLUE_900…). También se pueden utilizar valores hexadecimales.</p>
+  <pre><code>ft.Container(
+    bgcolor="#123456",
+    padding=20
+)</code></pre>
+  <h4>5.13.1 Selección de una paleta de colores</h4>
+  <div class="swatches">
+    <div class="swatch" style="background:#123A63">Azul marino<br>#123A63</div>
+    <div class="swatch" style="background:#C62828">Rojo<br>#C62828</div>
+    <div class="swatch" style="background:#FFFFFF;color:#263238">Blanco<br>#FFFFFF</div>
+    <div class="swatch" style="background:#F1F5F9;color:#263238">Gris claro<br>#F1F5F9</div>
+  </div>
+  <h4>5.13.2 Configurar un tema global</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+    page.theme_mode = ft.ThemeMode.LIGHT
+    page.add(
+        ft.Text("Aplicación educativa", size=24, weight=ft.FontWeight.BOLD),
+        ft.Button(content="Continuar")
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+  <p>El tema permite mantener una apariencia visual coherente en los controles de la aplicación. También es posible definir un tema oscuro mediante <code>page.dark_theme</code> y cambiar entre modos de apariencia.</p>
+
+  <h3>5.14 Buenas prácticas para diseñar interfaces móviles</h3>
+  <table>
+    <tr><th>Aspecto</th><th>Recomendación</th></tr>
+    <tr><td>Distribución</td><td>Organizar los elementos de manera lógica.</td></tr>
+    <tr><td>Tipografía</td><td>Utilizar tamaños legibles.</td></tr>
+    <tr><td>Colores</td><td>Mantener una paleta coherente.</td></tr>
+    <tr><td>Botones</td><td>Presentar claramente las acciones disponibles.</td></tr>
+    <tr><td>Formularios</td><td>Utilizar etiquetas descriptivas.</td></tr>
+    <tr><td>Imágenes</td><td>Evitar recursos innecesariamente grandes.</td></tr>
+    <tr><td>Navegación</td><td>Mantener opciones fáciles de identificar.</td></tr>
+    <tr><td>Espaciado</td><td>Separar adecuadamente los controles.</td></tr>
+    <tr><td>Adaptabilidad</td><td>Probar diferentes dimensiones de pantalla.</td></tr>
+    <tr><td>Accesibilidad</td><td>Incorporar descripciones y contrastes adecuados.</td></tr>
+  </table>
+  <h4>5.14.1 Evitar interfaces sobrecargadas</h4>
+  <p>Una pantalla no debe presentar demasiadas opciones simultáneamente. Es preferible organizar las funciones en secciones y mostrar la información necesaria en cada momento.</p>
+  <h4>5.14.2 Mantener consistencia visual</h4>
+  <p>Si los botones principales utilizan un mismo color y forma, deben conservar ese estilo en las diferentes pantallas.</p>
+  <h4>5.14.3 Facilitar la interacción táctil</h4>
+  <p>Los controles deben tener dimensiones suficientes para facilitar su selección mediante los dedos. También se debe evitar colocar botones demasiado próximos entre sí.</p>
+  <h4>5.14.4 Proporcionar retroalimentación</h4>
+  <p>Cuando el usuario realiza una operación, la aplicación debe comunicar el resultado: "Registro completado", "Datos guardados", "Campo obligatorio", "Operación pendiente".</p>
+  <div class="capsule reto"><b>Reto rápido</b>Vuelve a tu hipótesis de la activación. ¿Tu respuesta mencionaba claridad, consistencia, adaptabilidad y retroalimentación? Si no, ajústala: son las características de una buena interfaz que acabamos de estudiar.</div>
+
+  <h3>5.15 Proyecto práctico: diseño de un panel educativo</h3>
+  <p>La aplicación tendrá: encabezado con el nombre de la aplicación, mensaje de bienvenida, tarjetas para presentar diferentes asignaturas, iconos representativos, botones para seleccionar las asignaturas, área para mostrar mensajes de interacción y distribución adaptable a diferentes tamaños de pantalla.</p>
+  <h4>5.15.2 Estructura del proyecto</h4>
+  <pre><code>PanelEducativo/
+│
+├── main.py
+│
+├── assets/
+│   └── imagenes/
+│
+└── pyproject.toml</code></pre>
+
+  <h4>5.15.3 Código fuente completo</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    # 1. CONFIGURACIÓN GENERAL
+    page.title = "Panel Educativo"
+    page.theme_mode = ft.ThemeMode.LIGHT
+    page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+    page.bgcolor = ft.Colors.BLUE_GREY_50
+    page.padding = 15
+
+    # 2. CONTROLES PRINCIPALES
+    estado = ft.Text("Seleccione una asignatura", size=14, color=ft.Colors.GREY_700)
+    titulo = ft.Text("Panel educativo", size=27, weight=ft.FontWeight.BOLD, color=ft.Colors.BLUE_900)
+    subtitulo = ft.Text("Bienvenido a tu espacio de aprendizaje", size=15, color=ft.Colors.GREY_700)
+
+    # 3. FUNCIÓN PARA MOSTRAR MENSAJES
+    def seleccionar_asignatura(nombre):
+        def evento(e):
+            estado.value = f"Has seleccionado: {nombre}"
+        return evento
+
+    # 4. FUNCIÓN PARA CREAR TARJETAS
+    def crear_tarjeta(nombre, descripcion, icono):
+        contenido = ft.Column(
+            controls=[
+                ft.Icon(icono, size=42, color=ft.Colors.BLUE_700),
+                ft.Text(nombre, size=19, weight=ft.FontWeight.BOLD),
+                ft.Text(descripcion, size=13, color=ft.Colors.GREY_700),
+                ft.Button(
+                    content="Ingresar",
+                    icon=ft.Icons.ARROW_FORWARD,
+                    on_click=seleccionar_asignatura(nombre)
+                )
+            ],
+            spacing=12,
+            horizontal_alignment=ft.CrossAxisAlignment.CENTER
+        )
+        return ft.Container(
+            content=contenido,
+            bgcolor=ft.Colors.WHITE,
+            padding=20,
+            border_radius=15,
+            border=ft.Border.all(1, ft.Colors.BLUE_GREY_100),
+            col={
+                ft.ResponsiveRowBreakpoint.XS: 12,
+                ft.ResponsiveRowBreakpoint.MD: 6
+            }
+        )
+
+    # 5. CREACIÓN DE LAS TARJETAS
+    tarjetas = ft.ResponsiveRow(
+        controls=[
+            crear_tarjeta("Programación", "Aprende a desarrollar aplicaciones.", ft.Icons.CODE),
+            crear_tarjeta("Matemáticas", "Resuelve problemas y ejercicios.", ft.Icons.CALCULATE),
+            crear_tarjeta("Ciencias", "Explora el conocimiento científico.", ft.Icons.SCIENCE),
+            crear_tarjeta("Tecnología", "Descubre herramientas digitales.", ft.Icons.COMPUTER)
+        ],
+        spacing=15,
+        run_spacing=15
+    )
+
+    # 6. CONSTRUIR LA INTERFAZ
+    encabezado = ft.Container(
+        content=ft.Column(controls=[titulo, subtitulo], spacing=5),
+        padding=20,
+        bgcolor=ft.Colors.WHITE,
+        border_radius=15
+    )
+
+    contenido = ft.Column(
+        controls=[
+            encabezado,
+            ft.Text("Mis asignaturas", size=21, weight=ft.FontWeight.BOLD, color=ft.Colors.BLUE_900),
+            tarjetas,
+            ft.Container(content=estado, padding=15, bgcolor=ft.Colors.BLUE_50, border_radius=10)
+        ],
+        spacing=18,
+        scroll=ft.ScrollMode.AUTO
+    )
+
+    # 7. AGREGAR CONTENIDO A LA PÁGINA
+    page.add(ft.SafeArea(content=contenido, expand=True))
+
+# 8. INICIAR LA APLICACIÓN
+if __name__ == "__main__":
+    ft.run(main)</code></pre>
+
+  <h4>5.15.4 Explicación del programa</h4>
+  <table>
+    <tr><th>Sección</th><th>Responsabilidad</th></tr>
+    <tr><td>1. Configuración</td><td>Establece el título, el tema y el fondo.</td></tr>
+    <tr><td>2. Controles</td><td>Crea los textos principales y el área de mensajes.</td></tr>
+    <tr><td>3. Eventos</td><td>Define la respuesta a la selección de una asignatura.</td></tr>
+    <tr><td>4. Tarjetas</td><td>Construye una función reutilizable para generar tarjetas.</td></tr>
+    <tr><td>5. Asignaturas</td><td>Crea las cuatro tarjetas del panel.</td></tr>
+    <tr><td>6. Interfaz</td><td>Organiza el encabezado, las tarjetas y el mensaje.</td></tr>
+    <tr><td>7. Página</td><td>Incorpora el contenido dentro de una zona segura.</td></tr>
+    <tr><td>8. Inicio</td><td>Ejecuta la aplicación mediante <code>ft.run(main)</code>.</td></tr>
+  </table>
+
+  <h4>5.15.5 Conceptos importantes del proyecto</h4>
+  <ul>
+    <li><strong>Función reutilizable:</strong> <code>crear_tarjeta()</code> permite construir diferentes tarjetas sin repetir todo el código.</li>
+    <li><strong>Eventos:</strong> cada botón utiliza <code>on_click</code> para ejecutar la función correspondiente.</li>
+    <li><strong>Distribución adaptable:</strong> <code>ResponsiveRow</code> organiza las tarjetas en una o dos columnas dependiendo del espacio disponible.</li>
+    <li><strong>Contenedor:</strong> <code>Container</code> permite configurar el fondo, los bordes, el relleno y la presentación de cada tarjeta.</li>
+    <li><strong>Zona segura:</strong> <code>SafeArea</code> ayuda a organizar el contenido dentro del área visible del dispositivo.</li>
+  </ul>
+
+  <h4>5.15.6 Ejecución y pruebas</h4>
+  <ol>
+    <li>Abrir la carpeta <code>PanelEducativo</code>.</li>
+    <li>Abrir el archivo <code>main.py</code>.</li>
+    <li>Seleccionar el intérprete donde está instalado Flet.</li>
+    <li>Ejecutar el programa.</li>
+    <li>Comprobar que aparezcan las cuatro asignaturas.</li>
+    <li>Presionar los botones y verificar los mensajes.</li>
+    <li>Probar la interfaz en una pantalla de dimensiones reducidas.</li>
+    <li>Comprobar que las tarjetas se distribuyan correctamente.</li>
+  </ol>
+
+  <h3>5.16 Actividades de aprendizaje</h3>
+  <details>
+    <summary>Actividad 1 · Identificación de controles</summary>
+    <div class="body">
+      <p>Investigar y explicar la función de los siguientes controles:</p>
+      <ol>
+        <li><code>ft.Text</code></li>
+        <li><code>ft.Button</code></li>
+        <li><code>ft.TextField</code></li>
+        <li><code>ft.Icon</code></li>
+        <li><code>ft.Image</code></li>
+        <li><code>ft.Container</code></li>
+        <li><code>ft.Row</code></li>
+        <li><code>ft.Column</code></li>
+        <li><code>ft.ResponsiveRow</code></li>
+        <li><code>ft.SafeArea</code></li>
+      </ol>
+    </div>
+  </details>
+  <details>
+    <summary>Actividad 2 · Diseño de una tarjeta</summary>
+    <div class="body">
+      <p>Crear una tarjeta informativa que contenga: un icono, un título, una descripción, una imagen y un botón de acción. Utilizar <code>Container</code>, <code>Column</code> y <code>Row</code>.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Actividad 3 · Formulario de registro</summary>
+    <div class="body">
+      <p>Diseñar un formulario para registrar estudiantes que contenga: Nombres, Apellidos, Cédula, Correo electrónico, Curso y Botón para registrar.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Reflexión metacognitiva</summary>
+    <div class="body">
+      <p>¿Cuál de los controles te resultó más difícil de usar o comprender? ¿Por qué crees que fue así? ¿Qué estrategia usarías para dominarlo?</p>
+    </div>
+  </details>
+</section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<section id="laboratorio">
+  <h2><span class="num">7</span> Laboratorio práctico</h2>
+  <h3>Objetivo</h3>
+  <p>Analizar una interfaz Flet completa y comprobar si cumple los elementos esenciales del capítulo: controles fundamentales, organización, distribución adaptable, colores, tema y buenas prácticas para móviles.</p>
+  <h3>Contextualización</h3>
+  <p>La Unidad Educativa “Ibarra” quiere una aplicación Flet para mostrar las asignaturas del primer quimestre en un panel adaptable que los estudiantes puedan abrir desde su teléfono o desde el proyector del aula.</p>
+  <h3>Recursos</h3>
+  <p class="muted">Simulación estructural segura: el sistema analiza los controles y propiedades del código sin ejecutarlo (sin <code>eval</code>).</p>
+
+  <div class="lab" id="lab1">
+    <div class="lab-title">Laboratorio · Verificador de interfaz Flet</div>
+    <p class="muted">Escribe o modifica tu código. El sistema verificará si contiene los controles y propiedades esenciales del capítulo.</p>
+    <textarea id="labCode" aria-label="Código Flet del laboratorio">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Panel de asignaturas"
+    page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+    page.theme_mode = ft.ThemeMode.LIGHT
+
+    estado = ft.Text("Selecciona una asignatura", color=ft.Colors.GREY_700)
+
+    def seleccionar(nombre):
+        def evento(e):
+            estado.value = f"Seleccionaste: {nombre}"
+        return evento
+
+    def crear_tarjeta(nombre, descripcion, icono):
+        return ft.Container(
+            content=ft.Column(
+                controls=[
+                    ft.Icon(icono, size=40, color=ft.Colors.BLUE_700),
+                    ft.Text(nombre, size=18, weight=ft.FontWeight.BOLD),
+                    ft.Text(descripcion, size=13, color=ft.Colors.GREY_700),
+                    ft.Button(content="Ingresar", on_click=seleccionar(nombre))
+                ],
+                horizontal_alignment=ft.CrossAxisAlignment.CENTER,
+                spacing=10
+            ),
+            bgcolor=ft.Colors.WHITE,
+            padding=20,
+            border_radius=15,
+            col={
+                ft.ResponsiveRowBreakpoint.XS: 12,
+                ft.ResponsiveRowBreakpoint.MD: 6
+            }
+        )
+
+    tarjetas = ft.ResponsiveRow(
+        controls=[
+            crear_tarjeta("Programación", "Desarrolla aplicaciones.", ft.Icons.CODE),
+            crear_tarjeta("Matemáticas", "Resuelve problemas.", ft.Icons.CALCULATE)
+        ],
+        spacing=15,
+        run_spacing=15
+    )
+
+    page.add(
+        ft.SafeArea(
+            content=ft.Column(
+                controls=[
+                    ft.Text("Mis asignaturas", size=24, weight=ft.FontWeight.BOLD),
+                    tarjetas,
+                    ft.Container(content=estado, padding=15, bgcolor=ft.Colors.BLUE_50, border_radius=10)
+                ],
+                spacing=15,
+                scroll=ft.ScrollMode.AUTO
+            ),
+            expand=True
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</textarea>
+    <div class="controls">
+      <button class="btn small" id="btnSimular">Verificar interfaz</button>
+      <button class="btn small ghost" id="btnRestaurar">Restaurar ejemplo</button>
+    </div>
+    <div class="lab-output" id="labOutput" aria-live="polite"></div>
+    <div class="status" id="labStatus"></div>
+  </div>
+
+  <h3>Procedimiento sugerido</h3>
+  <ol>
+    <li>Verifica el código inicial y observa los criterios cumplidos.</li>
+    <li>Elimina <code>ResponsiveRow</code> y verifica: ¿qué detecta el sistema?</li>
+    <li>Elimina <code>SafeArea</code> y verifica de nuevo.</li>
+    <li>Quita <code>page.theme</code> y verifica: ¿qué criterio falta?</li>
+    <li>Agrega un <code>ft.Image</code> y verifica cómo cambia el reporte.</li>
+    <li>Responde: ¿qué buenas prácticas de la sección 5.14 cumple tu interfaz?</li>
+  </ol>
+  <div class="capsule piensa"><b>Piensa un momento</b>La verificación no ejecuta Flet real: te ayuda a razonar la estructura. Cuando pases al entorno real, ya tendrás la lógica clara.</div>
+  <h3>Análisis de resultados</h3>
+  <p>¿Cuántos criterios cumple tu interfaz? ¿Qué pasaría si el usuario abre tu aplicación en un teléfono pequeño? ¿Cómo responde tu diseño a los siete principios de una buena interfaz (5.3.2)? Anota tus respuestas en el diario.</p>
+</section>
+
+<!-- ===================== DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio">
+  <h2><span class="num">8</span> Desafío integrador</h2>
+  <h3>Nombre</h3>
+  <p><strong>“Panel Educativo de mi colegio”</strong></p>
+  <h3>Problema</h3>
+  <p>El rector de tu colegio quiere una aplicación Flet para que los estudiantes de primero de bachillerato consulten las asignaturas del año, vean una breve descripción y puedan seleccionar una para recibir información. Debe verse bien en computadora, tablet y teléfono.</p>
+  <h3>Objetivo</h3>
+  <p>Construir una interfaz Flet completa que integre todos los conceptos del capítulo: controles fundamentales, organización con Row/Column, distribución adaptable con ResponsiveRow, SafeArea, paleta coherente, tema global, y buenas prácticas para móviles.</p>
+  <h3>Producto esperado</h3>
+  <ul>
+    <li>Un archivo <code>main.py</code> funcional con la interfaz del panel.</li>
+    <li>Al menos cuatro tarjetas de asignaturas con icono, nombre, descripción y botón.</li>
+    <li>Un área de mensajes que retroalimente al usuario al seleccionar una asignatura.</li>
+    <li>Una paleta de colores documentada (al menos tres colores con función).</li>
+    <li>Justificación escrita (máx. 150 palabras) de tus decisiones de diseño.</li>
+  </ul>
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Define el nombre del panel y la paleta de colores institucionales.</li>
+    <li>Diseña la estructura: encabezado, subtítulo, tarjetas, mensaje.</li>
+    <li>Usa <code>Container</code> para las tarjetas y <code>ResponsiveRow</code> para distribuirlas.</li>
+    <li>Configura <code>page.theme</code> con <code>color_scheme_seed</code> coherente.</li>
+    <li>Envuelve el contenido en <code>SafeArea</code>.</li>
+    <li>Asocia un evento <code>on_click</code> a cada botón.</li>
+    <li>Prueba en diferentes tamaños de ventana.</li>
+  </ol>
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Uso de al menos 6 controles distintos (<code>Text</code>, <code>Button</code>, <code>Icon</code>, <code>Container</code>, <code>Column</code>, <code>ResponsiveRow</code>, <code>SafeArea</code>).</li>
+    <li>Uso de <code>page.theme</code> con <code>color_scheme_seed</code>.</li>
+    <li>Uso de <code>ResponsiveRow</code> con al menos dos breakpoints.</li>
+    <li>Uso de <code>SafeArea</code>.</li>
+    <li>Al menos un evento <code>on_click</code> funcional.</li>
+    <li>Mensaje de retroalimentación al usuario.</li>
+  </ul>
+  <h3>Evidencias</h3>
+  <ul>
+    <li>Código <code>main.py</code> comentado.</li>
+    <li>Paleta documentada.</li>
+    <li>Justificación escrita.</li>
+    <li>Diario metacognitivo.</li>
+  </ul>
+  <h3>Criterios de evaluación</h3>
+  <p>Rúbrica del Bloque 16: comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+  <h3>Preguntas de reflexión</h3>
+  <ul>
+    <li>¿Cuál de los siete principios de una buena interfaz te costó más aplicar y por qué?</li>
+    <li>¿Cómo comprobaste que tu diseño funciona en teléfono?</li>
+    <li>¿Qué cambiarías si tuvieras que añadir diez asignaturas más?</li>
+    <li>¿Qué error del capítulo detectaste al revisar tu código?</li>
+  </ul>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Una interfaz no está terminada cuando "se ve bien en mi monitor". Está terminada cuando funciona bien en el teléfono del usuario, con una mano, en el bus, con mala luz. Diseñar para otros es parte del oficio.</div>
+</section>
+
+<!-- ===================== EVALUACIÓN FINAL ===================== -->
+<section id="evaluacion">
+  <h2><span class="num">9</span> Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. No podrás avanzar sin responder. Al final verás tu resultado e interpretación.</p>
+  <div class="progress-pill" id="quizProgress">Pregunta 1 de 5</div>
+  <div id="finalQuiz"></div>
+  <div id="finalResult" class="feedback"></div>
+  <div class="controls" style="margin-top:12px">
+    <button class="btn small ghost" id="btnReiniciarQuiz" style="display:none">Reiniciar cuestionario</button>
+  </div>
+</section>
+
+<!-- ===================== RÚBRICA ===================== -->
+<section id="rubrica">
+  <h2><span class="num">10</span> Rúbrica de evaluación por competencias</h2>
+  <table class="rubric">
+    <tr>
+      <th>Criterio (peso)</th>
+      <th>Excelente</th>
+      <th>Satisfactorio</th>
+      <th>En proceso</th>
+      <th>Inicial</th>
+    </tr>
+    <tr>
+      <td><strong>Comprensión conceptual</strong> (20 %)</td>
+      <td>Explica con precisión las características de una buena interfaz, los controles fundamentales y los principios del diseño adaptable.</td>
+      <td>Explica correctamente la mayoría de los conceptos.</td>
+      <td>Confunde algunos conceptos o los describe superficialmente.</td>
+      <td>No identifica los elementos básicos.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplicación técnica</strong> (30 %)</td>
+      <td>Construye una interfaz completa con controles bien combinados, distribución adaptable, tema global y buenas prácticas móviles.</td>
+      <td>Interfaz funcional con errores menores.</td>
+      <td>Interfaz parcial o con distribución no adaptable.</td>
+      <td>El código no compila o no ejecuta la función principal.</td>
+    </tr>
+    <tr>
+      <td><strong>Resolución de problemas</strong> (20 %)</td>
+      <td>Detecta y corrige problemas de distribución, alineación o adaptabilidad con criterio propio.</td>
+      <td>Corrige problemas con pistas del docente.</td>
+      <td>Reconoce problemas pero no logra corregirlos.</td>
+      <td>No identifica problemas.</td>
+    </tr>
+    <tr>
+      <td><strong>Creatividad e innovación</strong> (15 %)</td>
+      <td>Personaliza la interfaz con identidad visual coherente y contextualizada al colegio o entorno.</td>
+      <td>Personaliza la interfaz de forma adecuada.</td>
+      <td>Reutiliza el ejemplo sin adaptarlo.</td>
+      <td>No propone personalización.</td>
+    </tr>
+    <tr>
+      <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+      <td>Entrega evidencias completas, código comentado, paleta documentada y reflexión profunda.</td>
+      <td>Evidencias completas con reflexión básica.</td>
+      <td>Evidencias incompletas o reflexión superficial.</td>
+      <td>No presenta evidencias.</td>
+    </tr>
+  </table>
+  <p class="muted">La rúbrica orienta la mejora: identifica en qué nivel estás y qué paso concreto puedes dar para avanzar.</p>
+</section>
+
+<!-- ===================== DIARIO ===================== -->
+<section id="diario" class="journal">
+  <h2><span class="num">11</span> Diario de aprendizaje</h2>
+  <p class="muted">Espacio voluntario de reflexión. Tus respuestas permanecen en tu dispositivo y no se envían a ningún servidor.</p>
+  <label for="j1">¿Qué aprendí hoy sobre interfaces gráficas con Flet?</label>
+  <textarea id="j1" placeholder="Escribe tu reflexión..."></textarea>
+  <label for="j2">¿Qué fue lo más difícil de entender?</label>
+  <textarea id="j2"></textarea>
+  <label for="j3">¿Qué error detecté y cómo lo solucioné?</label>
+  <textarea id="j3"></textarea>
+  <label for="j4">¿Cómo aplicaría el diseño de interfaces en mi entorno?</label>
+  <textarea id="j4"></textarea>
+  <button class="btn small ghost" id="btnGuardarDiario" style="margin-top:12px">Guardar en mi dispositivo</button>
+  <span id="diarioStatus" class="status ok" style="margin-left:10px"></span>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section id="cierre">
+  <h2><span class="num">12</span> Cierre pedagógico</h2>
+  <h3>Síntesis conceptual</h3>
+  <p>Una interfaz gráfica Flet se construye con controles (<code>Text</code>, <code>Button</code>, <code>TextField</code>, <code>Icon</code>, <code>Image</code>, <code>Container</code>, <code>Row</code>, <code>Column</code>, <code>ResponsiveRow</code>, <code>SafeArea</code>), se organiza con distribución y alineación, se decora con colores y temas (paleta coherente, <code>page.theme</code> con <code>color_scheme_seed</code>), y se adapta a distintas pantallas con <code>ResponsiveRow</code> (cuadrícula de 12 columnas y breakpoints) y <code>SafeArea</code>. Las buenas prácticas (claridad, simplicidad, consistencia, legibilidad, accesibilidad, adaptabilidad, retroalimentación) guían todas las decisiones.</p>
+  <h3>Principales aprendizajes</h3>
+  <ul>
+    <li>Los controles son los "productos" de la vitrina; el diseño es cómo los exhibes.</li>
+    <li>La jerarquía tipográfica le dice al usuario qué mirar primero.</li>
+    <li>Un botón sin evento es un botón que no existe para el usuario.</li>
+    <li>Un campo con <code>label</code> y <code>hint_text</code> comunica antes de que el usuario escriba.</li>
+    <li>Los iconos reducen texto, pero deben ser consistentes.</li>
+    <li><code>ResponsiveRow</code> y <code>SafeArea</code> son la base del diseño adaptable.</li>
+    <li>Un tema global ahorra trabajo y garantiza coherencia.</li>
+    <li>La retroalimentación evita que el usuario dude.</li>
+  </ul>
+  <h3>Habilidades desarrolladas</h3>
+  <p>Criterio estético, pensamiento computacional (descomposición, abstracción, diseño de interfaz), aplicación de principios de diseño adaptable, empatía por el usuario móvil, documentación de decisiones, detección y corrección de problemas visuales.</p>
+  <h3>Aplicaciones prácticas</h3>
+  <p>Paneles educativos para colegios, catálogos para emprendimientos familiares, aplicaciones para la cooperativa del barrio, sistemas de consulta para instituciones locales, aplicaciones turísticas comunitarias.</p>
+  <h3>Actividad de transferencia</h3>
+  <p>Diseña en papel una interfaz Flet para una necesidad real de tu entorno (por ejemplo, catálogo de productos de la tienda del barrio, panel de turnos para la farmacia, panel de información para la iglesia o la casa comunal). Dibuja la distribución en teléfono y en computadora. Identifica qué controles usarías y por qué.</p>
+  <h3>Reflexión final</h3>
+  <p>Has aprendido que cada control, cada color y cada espacio comunica algo. Diseñar una buena interfaz es una forma de respeto por la persona que la usará, aunque no la conozcas. Programar con esa mirada es programar con humanidad.</p>
+  <div class="capsule idea"><b>Mensaje inspirador</b>No necesitas ser diseñador profesional para construir interfaces claras. Necesitas observar al usuario, probar tus decisiones y corregir con humildad. Eso es <em>Bucle creativo</em>.</div>
+</section>
+
+<!-- ===================== PANEL DOCENTE ===================== -->
+<section id="docente">
+  <h2><span class="num">13</span> Panel docente</h2>
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="body">
+      <p><strong>Propósito:</strong> que el estudiante desarrolle criterio de diseño de interfaces y empatía por el usuario móvil.</p>
+      <p><strong>Estrategias:</strong> mostrar aplicaciones reales bien y mal diseñadas; pedir a los estudiantes que usen sus propias aplicaciones y detecten problemas; trabajar en papel antes de codificar; fomentar la revisión entre pares con foco en adaptabilidad y retroalimentación.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Planificación</summary>
+    <div class="body">
+      <p><strong>Secuencia:</strong> activación (10 min) → diagnóstico (10 min) → contenido 5.3 a 5.7 (40 min) → laboratorio (20 min) → 5.8 a 5.11 (30 min) → 5.12 a 5.14 (30 min) → 5.15 proyecto (30 min) → desafío (40 min) → evaluación final (15 min) → cierre (10 min).</p>
+      <p><strong>Recursos:</strong> este recurso HTML, computadora con Python y Flet, Thonny, teléfono o tablet para pruebas.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Evaluación</summary>
+    <div class="body">
+      <p>Rúbrica del Bloque 16: comprensión 20 %, aplicación 30 %, resolución 20 %, creatividad 15 %, responsabilidad 15 %. Evidencias: código funcional, paleta documentada, justificación, diario y evaluación final.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="body">
+      <p><strong>Mayor acompañamiento:</strong> partir del ejemplo del panel educativo (5.15) y pedir que solo cambien el nombre y una asignatura a la vez. <strong>Conectividad limitada:</strong> trabajar el laboratorio y el desafío en papel; usar solo el diagnóstico y la evaluación final cuando haya conexión. <strong>Equipos sin teléfono:</strong> simular tamaños de ventana en el navegador o en un editor.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="body">
+      <p>Extensión: comparar una aplicación bancaria y una aplicación de delivery, señalando qué principios de la sección 5.3.2 aplica cada una. Conexión futura: integrar el panel educativo con el capítulo 7 (distribución y organización de componentes) y el capítulo 8 (diseño visual y temas).</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  menu.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}));
+
+/* ============ Barra de progreso ============ */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, {passive:true});
+
+/* ============ Diagnóstico inicial ============ */
+const diagnostico = [
+  {
+    q: "¿Qué control de Flet permite presentar información textual?",
+    opts: ["ft.Button","ft.Text","ft.TextField","ft.Image"],
+    correct: 1,
+    exp: "ft.Text es el control para presentar títulos, subtítulos, etiquetas, descripciones y mensajes informativos."
+  },
+  {
+    q: "Necesitas que un botón ejecute una función cuando el usuario lo presiona. ¿Qué propiedad usas?",
+    opts: ["on_change","on_click","value","disabled"],
+    correct: 1,
+    exp: "on_click asocia una función que se ejecuta al presionar el botón."
+  },
+  {
+    q: "Un campo de contraseña debe ocultar lo que el usuario escribe pero permitir mostrarlo temporalmente. ¿Qué propiedades usas?",
+    opts: ["label y hint_text","password=True y can_reveal_password=True","prefix_icon y suffix_icon","multiline y read_only"],
+    correct: 1,
+    exp: "password=True oculta el contenido y can_reveal_password=True habilita el mecanismo visual para mostrarlo temporalmente."
+  },
+  {
+    q: "Quieres que dos paneles se distribuyan en dos columnas en pantallas medianas y en una en pantallas pequeñas. ¿Qué control usas?",
+    opts: ["ft.Row","ft.Column","ft.ResponsiveRow","ft.SafeArea"],
+    correct: 2,
+    exp: "ResponsiveRow distribuye elementos en una cuadrícula virtual de doce columnas y permite definir cuántas ocupa cada control según el breakpoint."
+  }
+];
+
+const diagContainer = document.getElementById('diagnosticoQuiz');
+const diagResult = document.getElementById('diagnosticoResult');
+
+function renderDiagnostico(){
+  diagContainer.innerHTML = '';
+  diagnostico.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<h4>${i+1}. ${item.q}</h4>`;
+    item.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + i;
+      input.value = j;
+      input.addEventListener('change', () => {
+        if (j === item.correct) {
+          label.classList.add('correct');
+        } else {
+          label.classList.add('incorrect');
+        }
+        let fb = div.querySelector('.feedback');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+          div.appendChild(fb);
+        }
+        fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+        fb.textContent = (j === item.correct ? '✔ Correcto. ' : '✘ Aún no. ') + item.exp;
+        div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+        div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+        actualizarResultadoDiagnostico();
+      });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(opt));
+      div.appendChild(label);
+    });
+    diagContainer.appendChild(div);
+  });
+}
+function actualizarResultadoDiagnostico(){
+  const respondidas = diagnostico.filter((_, i) => {
+    const sel = document.querySelector(`input[name="diag${i}"]:checked`);
+    return sel !== null;
+  }).length;
+  if (respondidas === diagnostico.length) {
+    diagResult.className = 'feedback show good';
+    diagResult.innerHTML = '<strong>Diagnóstico completado.</strong> Este resultado no es una nota: es tu punto de partida. Si acertaste menos de lo esperado, el contenido que sigue fue diseñado para construir estas ideas paso a paso.';
+  } else {
+    diagResult.className = 'feedback show warn';
+    diagResult.textContent = 'Has respondido ' + respondidas + ' de ' + diagnostico.length + ' preguntas.';
+  }
+}
+renderDiagnostico();
+
+/* ============ Laboratorio: verificador de interfaz Flet (sin eval) ============ */
+const labCode = document.getElementById('labCode');
+const labOutput = document.getElementById('labOutput');
+const labStatus = document.getElementById('labStatus');
+const CODIGO_INICIAL = labCode.value;
+
+function verificarInterfaz(codigo){
+  labOutput.innerHTML = '';
+  const criterios = [];
+
+  // Controles fundamentales
+  const controlesBasicos = [
+    {patron: /ft\.Text\s*\(/, label: 'ft.Text (textos)'},
+    {patron: /ft\.Button\s*\(/, label: 'ft.Button (botones)'},
+    {patron: /ft\.Icon\s*\(/, label: 'ft.Icon (iconos)'},
+    {patron: /ft\.Container\s*\(/, label: 'ft.Container (contenedores)'}
+  ];
+  controlesBasicos.forEach(c => {
+    const ok = c.patron.test(codigo);
+    criterios.push({ok, label: c.label, detalle: ok ? 'detectado' : 'falta en el código'});
+  });
+
+  // TextField (opcional pero valioso)
+  const tieneTextField = /ft\.TextField\s*\(/.test(codigo);
+  criterios.push({ok: tieneTextField, label: 'ft.TextField (campo de entrada)', detalle: tieneTextField ? 'detectado' : 'opcional, pero recomendable en formularios'});
+
+  // Organización
+  const tieneRow = /ft\.Row\s*\(/.test(codigo);
+  const tieneCol = /ft\.Column\s*\(/.test(codigo);
+  criterios.push({
+    ok: tieneRow || tieneCol,
+    label: 'Organización con Row o Column',
+    detalle: (tieneRow ? 'Row ' : '') + (tieneCol ? 'Column' : '') || 'sin controles de organización'
+  });
+
+  // ResponsiveRow
+  const tieneResp = /ft\.ResponsiveRow\s*\(/.test(codigo);
+  criterios.push({ok: tieneResp, label: 'ft.ResponsiveRow (diseño adaptable)', detalle: tieneResp ? 'detectado' : 'falta: esencial para adaptabilidad'});
+
+  // Breakpoints
+  const tieneBreakpoints = /ResponsiveRowBreakpoint/.test(codigo);
+  criterios.push({ok: tieneBreakpoints, label: 'Breakpoints configurados en col', detalle: tieneBreakpoints ? 'detectados' : 'falta configurar breakpoints en las columnas'});
+
+  // SafeArea
+  const tieneSafe = /ft\.SafeArea\s*\(/.test(codigo);
+  criterios.push({ok: tieneSafe, label: 'ft.SafeArea (zona segura móvil)', detalle: tieneSafe ? 'detectado' : 'falta: útil para móviles'});
+
+  // page.theme
+  const tieneTheme = /page\.theme\s*=/.test(codigo);
+  criterios.push({ok: tieneTheme, label: 'page.theme configurado', detalle: tieneTheme ? 'detectado' : 'falta tema global'});
+
+  // Evento on_click
+  const tieneOnClick = /on_click\s*=/.test(codigo);
+  criterios.push({ok: tieneOnClick, label: 'Evento on_click asociado', detalle: tieneOnClick ? 'detectado' : 'los botones no ejecutarán acciones'});
+
+  // Retroalimentación (modificación de .value)
+  const tieneValue = /\.value\s*=/.test(codigo);
+  criterios.push({ok: tieneValue, label: 'Retroalimentación al usuario (.value = ...)', detalle: tieneValue ? 'detectado' : 'no se actualiza ningún mensaje o control'});
+
+  // scroll (buena práctica)
+  const tieneScroll = /scroll\s*=\s*ft\.ScrollMode/.test(codigo);
+  criterios.push({ok: tieneScroll, label: 'scroll configurado en Column', detalle: tieneScroll ? 'detectado' : 'recomendable para pantallas pequeñas'});
+
+  // Render
+  const resumen = document.createElement('div');
+  resumen.style.fontWeight = '700';
+  resumen.style.color = '#4dd4ac';
+  resumen.style.marginBottom = '8px';
+  resumen.textContent = 'Resultado de la verificación de interfaz:';
+  labOutput.appendChild(resumen);
+
+  let okCount = 0;
+  criterios.forEach(c => {
+    const item = document.createElement('div');
+    item.style.padding = '5px 0';
+    item.style.fontSize = '.88rem';
+    item.innerHTML = (c.ok ? '<span style="color:#4dd4ac;font-weight:700">✔</span> ' : '<span style="color:#f2726f;font-weight:700">✘</span> ') +
+      '<strong>' + c.label + '</strong> — <span style="color:#9fb0c9">' + c.detalle + '</span>';
+    labOutput.appendChild(item);
+    if (c.ok) okCount++;
+  });
+
+  const total = criterios.length;
+  const porcentaje = Math.round(okCount / total * 100);
+  labStatus.className = 'status ' + (porcentaje >= 80 ? 'ok' : porcentaje >= 55 ? 'warn' : 'err');
+  labStatus.textContent = 'Cumplimiento: ' + okCount + ' de ' + total + ' criterios (' + porcentaje + '%). ' +
+    (porcentaje >= 80 ? '¡Interfaz completa según el capítulo!' :
+     porcentaje >= 55 ? 'Avance parcial: revisa los elementos faltantes.' :
+     'Faltan elementos esenciales. Revisa el capítulo 5.5 a 5.14.');
+}
+
+document.getElementById('btnSimular').addEventListener('click', () => verificarInterfaz(labCode.value));
+document.getElementById('btnRestaurar').addEventListener('click', () => {
+  labCode.value = CODIGO_INICIAL;
+  labOutput.innerHTML = '';
+  labStatus.textContent = '';
+  labStatus.className = 'status';
+});
+
+/* ============ Evaluación final: 5 preguntas ============ */
+const finalQuizData = [
+  {
+    q: "Necesitas que tres tarjetas se muestren en una sola columna en un teléfono y en dos columnas en una tablet. ¿Cuál es la configuración más adecuada en ResponsiveRow?",
+    opts: [
+      "Cada tarjeta con col=6 en todos los breakpoints",
+      "Cada tarjeta con col={ft.ResponsiveRowBreakpoint.XS: 12, ft.ResponsiveRowBreakpoint.MD: 6}",
+      "Cada tarjeta con col={ft.ResponsiveRowBreakpoint.XS: 6, ft.ResponsiveRowBreakpoint.MD: 12}",
+      "Usar un Row con wrap y sin col"
+    ],
+    correct: 1,
+    exp: "En XS (teléfono) cada tarjeta ocupa 12 columnas (una por fila); en MD (tablet) ocupa 6 (dos por fila). Es exactamente el ejemplo del panel educativo del capítulo (5.15)."
+  },
+  {
+    q: "Un estudiante tiene una tarjeta informativa con icono, título, descripción y botón, todo centrado dentro de un Container. ¿Cuál es la forma correcta de construirla según el capítulo?",
+    opts: [
+      "Un ft.Column con horizontal_alignment=ft.CrossAxisAlignment.CENTER dentro de un ft.Container con padding, bgcolor y border_radius",
+      "Un ft.Row con todos los controles apilados",
+      "Un ft.Stack con cada control superpuesto",
+      "Un ft.TextField con todos los datos"
+    ],
+    correct: 0,
+    exp: "El capítulo muestra la tarjeta informativa como un Container que contiene un Column con horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing, padding, bgcolor y border_radius."
+  },
+  {
+    q: "Tu aplicación se ve bien en el monitor, pero en un teléfono el contenido queda oculto bajo la barra de estado. ¿Qué control del capítulo ayuda a resolver esto?",
+    opts: [
+      "ft.ResponsiveRow con col=12",
+      "ft.SafeArea envolviendo el contenido",
+      "ft.Container con padding=0",
+      "ft.Image con fit=COVER"
+    ],
+    correct: 1,
+    exp: "SafeArea coloca el contenido dentro de una zona segura para reducir el riesgo de que quede oculto por la barra de estado u otros elementos del sistema."
+  },
+  {
+    q: "Un compañero dice: 'Para mi aplicación móvil voy a usar page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE), así todos los controles se ven coherentes'. ¿Qué evaluación haces?",
+    opts: [
+      "Está mal: los temas no sirven para aplicaciones móviles",
+      "Está bien: el tema global mantiene coherencia visual y ahorra configurar cada control por separado",
+      "Debe configurar cada botón a mano para que sea coherente",
+      "Debe usar únicamente colores hexadecimales"
+    ],
+    correct: 1,
+    exp: "El tema global permite mantener una apariencia visual coherente en todos los controles. Es una buena práctica del capítulo (5.13.2)."
+  },
+  {
+    q: "En una interfaz móvil de tres botones en fila, uno queda tan cerca del otro que el usuario toca el equivocado. ¿Qué buena práctica del capítulo 5.14 se está incumpliendo?",
+    opts: [
+      "Retroalimentación",
+      "Consistencia visual",
+      "Interacción táctil: los controles deben tener dimensiones suficientes y no estar demasiado próximos",
+      "Uso de imágenes innecesariamente grandes"
+    ],
+    correct: 2,
+    exp: "El capítulo 5.14.3 señala que los controles deben tener dimensiones suficientes para facilitar la selección con los dedos y evitar botones demasiado próximos entre sí."
+  }
+];
+
+const finalQuiz = document.getElementById('finalQuiz');
+const finalResult = document.getElementById('finalResult');
+const quizProgress = document.getElementById('quizProgress');
+const btnReiniciarQuiz = document.getElementById('btnReiniciarQuiz');
+
+let currentQ = 0;
+let score = 0;
+let answered = [];
+
+function renderFinalQuiz(){
+  finalQuiz.innerHTML = '';
+  finalResult.className = 'feedback';
+  finalResult.innerHTML = '';
+  btnReiniciarQuiz.style.display = 'none';
+  currentQ = 0;
+  score = 0;
+  answered = new Array(finalQuizData.length).fill(false);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  finalQuiz.innerHTML = '';
+  if (currentQ >= finalQuizData.length) {
+    mostrarResultadoFinal();
+    return;
+  }
+  quizProgress.textContent = `Pregunta ${currentQ+1} de ${finalQuizData.length}`;
+  const item = finalQuizData[currentQ];
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `<h4>${currentQ+1}. ${item.q}</h4>`;
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+
+  item.opts.forEach((opt, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'q' + currentQ;
+    input.value = j;
+
+    input.addEventListener('change', () => {
+      if (answered[currentQ]) return;
+      answered[currentQ] = true;
+      const correct = (j === item.correct);
+      if (correct) { label.classList.add('correct'); score++; }
+      else { label.classList.add('incorrect'); }
+      if (!correct) {
+        div.querySelectorAll('.option').forEach((o, idx) => {
+          if (idx === item.correct) o.classList.add('correct');
+        });
+      }
+      div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+      div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+      fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = (correct ? '✔ ¡Correcto! ' : '✘ Revisa: ') + item.exp;
+      div.appendChild(fb);
+
+      const btnAdv = document.createElement('button');
+      btnAdv.className = 'btn small';
+      btnAdv.style.marginTop = '10px';
+      btnAdv.textContent = (currentQ === finalQuizData.length - 1) ? 'Ver resultado final' : 'Siguiente pregunta ▸';
+      btnAdv.addEventListener('click', () => {
+        currentQ++;
+        renderQuestion();
+      });
+      div.appendChild(btnAdv);
+    });
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(opt));
+    div.appendChild(label);
+  });
+  finalQuiz.appendChild(div);
+}
+
+function mostrarResultadoFinal(){
+  quizProgress.textContent = 'Cuestionario finalizado';
+  finalResult.className = 'feedback show';
+  let msg = '', cls = 'good';
+  if (score === 5) { msg = '¡Excelente! Dominas la creación de interfaces gráficas con Flet. Estás listo para construir aplicaciones completas y adaptables.'; cls = 'good'; }
+  else if (score === 4) { msg = '¡Muy bien! Comprendiste casi todo. Revisa el concepto en el que fallaste y vuelve a intentarlo cuando quieras.'; cls = 'good'; }
+  else if (score === 3) { msg = 'Buen avance. Tienes las bases; repasa las secciones de diseño adaptable (5.12) y buenas prácticas móviles (5.14).'; cls = 'good'; }
+  else { msg = 'Estás en proceso. No te desanimes: vuelve al contenido, dibuja una interfaz en papel y repite el laboratorio. El error es parte del aprendizaje.'; cls = 'bad'; }
+  finalResult.className = 'feedback show ' + cls;
+  finalResult.innerHTML = `<strong>Resultado final: ${score} de ${finalQuizData.length}.</strong><br>${msg}`;
+  btnReiniciarQuiz.style.display = 'inline-flex';
+}
+
+btnReiniciarQuiz.addEventListener('click', () => {
+  renderFinalQuiz();
+});
+
+renderFinalQuiz();
+
+/* ============ Diario: guardar localmente ============ */
+const camposDiario = ['j1','j2','j3','j4'];
+try {
+  camposDiario.forEach(id => {
+    const saved = localStorage.getItem('bucle_diario5_' + id);
+    if (saved) document.getElementById(id).value = saved;
+  });
+} catch(e){ /* localStorage no disponible */ }
+
+document.getElementById('btnGuardarDiario').addEventListener('click', () => {
+  const status = document.getElementById('diarioStatus');
+  try {
+    camposDiario.forEach(id => {
+      localStorage.setItem('bucle_diario5_' + id, document.getElementById(id).value);
+    });
+    status.className = 'status ok';
+    status.textContent = 'Guardado en este dispositivo.';
+  } catch(e) {
+    status.className = 'status warn';
+    status.textContent = 'No se pudo guardar automáticamente en este navegador.';
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bucle Creativo · Campos de entrada y formularios en Flet</title>
+<style>
+:root{
+  --bg:#0e1420; --bg2:#131b2b; --surface:#1a2335; --surface2:#212c42;
+  --line:#2c3a55; --txt:#e8eef9; --muted:#9fb0c9;
+  --accent:#4dd4ac; --accent2:#5aa9f5; --accent3:#f5b95a; --danger:#f2726f;
+  --radius:16px; --shadow:0 8px 30px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  background:radial-gradient(1200px 600px at 20% -10%,#1b2a44 0%,var(--bg) 55%) fixed;
+  color:var(--txt);line-height:1.65;font-size:16px}
+h1,h2,h3,h4{line-height:1.25;margin:0 0 .5em}
+p{margin:0 0 1em}
+a{color:var(--accent2)}
+code,pre{font-family:"Cascadia Code",Consolas,"Courier New",monospace}
+code{background:#0b1220;padding:.1em .4em;border-radius:6px;color:#9fe8cf;font-size:.92em}
+pre{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;font-size:.88rem;color:#cfe3ff;line-height:1.55}
+pre code{background:none;padding:0;color:inherit}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+  background:rgba(14,20,32,.82);border-bottom:1px solid var(--line)}
+.top-inner{max-width:1180px;margin:0 auto;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;flex-direction:column;line-height:1.15}
+.brand strong{font-size:1.15rem;letter-spacing:.3px;color:var(--accent)}
+.brand span{font-size:.72rem;color:var(--muted);font-style:italic}
+.spacer{flex:1}
+nav.menu{display:flex;gap:6px;flex-wrap:wrap}
+nav.menu a{color:var(--muted);text-decoration:none;font-size:.82rem;padding:6px 10px;border-radius:999px;border:1px solid transparent}
+nav.menu a:hover,nav.menu a:focus{color:var(--txt);border-color:var(--line);background:var(--surface)}
+.burger{display:none;background:var(--surface);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;font-size:1rem}
+@media(max-width:900px){
+  nav.menu{display:none;width:100%;flex-direction:column;padding-top:8px}
+  nav.menu.open{display:flex}
+  .burger{display:block}
+}
+#progressWrap{height:4px;background:#0a101b}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .15s linear}
+
+/* Contenedor */
+main{max-width:1000px;margin:0 auto;padding:26px 18px 80px}
+section{background:linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;margin:0 0 26px;box-shadow:var(--shadow);scroll-margin-top:86px}
+section h2{font-size:1.45rem;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:18px}
+section h2 .num{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#062018;font-weight:800;font-size:.85rem;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none}
+h3{font-size:1.08rem;color:var(--accent);margin-top:20px}
+h4{font-size:.98rem;color:var(--accent2);margin-top:16px}
+.muted{color:var(--muted)}
+small{color:var(--muted)}
+
+/* Hero */
+.hero{text-align:center;padding:46px 24px;
+  background:radial-gradient(600px 260px at 50% 0%,rgba(77,212,172,.16),transparent 70%),
+    linear-gradient(180deg,var(--surface) 0%,var(--bg2) 100%)}
+.hero .kicker{color:var(--accent);letter-spacing:2px;font-size:.78rem;text-transform:uppercase}
+.hero h1{font-size:2.1rem;margin:10px 0 6px}
+.hero h1 em{color:var(--accent2);font-style:normal}
+.hero .tag{font-size:1.05rem;color:var(--muted);max-width:620px;margin:0 auto 20px}
+.btn{display:inline-flex;align-items:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:.95rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover,.btn:focus{transform:translateY(-2px);box-shadow:0 8px 22px rgba(77,212,172,.28);outline:none}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:8px 16px;font-size:.82rem}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Grids y tarjetas */
+.grid{display:grid;gap:14px}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid.g3{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.card{background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h4{margin-top:0}
+
+/* Cápsulas */
+.capsule{border-left:4px solid var(--accent);background:#152033;border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0;font-size:.94rem}
+.capsule b{display:block;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.capsule.idea{border-color:var(--accent)} .capsule.idea b{color:var(--accent)}
+.capsule.vida{border-color:var(--accent2)} .capsule.vida b{color:var(--accent2)}
+.capsule.ojo{border-color:var(--danger)} .capsule.ojo b{color:var(--danger)}
+.capsule.piensa{border-color:var(--accent3)} .capsule.piensa b{color:var(--accent3)}
+.capsule.digital{border-color:#a78bfa} .capsule.digital b{color:#a78bfa}
+.capsule.mental{border-color:#f472b6} .capsule.mental b{color:#f472b6}
+.capsule.reto{border-color:#34d399} .capsule.reto b{color:#34d399}
+
+/* Tablas */
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--surface2);color:var(--accent)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+
+/* Acordeones */
+details{background:var(--surface2);border:1px solid var(--line);border-radius:12px;margin:10px 0;overflow:hidden}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"▸";color:var(--accent);transition:transform .2s}
+details[open] summary::before{transform:rotate(90deg)}
+details .body{padding:0 16px 14px;border-top:1px solid var(--line)}
+
+/* Laboratorio */
+.lab{background:#0d1626;border:1px dashed var(--accent);border-radius:14px;padding:16px;margin:16px 0}
+.lab .lab-title{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.lab textarea{width:100%;min-height:280px;background:#08101c;color:#cfe3ff;border:1px solid var(--line);border-radius:10px;padding:12px;
+  font-family:"Cascadia Code",Consolas,monospace;font-size:.85rem;resize:vertical}
+.lab .controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.lab-output{margin-top:12px;background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:70px}
+.status{font-size:.82rem;margin-top:8px}
+.status.ok{color:var(--accent)}
+.status.warn{color:var(--accent3)}
+.status.err{color:var(--danger)}
+
+/* Quiz */
+.quiz-q{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+.quiz-q h4{margin-top:0}
+.option{display:block;padding:10px 14px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:all .15s;background:#152033}
+.option:hover{border-color:var(--accent2)}
+.option input{margin-right:10px}
+.option.correct{border-color:var(--accent);background:rgba(77,212,172,.15)}
+.option.incorrect{border-color:var(--danger);background:rgba(242,114,111,.15)}
+.option.locked{cursor:not-allowed;opacity:.85}
+.feedback{margin-top:10px;padding:10px 14px;border-radius:10px;font-size:.9rem;display:none}
+.feedback.show{display:block}
+.feedback.good{background:rgba(77,212,172,.12);border:1px solid var(--accent);color:#b9f3de}
+.feedback.bad{background:rgba(242,114,111,.12);border:1px solid var(--danger);color:#ffc9c7}
+.feedback.warn{background:rgba(245,185,90,.12);border:1px solid var(--accent3);color:#f7dfae}
+.progress-pill{display:inline-block;background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.82rem;color:var(--muted);margin-bottom:10px}
+
+/* Rúbrica */
+.rubric td{font-size:.85rem}
+
+/* Diario */
+.journal textarea{width:100%;min-height:70px;background:#08101c;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-family:inherit;font-size:.9rem;resize:vertical}
+.journal label{display:block;margin:12px 0 4px;font-size:.9rem;color:var(--muted)}
+
+/* Footer */
+footer.foot{text-align:center;padding:30px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer.foot strong{color:var(--accent)}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tagline{font-style:italic;color:var(--muted)}
+
+/* Vista previa de campo */
+.field-preview{background:#08101c;border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0;font-size:.88rem}
+.field-preview .label{color:var(--accent);font-size:.72rem;letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:6px}
+.field-preview .fake-field{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:#cfe3ff;margin:6px 0}
+.field-preview .fake-field .ph{color:#6c7f9e;font-size:.82rem}
+.field-preview .fake-error{color:#ffc9c7;font-size:.78rem;margin-top:4px}
+.field-preview .fake-btn{display:inline-block;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#05201a;padding:6px 14px;border-radius:8px;font-weight:700;font-size:.85rem;margin-right:6px}
+.field-preview .fake-btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">
+      <strong>Bucle creativo</strong>
+      <span>Taller diseñado con el corazón de un docente y la mente de un programador.</span>
+    </div>
+    <div class="spacer"></div>
+    <button class="burger" id="burger" aria-label="Abrir menú" aria-expanded="false">☰ Menú</button>
+    <nav class="menu" id="menu" aria-label="Navegación principal">
+      <a href="#portada">Portada</a>
+      <a href="#objetivo">Objetivo</a>
+      <a href="#activacion">Activación</a>
+      <a href="#diagnostico">Diagnóstico</a>
+      <a href="#contenido">Contenido</a>
+      <a href="#laboratorio">Laboratorio</a>
+      <a href="#desafio">Desafío</a>
+      <a href="#evaluacion">Evaluación</a>
+      <a href="#cierre">Cierre</a>
+    </nav>
+  </div>
+  <div id="progressWrap"><div id="progressBar"></div></div>
+</header>
+
+<main>
+
+<!-- ===================== PORTADA ===================== -->
+<section id="portada" class="hero">
+  <div class="kicker">Capítulo 10 · Flet · Bachillerato</div>
+  <h1>Campos de entrada<br><em>y formularios</em></h1>
+  <p class="tag">Un formulario es el lugar donde tu aplicación escucha al usuario. Si pides bien los datos, si validas con cuidado, si retroalimentas con claridad, la persona siente que la app la respeta. Hoy vas a aprender a construir esa conversación.</p>
+  <p class="tagline">“Aprender. Experimentar. Reflexionar. Crear.”</p>
+  <a class="btn" href="#objetivo">Comenzar el recorrido ▸</a>
+</section>
+
+<!-- ===================== OBJETIVO ===================== -->
+<section id="objetivo">
+  <h2><span class="num">2</span> Objetivo de aprendizaje</h2>
+  <p>Comprender y aplicar los principales controles de entrada y técnicas de validación de formularios en Flet —<code>TextField</code>, tipos de teclado, eventos (<code>on_change</code>, <code>on_submit</code>, <code>on_focus</code>, <code>on_blur</code>, <code>on_click</code>), <code>Dropdown</code>, <code>Checkbox</code>, <code>RadioGroup</code>, <code>DatePicker</code>, validaciones de obligatoriedad, formato y rango, y organización con tarjetas y columnas desplazables— para construir formularios funcionales, adaptables a pantallas móviles y orientados a la recopilación responsable de información, desarrollando criterio de diseño, pensamiento computacional y ética digital en el contexto educativo ecuatoriano.</p>
+  <div class="capsule idea"><b>Idea clave</b>Un formulario no es un conjunto de campos: es un diálogo. Si preguntas bien, validas claro y confirmas con honestidad, la persona querrá volver a usarlo.</div>
+</section>
+
+<!-- ===================== COMPETENCIA ===================== -->
+<section id="competencia">
+  <h2><span class="num">3</span> Competencia a desarrollar</h2>
+  <p>El estudiante diseña y construye formularios Flet funcionales, aplicando controles de entrada (<code>TextField</code>, <code>Dropdown</code>, <code>Checkbox</code>, <code>RadioGroup</code>, <code>DatePicker</code>), eventos, validaciones (obligatoriedad, formato, rango numérico, confirmación), mensajes de error y confirmación, y organización con tarjetas y desplazamiento, demostrando responsabilidad con los datos del usuario, empatía por el usuario móvil y capacidad de construir componentes reutilizables.</p>
+  <div class="grid g3">
+    <div class="card"><h4>Saber</h4><p class="muted">Elementos de un formulario, propiedades de TextField, tipos de teclado, eventos, tipos de validación, mensajes de error.</p></div>
+    <div class="card"><h4>Saber hacer</h4><p class="muted">Construir formularios completos, capturar datos, validar, retroalimentar, organizar con Card y Column desplazable.</p></div>
+    <div class="card"><h4>Saber ser</h4><p class="muted">Cuidar los datos del usuario, manejar contraseñas de forma responsable, retroalimentar con claridad, validar siempre.</p></div>
+  </div>
+</section>
+
+<!-- ===================== ACTIVACIÓN ===================== -->
+<section id="activacion">
+  <h2><span class="num">4</span> Activación de conocimientos previos</h2>
+  <h3>El formulario de matrícula del colegio</h3>
+  <p>Cuando te matriculas en el colegio, te dan un formulario con casillas: nombres, apellidos, cédula, correo, curso, modalidad, aceptación de normas. Si dejas un campo vacío, la secretaria te dice "falta tu correo". Si escribes mal la cédula, te dice "esta cédula no es válida". Si no aceptas las normas, no te deja continuar. Al final, te entrega un resumen con tus datos y un sello de "matrícula registrada".</p>
+  <p>Ese formulario en papel hace exactamente lo mismo que un formulario digital: pide datos, verifica que sean correctos, muestra errores cuando algo falla y confirma cuando todo está bien. La diferencia es que, en una aplicación, el formulario se vuelve conversación: responde al instante, valida mientras escribes y adapta el teclado del teléfono al tipo de dato que necesita.</p>
+  <div class="capsule vida"><b>En la vida real</b>Cuando llenas el formulario de inscripción en línea de una universidad, de la catequesis, del club deportivo o de la cooperativa del barrio, estás usando formularios digitales. Detrás de cada uno hay un programador que pensó en validaciones, mensajes y organización. Hoy vas a ser ese programador.</div>
+  <h3>Pregunta detonante</h3>
+  <p><strong>¿Cómo harías para que una aplicación no registre datos incompletos o mal escritos, y al mismo tiempo le diga al usuario qué corregir con claridad?</strong></p>
+  <p class="muted">Escribe tu primera hipótesis antes de continuar. La revisaremos al llegar a la sección de validación (10.11).</p>
+</section>
+
+<!-- ===================== DIAGNÓSTICO ===================== -->
+<section id="diagnostico">
+  <h2><span class="num">5</span> Diagnóstico inicial</h2>
+  <p class="muted">Responde con sinceridad. No hay nota: solo queremos saber desde dónde partes.</p>
+  <div id="diagnosticoQuiz"></div>
+  <div id="diagnosticoResult" class="feedback"></div>
+</section>
+
+<!-- ===================== CONTENIDO ===================== -->
+<section id="contenido">
+  <h2><span class="num">6</span> Contenido y construcción del conocimiento</h2>
+
+  <h3>10.3 Conceptos fundamentales de los formularios</h3>
+  <p>Un formulario es una estructura de interfaz que agrupa diferentes controles para recopilar información de manera organizada. Generalmente está compuesto por:</p>
+  <table>
+    <tr><th>Elemento</th><th>Función</th></tr>
+    <tr><td>Etiqueta</td><td>Identifica el dato que se solicita.</td></tr>
+    <tr><td>Campo de entrada</td><td>Permite introducir información.</td></tr>
+    <tr><td>Lista desplegable</td><td>Presenta opciones para seleccionar.</td></tr>
+    <tr><td>Casilla de verificación</td><td>Permite activar o desactivar una opción.</td></tr>
+    <tr><td>Botón</td><td>Ejecuta una acción.</td></tr>
+    <tr><td>Validación</td><td>Comprueba que los datos sean correctos.</td></tr>
+    <tr><td>Mensaje</td><td>Informa sobre el resultado de una operación.</td></tr>
+  </table>
+  <p>Un formulario puede representarse mediante la siguiente secuencia:</p>
+  <ol>
+    <li>El usuario visualiza los campos disponibles.</li>
+    <li>Introduce la información solicitada.</li>
+    <li>Selecciona las opciones correspondientes.</li>
+    <li>Presiona el botón de envío.</li>
+    <li>La aplicación valida los datos.</li>
+    <li>Si existen errores, muestra las observaciones correspondientes.</li>
+    <li>Si los datos son correctos, procesa la información y presenta una confirmación.</li>
+  </ol>
+
+  <h4>10.3.1 Formulario e interacción</h4>
+  <p>En Flet los controles de entrada no funcionan de manera aislada: se relacionan con funciones de Python que responden a los eventos generados por el usuario.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    nombre = ft.TextField(label="Nombre completo")
+
+    def mostrar_nombre(e):
+        resultado.value = f"Hola, {nombre.value}"
+        page.update()
+
+    resultado = ft.Text()
+    page.add(
+        nombre,
+        ft.Button(content="Mostrar", on_click=mostrar_nombre),
+        resultado
+    )
+
+ft.run(main)</code></pre>
+  <p>En este ejemplo: <code>nombre</code> representa el campo de entrada; <code>nombre.value</code> permite obtener el contenido introducido; <code>on_click</code> ejecuta una función cuando se presiona el botón; <code>resultado.value</code> modifica el texto que aparece en pantalla; <code>page.update()</code> actualiza la interfaz.</p>
+  <div class="capsule idea"><b>Idea clave</b>Los controles permiten <em>capturar</em> información; las funciones de Python determinan <em>qué hacer</em> con ella. El formulario es la puerta; el procesamiento es lo que ocurre adentro.</div>
+
+  <h3>10.4 El control TextField</h3>
+  <p><code>TextField</code> permite que el usuario introduzca información mediante el teclado físico o virtual. Se usa para nombres, apellidos, direcciones, correos, números, observaciones y otros datos.</p>
+  <pre><code>ft.TextField(
+    label="Nombre",
+    hint_text="Escribe tu nombre"
+)</code></pre>
+  <table>
+    <tr><th>Propiedad</th><th>Descripción</th></tr>
+    <tr><td><code>label</code></td><td>Etiqueta que identifica el campo.</td></tr>
+    <tr><td><code>hint_text</code></td><td>Texto orientativo que aparece cuando está vacío.</td></tr>
+    <tr><td><code>value</code></td><td>Valor inicial o contenido actual.</td></tr>
+    <tr><td><code>width</code></td><td>Ancho del campo.</td></tr>
+    <tr><td><code>multiline</code></td><td>Permite introducir varias líneas.</td></tr>
+    <tr><td><code>password</code></td><td>Oculta el texto introducido.</td></tr>
+    <tr><td><code>max_length</code></td><td>Limita la cantidad de caracteres.</td></tr>
+    <tr><td><code>read_only</code></td><td>Impide modificar el contenido.</td></tr>
+    <tr><td><code>disabled</code></td><td>Desactiva el control.</td></tr>
+    <tr><td><code>autofocus</code></td><td>Solicita el enfoque inicial.</td></tr>
+    <tr><td><code>keyboard_type</code></td><td>Define el tipo de teclado virtual.</td></tr>
+    <tr><td><code>error_text</code></td><td>Presenta un mensaje de error.</td></tr>
+    <tr><td><code>helper</code></td><td>Muestra información complementaria.</td></tr>
+  </table>
+
+  <h4>10.4.2 Campo de texto sencillo</h4>
+  <pre><code>nombre = ft.TextField(
+    label="Nombre completo",
+    hint_text="Ejemplo: Ana Pérez",
+    width=350,
+    max_length=80
+)</code></pre>
+
+  <h4>10.4.3 Campo para números</h4>
+  <pre><code>edad = ft.TextField(
+    label="Edad",
+    hint_text="Introduce tu edad",
+    keyboard_type=ft.KeyboardType.NUMBER,
+    width=250
+)
+
+numero = int(edad.value)</code></pre>
+  <div class="capsule ojo"><b>Ojo con esto</b>El valor de un <code>TextField</code> siempre se obtiene como texto. Antes de convertirlo con <code>int()</code> debes comprobar que no esté vacío y que represente un número válido; de lo contrario, Python lanzará un error.</div>
+
+  <h4>10.4.4 Campo para correo electrónico</h4>
+  <pre><code>correo = ft.TextField(
+    label="Correo electrónico",
+    hint_text="usuario@correo.com",
+    keyboard_type=ft.KeyboardType.EMAIL,
+    width=350
+)</code></pre>
+  <p>El tipo de teclado facilita la introducción del dato, pero <strong>no garantiza que la dirección sea válida</strong>. La aplicación debe comprobarla mediante una validación.</p>
+
+  <h4>10.4.5 Campo para contraseñas</h4>
+  <pre><code>contrasena = ft.TextField(
+    label="Contraseña",
+    password=True,
+    can_reveal_password=True,
+    width=350
+)</code></pre>
+  <p><code>can_reveal_password</code> permite mostrar u ocultar temporalmente el contenido.</p>
+  <div class="capsule digital"><b>Conexión digital</b>El capítulo advierte: en aplicaciones reales las contraseñas deben manejarse con mecanismos seguros de autenticación; no deben almacenarse como texto sin protección ni mostrarse en mensajes de depuración. Es una regla ética y técnica al mismo tiempo.</div>
+
+  <h4>10.4.6 Campo de varias líneas</h4>
+  <pre><code>observaciones = ft.TextField(
+    label="Observaciones",
+    hint_text="Escribe tus comentarios...",
+    multiline=True,
+    min_lines=3,
+    max_lines=5,
+    width=350
+)</code></pre>
+
+  <h4>10.4.7 Campo de solo lectura</h4>
+  <pre><code>codigo = ft.TextField(
+    label="Código de registro",
+    value="REG-2026-001",
+    read_only=True
+)</code></pre>
+  <p><code>disabled=True</code> también impide la interacción, pero presenta un estado visual deshabilitado.</p>
+
+  <h3>10.5 Tipos de teclado para dispositivos móviles</h3>
+  <p>La propiedad <code>keyboard_type</code> adapta el teclado virtual al tipo de información solicitada en Android.</p>
+  <table>
+    <tr><th>Tipo de teclado</th><th>Uso</th></tr>
+    <tr><td><code>ft.KeyboardType.TEXT</code></td><td>Texto general.</td></tr>
+    <tr><td><code>ft.KeyboardType.NUMBER</code></td><td>Números.</td></tr>
+    <tr><td><code>ft.KeyboardType.PHONE</code></td><td>Números telefónicos.</td></tr>
+    <tr><td><code>ft.KeyboardType.EMAIL</code></td><td>Direcciones electrónicas.</td></tr>
+    <tr><td><code>ft.KeyboardType.URL</code></td><td>Direcciones web.</td></tr>
+    <tr><td><code>ft.KeyboardType.DATETIME</code></td><td>Datos relacionados con fecha y hora.</td></tr>
+  </table>
+  <pre><code>telefono = ft.TextField(
+    label="Número telefónico",
+    keyboard_type=ft.KeyboardType.PHONE,
+    max_length=15
+)</code></pre>
+
+  <h4>10.5.1 Orden de navegación del teclado</h4>
+  <pre><code>nombre = ft.TextField(
+    label="Nombre",
+    text_input_action=ft.TextInputAction.NEXT
+)
+correo = ft.TextField(
+    label="Correo electrónico",
+    keyboard_type=ft.KeyboardType.EMAIL,
+    text_input_action=ft.TextInputAction.NEXT
+)
+mensaje = ft.TextField(
+    label="Mensaje",
+    text_input_action=ft.TextInputAction.DONE
+)</code></pre>
+  <p>Acciones disponibles: <code>NEXT</code> (pasar al siguiente campo), <code>PREVIOUS</code> (regresar al anterior), <code>DONE</code> (terminar la introducción), <code>SEND</code> (envío), <code>SEARCH</code> (búsqueda), <code>NEWLINE</code> (nueva línea).</p>
+  <div class="capsule vida"><b>En la vida real</b>Cuando llenas un formulario en el teléfono y la tecla del teclado dice "Siguiente" en lugar de "Enter", eso es <code>text_input_action=NEXT</code>. El programador pensó en tu comodidad.</div>
+
+  <h3>10.6 Eventos de los campos de entrada</h3>
+  <table>
+    <tr><th>Evento</th><th>Función</th></tr>
+    <tr><td><code>on_change</code></td><td>Se ejecuta cuando cambia el contenido.</td></tr>
+    <tr><td><code>on_submit</code></td><td>Se ejecuta cuando el usuario presiona Enter.</td></tr>
+    <tr><td><code>on_focus</code></td><td>Se ejecuta cuando el campo recibe el enfoque.</td></tr>
+    <tr><td><code>on_blur</code></td><td>Se ejecuta cuando el campo pierde el enfoque.</td></tr>
+    <tr><td><code>on_click</code></td><td>Se ejecuta cuando el usuario hace clic o toca el campo.</td></tr>
+  </table>
+
+  <h4>10.6.1 Evento on_change</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    def actualizar_texto(e):
+        resultado.value = f"Caracteres introducidos: {len(e.control.value)}"
+        page.update()
+
+    campo = ft.TextField(label="Escribe un texto", on_change=actualizar_texto)
+    resultado = ft.Text()
+    page.add(campo, resultado)
+
+ft.run(main)</code></pre>
+
+  <h4>10.6.2 Evento on_submit</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    def procesar(e):
+        resultado.value = f"Texto recibido: {campo.value}"
+        page.update()
+
+    campo = ft.TextField(label="Escribe un mensaje", on_submit=procesar)
+    resultado = ft.Text()
+    page.add(campo, resultado)
+
+ft.run(main)</code></pre>
+  <p><strong>Diferencia clave:</strong> <code>on_submit</code> responde al envío desde el teclado; <code>on_change</code> responde a las modificaciones del contenido.</p>
+
+  <h3>10.7 Listas desplegables con Dropdown</h3>
+  <p><code>Dropdown</code> presenta una lista de opciones para que el usuario seleccione una. Es apropiado para cursos, paralelos, ciudades, categorías, tipos de documentos, modalidades de estudio.</p>
+  <pre><code>curso = ft.Dropdown(
+    label="Selecciona un curso",
+    options=[
+        ft.DropdownOption(key="1", text="Primero"),
+        ft.DropdownOption(key="2", text="Segundo"),
+        ft.DropdownOption(key="3", text="Tercero")
+    ]
+)</code></pre>
+  <p>Cada opción utiliza <code>key</code> para identificar el valor y <code>text</code> para mostrar su descripción. El valor seleccionado se obtiene mediante <code>curso.value</code>.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    def mostrar_seleccion(e):
+        resultado.value = f"Curso: {curso.value}"
+        page.update()
+
+    curso = ft.Dropdown(
+        label="Selecciona tu curso",
+        width=300,
+        options=[
+            ft.DropdownOption(key="1", text="Primero de Bachillerato"),
+            ft.DropdownOption(key="2", text="Segundo de Bachillerato"),
+            ft.DropdownOption(key="3", text="Tercero de Bachillerato")
+        ],
+        on_select=mostrar_seleccion
+    )
+    resultado = ft.Text()
+    page.add(curso, resultado)
+
+ft.run(main)</code></pre>
+
+  <h3>10.8 Casillas de verificación con Checkbox</h3>
+  <p><code>Checkbox</code> permite activar o desactivar una opción. Se usa cuando el usuario puede seleccionar una o varias alternativas independientes: aceptar condiciones, confirmar lectura, seleccionar servicios adicionales, activar notificaciones.</p>
+  <pre><code>aceptar = ft.Checkbox(label="Acepto las condiciones", value=False)
+
+def verificar(e):
+    if aceptar.value:
+        resultado.value = "Opción seleccionada"
+    else:
+        resultado.value = "Opción no seleccionada"
+    page.update()</code></pre>
+  <p><code>value=True</code> indica seleccionada; <code>value=False</code> no seleccionada.</p>
+
+  <h4>10.8.3 Varias casillas de verificación</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    def mostrar(e):
+        seleccionados = []
+        if python.value: seleccionados.append("Python")
+        if bases.value: seleccionados.append("Bases de datos")
+        if redes.value: seleccionados.append("Redes")
+        resultado.value = ", ".join(seleccionados)
+        page.update()
+
+    python = ft.Checkbox(label="Programación con Python")
+    bases = ft.Checkbox(label="Bases de datos")
+    redes = ft.Checkbox(label="Redes informáticas")
+    resultado = ft.Text()
+
+    page.add(
+        ft.Text("Selecciona tus áreas de interés"),
+        python, bases, redes,
+        ft.Button(content="Mostrar selección", on_click=mostrar),
+        resultado
+    )
+
+ft.run(main)</code></pre>
+
+  <h3>10.9 Botones de selección única</h3>
+  <p>Cuando el usuario debe seleccionar <strong>solamente una alternativa</strong> de un conjunto, se usan <code>RadioGroup</code> y <code>Radio</code>.</p>
+  <pre><code>modalidad = ft.RadioGroup(
+    content=ft.Column(
+        controls=[
+            ft.Radio(value="Presencial", label="Presencial"),
+            ft.Radio(value="Virtual", label="Virtual"),
+            ft.Radio(value="Semipresencial", label="Semipresencial")
+        ]
+    )
+)
+
+# El valor seleccionado se consulta mediante:
+modalidad.value</code></pre>
+  <p>A diferencia de las casillas de verificación, este tipo de selección está destinado a elegir <strong>una sola alternativa</strong> dentro del grupo.</p>
+
+  <h3>10.10 Selección de fechas</h3>
+  <p>Flet dispone del control <code>DatePicker</code>, que permite presentar un selector de fechas. La fecha seleccionada se puede recuperar desde el evento <code>on_change</code> o mediante la propiedad correspondiente del control. En aplicaciones móviles, es recomendable utilizar este control en lugar de solicitar al usuario que escriba manualmente una fecha cuando el dato requiere un formato específico.</p>
+  <div class="capsule piensa"><b>Piensa un momento</b>¿Qué preferirías: escribir "15/03/2026" o tocar un calendario y elegir el 15? El DatePicker evita errores de formato y es más cómodo en pantallas táctiles.</div>
+
+  <h3>10.11 Validación de formularios</h3>
+  <p>La validación es el proceso mediante el cual una aplicación comprueba que los datos introducidos cumplen determinadas condiciones. Un formulario <strong>no debe procesar automáticamente cualquier información recibida</strong>: primero debe comprobar que los campos obligatorios estén completos y que los datos tengan un formato aceptable.</p>
+
+  <h4>10.11.1 Tipos de validación</h4>
+  <table>
+    <tr><th>Tipo</th><th>Descripción</th><th>Ejemplo</th></tr>
+    <tr><td>Obligatorio</td><td>Comprueba que exista información.</td><td>Nombre completo.</td></tr>
+    <tr><td>Longitud</td><td>Comprueba la cantidad de caracteres.</td><td>Teléfono.</td></tr>
+    <tr><td>Numérica</td><td>Comprueba que el contenido sea un número.</td><td>Edad.</td></tr>
+    <tr><td>Formato</td><td>Comprueba la estructura del dato.</td><td>Correo electrónico.</td></tr>
+    <tr><td>Selección</td><td>Comprueba que se haya elegido una opción.</td><td>Curso.</td></tr>
+    <tr><td>Confirmación</td><td>Comprueba que se haya aceptado una condición.</td><td>Términos de uso.</td></tr>
+  </table>
+
+  <h4>10.11.2 Validación de un campo obligatorio</h4>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    def validar(e):
+        if nombre.value.strip() == "":
+            nombre.error_text = "Este campo es obligatorio"
+        else:
+            nombre.error_text = None
+        page.update()
+
+    nombre = ft.TextField(label="Nombre completo")
+    page.add(
+        nombre,
+        ft.Button(content="Validar", on_click=validar)
+    )
+
+ft.run(main)</code></pre>
+  <p>La función <code>strip()</code> elimina los espacios en blanco al principio y al final, evitando considerar como válido un campo que contiene únicamente espacios.</p>
+
+  <h4>10.11.3 Validación del correo electrónico</h4>
+  <pre><code>def correo_valido(valor):
+    partes = valor.strip().split("@")
+    if len(partes) != 2:
+        return False
+    usuario, dominio = partes
+    if not usuario or "." not in dominio:
+        return False
+    if dominio.startswith(".") or dominio.endswith("."):
+        return False
+    return True</code></pre>
+  <p class="muted">Esta función realiza una comprobación básica. No garantiza que la dirección exista ni que pueda recibir mensajes. Para aplicaciones profesionales se recomienda utilizar mecanismos de validación más completos y, cuando sea necesario, confirmar la dirección mediante un proceso de verificación.</p>
+
+  <h4>10.11.4 Validación numérica</h4>
+  <pre><code>def validar_edad(valor):
+    try:
+        edad = int(valor)
+        if edad < 1 or edad > 120:
+            return False
+        return True
+    except ValueError:
+        return False</code></pre>
+  <div class="capsule ojo"><b>Ojo con esto</b>Si el usuario introduce letras en un campo numérico y conviertes con <code>int()</code> sin <code>try/except</code>, Python lanzará una excepción y tu aplicación se cerrará. La validación no es un lujo: es supervivencia.</div>
+
+  <h4>10.11.5 Mensajes de error</h4>
+  <pre><code>correo = ft.TextField(
+    label="Correo electrónico",
+    error_text="Introduce una dirección válida"
+)
+
+# Cuando se corrige el error:
+correo.error_text = None</code></pre>
+  <p>Los mensajes deben ser breves, claros y específicos. Es preferible "Introduce un correo electrónico válido" en lugar de "Error".</p>
+
+  <div class="field-preview">
+    <div class="label">Vista previa de un campo con error</div>
+    <div class="fake-field">
+      <div style="font-size:.78rem;color:#9fb0c9">Correo electrónico</div>
+      <div class="ph">usuario@correo</div>
+    </div>
+    <div class="fake-error">✘ Introduce una dirección válida</div>
+    <div class="fake-btn">Registrar</div>
+    <div class="fake-btn ghost">Limpiar</div>
+  </div>
+
+  <h3>10.12 Organización de formularios</h3>
+  <p>Cuando una aplicación contiene numerosos campos, es importante organizarlos en secciones. Una estructura sencilla puede utilizar <code>Column</code>, <code>Row</code>, <code>Container</code> y <code>Card</code>.</p>
+  <pre><code>import flet as ft
+
+def main(page: ft.Page):
+    formulario = ft.Card(
+        content=ft.Container(
+            padding=20,
+            content=ft.Column(
+                controls=[
+                    ft.Text("Datos personales", size=22, weight=ft.FontWeight.BOLD),
+                    ft.TextField(label="Nombres"),
+                    ft.TextField(label="Apellidos"),
+                    ft.TextField(
+                        label="Correo electrónico",
+                        keyboard_type=ft.KeyboardType.EMAIL
+                    ),
+                    ft.Button(content="Continuar")
+                ],
+                spacing=15
+            )
+        )
+    )
+    page.add(formulario)
+
+ft.run(main)</code></pre>
+
+  <h4>10.12.1 Formularios extensos</h4>
+  <pre><code>ft.Column(
+    controls=[
+        # Campos del formulario
+    ],
+    scroll=ft.ScrollMode.AUTO
+)</code></pre>
+  <p>También se pueden dividir los formularios en diferentes pantallas o secciones para evitar que el usuario tenga que visualizar demasiados campos simultáneamente.</p>
+
+  <h4>10.12.2 Diseño adaptable</h4>
+  <ul>
+    <li>Utilizar una sola columna en pantallas estrechas.</li>
+    <li>Evitar campos excesivamente pequeños.</li>
+    <li>Mantener etiquetas descriptivas.</li>
+    <li>Separar visualmente los grupos de información.</li>
+    <li>Permitir el desplazamiento vertical.</li>
+    <li>Utilizar botones suficientemente grandes para interactuar mediante el tacto.</li>
+    <li>Evitar que el teclado oculte los controles importantes.</li>
+    <li>Comprobar el comportamiento en diferentes tamaños de pantalla.</li>
+  </ul>
+  <div class="capsule reto"><b>Reto rápido</b>Vuelve a tu hipótesis de la activación. ¿Tu respuesta mencionaba validación, mensajes de error y retroalimentación? Ajusta tu idea: un formulario sin validación es como un formulario en papel que nadie revisa.</div>
+
+  <h3>10.13 Proyecto práctico: formulario de inscripción a un taller educativo</h3>
+  <p>La aplicación permitirá registrar participantes en un taller educativo. El formulario incluirá: nombres y apellidos, correo electrónico, número telefónico, curso o nivel educativo, modalidad de participación, áreas de interés, observaciones y confirmación de lectura de las condiciones. La aplicación validará los campos obligatorios y mostrará un resumen de los datos ingresados.</p>
+
+  <h4>10.13.1 Diseño de la aplicación</h4>
+  <ol>
+    <li>Encabezado con el nombre del sistema.</li>
+    <li>Sección de datos personales.</li>
+    <li>Sección de información académica.</li>
+    <li>Sección de preferencias.</li>
+    <li>Campo de observaciones.</li>
+    <li>Botones para registrar y limpiar.</li>
+    <li>Área para mostrar mensajes y resultados.</li>
+  </ol>
+
+  <h4>10.13.2 Estructura del proyecto</h4>
+  <pre><code>FormularioTaller/
+│
+└── main.py</code></pre>
+
+  <h4>10.13.3 Código completo (fragmentos del documento)</h4>
+  <p>El código del documento está extensamente comentado y se organiza en secciones: configuración general, campos de datos personales, información académica, áreas de interés, observaciones y confirmación, área de resultados, validación del correo, registrar información, limpiar formulario, construcción de la interfaz y presentación final.</p>
+
+  <details>
+    <summary>Configuración general y campos personales</summary>
+    <div class="body">
+      <pre><code>page.title = "Formulario de inscripción"
+page.theme_mode = ft.ThemeMode.LIGHT
+page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+page.padding = 15
+page.scroll = ft.ScrollMode.AUTO
+
+nombres = ft.TextField(
+    label="Nombres y apellidos",
+    hint_text="Introduce tus nombres completos",
+    prefix_icon=ft.Icons.PERSON,
+    capitalization=ft.TextCapitalization.WORDS,
+    max_length=80,
+    text_input_action=ft.TextInputAction.NEXT
+)
+correo = ft.TextField(
+    label="Correo electrónico",
+    hint_text="usuario@correo.com",
+    prefix_icon=ft.Icons.EMAIL,
+    keyboard_type=ft.KeyboardType.EMAIL,
+    text_input_action=ft.TextInputAction.NEXT
+)
+telefono = ft.TextField(
+    label="Número telefónico",
+    prefix_icon=ft.Icons.PHONE,
+    keyboard_type=ft.KeyboardType.PHONE,
+    max_length=15,
+    text_input_action=ft.TextInputAction.NEXT
+)</code></pre>
+    </div>
+  </details>
+
+  <details>
+    <summary>Información académica, áreas de interés y confirmación</summary>
+    <div class="body">
+      <pre><code>curso = ft.Dropdown(
+    label="Curso",
+    options=[
+        ft.DropdownOption(key="Primero", text="Primero de Bachillerato"),
+        ft.DropdownOption(key="Segundo", text="Segundo de Bachillerato"),
+        ft.DropdownOption(key="Tercero", text="Tercero de Bachillerato")
+    ]
+)
+modalidad = ft.Dropdown(
+    label="Modalidad de participación",
+    options=[
+        ft.DropdownOption(key="Presencial", text="Presencial"),
+        ft.DropdownOption(key="Virtual", text="Virtual"),
+        ft.DropdownOption(key="Semipresencial", text="Semipresencial")
+    ]
+)
+interes_python = ft.Checkbox(label="Programación con Python")
+interes_bd = ft.Checkbox(label="Bases de datos")
+interes_moviles = ft.Checkbox(label="Aplicaciones móviles")
+observaciones = ft.TextField(
+    label="Observaciones",
+    hint_text="Escribe información adicional",
+    multiline=True, min_lines=3, max_lines=5
+)
+aceptar = ft.Checkbox(
+    label="Confirmo que la información es correcta", value=False
+)</code></pre>
+    </div>
+  </details>
+
+  <details>
+    <summary>Función de validación de correo y registro</summary>
+    <div class="body">
+      <pre><code>def correo_valido(valor):
+    partes = valor.strip().split("@")
+    if len(partes) != 2:
+        return False
+    usuario, dominio = partes
+    if not usuario or "." not in dominio:
+        return False
+    if dominio.startswith(".") or dominio.endswith("."):
+        return False
+    return True
+
+def registrar(e):
+    # Limpiar mensajes anteriores
+    nombres.error_text = None
+    correo.error_text = None
+    telefono.error_text = None
+    curso.error_text = None
+    modalidad.error_text = None
+    mensaje.value = ""
+    resumen.controls.clear()
+
+    if not nombres.value.strip():
+        nombres.error_text = "Introduce tus nombres completos"
+    if not correo_valido(correo.value or ""):
+        correo.error_text = "Introduce un correo válido"
+    if not telefono.value.strip():
+        telefono.error_text = "Introduce un número telefónico"
+    if not curso.value:
+        curso.error_text = "Selecciona un curso"
+    if not modalidad.value:
+        modalidad.error_text = "Selecciona una modalidad"
+    if not aceptar.value:
+        mensaje.value = "Debes confirmar que la información es correcta."
+
+    hay_errores = (
+        bool(nombres.error_text) or bool(correo.error_text) or
+        bool(telefono.error_text) or bool(curso.error_text) or
+        bool(modalidad.error_text) or not aceptar.value
+    )
+    if hay_errores:
+        page.update()
+        return
+
+    intereses = []
+    if interes_python.value: intereses.append("Programación con Python")
+    if interes_bd.value: intereses.append("Bases de datos")
+    if interes_moviles.value: intereses.append("Aplicaciones móviles")
+    if not intereses: intereses.append("No seleccionadas")
+
+    mensaje.value = "Inscripción registrada correctamente."
+    mensaje.color = ft.Colors.GREEN_700
+    resumen.controls.extend([
+        ft.Text("RESUMEN DE INSCRIPCIÓN", size=18, weight=ft.FontWeight.BOLD),
+        ft.Text(f"Nombres: {nombres.value}"),
+        ft.Text(f"Correo: {correo.value}"),
+        ft.Text(f"Teléfono: {telefono.value}"),
+        ft.Text(f"Curso: {curso.value}"),
+        ft.Text(f"Modalidad: {modalidad.value}"),
+        ft.Text("Áreas de interés: " + ", ".join(intereses)),
+        ft.Text(f"Observaciones: {observaciones.value or 'Ninguna'}")
+    ])
+    page.update()</code></pre>
+    </div>
+  </details>
+
+  <details>
+    <summary>Función de limpieza del formulario</summary>
+    <div class="body">
+      <pre><code>def limpiar(e):
+    nombres.value = ""
+    correo.value = ""
+    telefono.value = ""
+    curso.value = None
+    modalidad.value = None
+    interes_python.value = False
+    interes_bd.value = False
+    interes_moviles.value = False
+    observaciones.value = ""
+    aceptar.value = False
+    nombres.error_text = None
+    correo.error_text = None
+    telefono.error_text = None
+    curso.error_text = None
+    modalidad.error_text = None
+    mensaje.value = ""
+    resumen.controls.clear()
+    page.update()</code></pre>
+    </div>
+  </details>
+
+  <details>
+    <summary>Organización con Card y botones</summary>
+    <div class="body">
+      <p>El documento organiza la interfaz en tarjetas (<code>Card</code>) para cada sección: datos personales, información académica, áreas de interés, información adicional. Cada tarjeta envuelve un <code>Container</code> con <code>padding</code> que contiene un <code>Column</code> con los campos y su título de sección.</p>
+      <pre><code>datos_personales = ft.Card(
+    content=ft.Container(
+        padding=15,
+        content=ft.Column(
+            controls=[
+                ft.Text("1. Datos personales", size=18, weight=ft.FontWeight.BOLD),
+                nombres, correo, telefono
+            ],
+            spacing=12
+        )
+    )
+)
+
+botones = ft.Row(
+    controls=[
+        ft.Button(content="Registrar", icon=ft.Icons.SAVE, on_click=registrar),
+        ft.OutlinedButton(content="Limpiar", icon=ft.Icons.CLEAR, on_click=limpiar)
+    ],
+    alignment=ft.MainAxisAlignment.CENTER,
+    wrap=True
+)</code></pre>
+    </div>
+  </details>
+
+  <p class="muted"><em>(El documento fuente se interrumpe aquí, en la presentación final con SafeArea. No se ha inventado contenido adicional.)</em></p>
+
+  <div class="capsule piensa"><b>Piensa un momento</b>Observa cómo el código del proyecto separa claramente las responsabilidades: una función para validar correo, una para registrar, una para limpiar, y las tarjetas para organizar visualmente. Esa es la modularización aplicada a formularios. ¿Qué otra función reutilizable añadirías?</div>
+
+  <h3>Actividades de análisis</h3>
+  <details>
+    <summary>1. Observa y clasifica</summary>
+    <div class="body"><p>Elige tres formularios de tu entorno (matrícula, catequesis, cooperativa, club deportivo). Para cada uno responde: ¿qué campos tiene? ¿qué validaciones conoces? ¿qué mensajes de error recuerdas? ¿qué tipo de teclado usarías si lo digitalizaras?</p></div>
+  </details>
+  <details>
+    <summary>2. Diseña el formulario</summary>
+    <div class="body"><p>Diseña en papel un formulario Flet para inscribirse a un campeonato deportivo del barrio. Debe incluir al menos: 2 TextField, 1 Dropdown, 1 Checkbox de confirmación, 1 RadioGroup para categoría, 2 botones (Registrar / Limpiar) y un área de resultados. Indica qué validaciones aplicarías y qué mensajes mostrarías.</p></div>
+  </details>
+  <details>
+    <summary>3. Reflexión metacognitiva</summary>
+    <div class="body"><p>¿Cuál de los conceptos te resultó más difícil: la diferencia entre on_change y on_submit, la validación de correo con try/except, o la organización con Card? ¿Por qué crees que fue así? ¿Qué estrategia usarías para dominarlo?</p></div>
+  </details>
+</section>
+
+<!-- ===================== LABORATORIO ===================== -->
+<section id="laboratorio">
+  <h2><span class="num">7</span> Laboratorio práctico</h2>
+  <h3>Objetivo</h3>
+  <p>Analizar un formulario Flet completo y comprobar si cumple los elementos esenciales del capítulo: campos de entrada con propiedades apropiadas, selección, confirmación, validaciones, mensajes de error, botones y organización.</p>
+  <h3>Contextualización</h3>
+  <p>La Unidad Educativa “Ibarra” necesita una aplicación Flet para inscribir estudiantes al taller de programación del segundo quimestre. El formulario debe pedir datos personales, académicos, áreas de interés y confirmación, validar los campos obligatorios y mostrar un resumen al registrar.</p>
+  <h3>Recursos</h3>
+  <p class="muted">Simulación estructural segura: el sistema analiza los controles, propiedades y eventos del código sin ejecutarlo (sin <code>eval</code>).</p>
+
+  <div class="lab" id="lab1">
+    <div class="lab-title">Laboratorio · Verificador de formulario Flet</div>
+    <p class="muted">Escribe o modifica tu código. El sistema verificará si contiene los controles y propiedades esenciales del capítulo.</p>
+    <textarea id="labCode" aria-label="Código Flet del laboratorio">import flet as ft
+
+def main(page: ft.Page):
+    page.title = "Inscripción a taller"
+    page.theme = ft.Theme(color_scheme_seed=ft.Colors.BLUE)
+    page.scroll = ft.ScrollMode.AUTO
+
+    nombres = ft.TextField(
+        label="Nombres y apellidos",
+        hint_text="Introduce tus nombres completos",
+        prefix_icon=ft.Icons.PERSON,
+        max_length=80,
+        text_input_action=ft.TextInputAction.NEXT
+    )
+
+    correo = ft.TextField(
+        label="Correo electrónico",
+        hint_text="usuario@correo.com",
+        prefix_icon=ft.Icons.EMAIL,
+        keyboard_type=ft.KeyboardType.EMAIL
+    )
+
+    telefono = ft.TextField(
+        label="Número telefónico",
+        prefix_icon=ft.Icons.PHONE,
+        keyboard_type=ft.KeyboardType.PHONE,
+        max_length=15
+    )
+
+    curso = ft.Dropdown(
+        label="Curso",
+        options=[
+            ft.DropdownOption(key="1", text="Primero de Bachillerato"),
+            ft.DropdownOption(key="2", text="Segundo de Bachillerato"),
+            ft.DropdownOption(key="3", text="Tercero de Bachillerato")
+        ]
+    )
+
+    modalidad = ft.RadioGroup(
+        content=ft.Column(
+            controls=[
+                ft.Radio(value="Presencial", label="Presencial"),
+                ft.Radio(value="Virtual", label="Virtual")
+            ]
+        )
+    )
+
+    interes_python = ft.Checkbox(label="Programación con Python")
+    interes_bd = ft.Checkbox(label="Bases de datos")
+
+    observaciones = ft.TextField(
+        label="Observaciones",
+        multiline=True,
+        min_lines=3,
+        max_lines=5
+    )
+
+    aceptar = ft.Checkbox(
+        label="Confirmo que la información es correcta",
+        value=False
+    )
+
+    mensaje = ft.Text(color=ft.Colors.RED_700, size=14)
+    resumen = ft.Column(spacing=5)
+
+    def correo_valido(valor):
+        partes = valor.strip().split("@")
+        if len(partes) != 2:
+            return False
+        usuario, dominio = partes
+        if not usuario or "." not in dominio:
+            return False
+        if dominio.startswith(".") or dominio.endswith("."):
+            return False
+        return True
+
+    def registrar(e):
+        nombres.error_text = None
+        correo.error_text = None
+        telefono.error_text = None
+        curso.error_text = None
+        mensaje.value = ""
+        resumen.controls.clear()
+
+        if not nombres.value.strip():
+            nombres.error_text = "Introduce tus nombres completos"
+        if not correo_valido(correo.value or ""):
+            correo.error_text = "Introduce un correo válido"
+        if not telefono.value.strip():
+            telefono.error_text = "Introduce un número telefónico"
+        if not curso.value:
+            curso.error_text = "Selecciona un curso"
+        if not aceptar.value:
+            mensaje.value = "Debes confirmar que la información es correcta."
+
+        hay_errores = bool(nombres.error_text) or bool(correo.error_text) or bool(telefono.error_text) or bool(curso.error_text) or not aceptar.value
+
+        if hay_errores:
+            page.update()
+            return
+
+        mensaje.value = "Inscripción registrada correctamente."
+        mensaje.color = ft.Colors.GREEN_700
+        resumen.controls.extend([
+            ft.Text("RESUMEN DE INSCRIPCIÓN", size=18, weight=ft.FontWeight.BOLD),
+            ft.Text(f"Nombres: {nombres.value}"),
+            ft.Text(f"Correo: {correo.value}"),
+            ft.Text(f"Curso: {curso.value}")
+        ])
+        page.update()
+
+    botones = ft.Row(
+        controls=[
+            ft.Button(content="Registrar", icon=ft.Icons.SAVE, on_click=registrar),
+            ft.OutlinedButton(content="Limpiar", icon=ft.Icons.CLEAR, on_click=lambda e: None)
+        ],
+        alignment=ft.MainAxisAlignment.CENTER,
+        wrap=True
+    )
+
+    page.add(
+        ft.Column(
+            controls=[
+                ft.Text("Inscripción a taller", size=24, weight=ft.FontWeight.BOLD),
+                nombres, correo, telefono, curso, modalidad,
+                interes_python, interes_bd, observaciones, aceptar,
+                botones, mensaje, resumen
+            ],
+            spacing=12
+        )
+    )
+
+if __name__ == "__main__":
+    ft.run(main)</textarea>
+    <div class="controls">
+      <button class="btn small" id="btnSimular">Verificar formulario</button>
+      <button class="btn small ghost" id="btnRestaurar">Restaurar ejemplo</button>
+    </div>
+    <div class="lab-output" id="labOutput" aria-live="polite"></div>
+    <div class="status" id="labStatus"></div>
+  </div>
+
+  <h3>Procedimiento sugerido</h3>
+  <ol>
+    <li>Verifica el código inicial y observa los criterios cumplidos.</li>
+    <li>Elimina la función <code>correo_valido</code> y verifica: ¿qué falta?</li>
+    <li>Quita el <code>on_click=registrar</code> del botón y verifica.</li>
+    <li>Elimina la asignación <code>nombres.error_text</code> dentro de <code>registrar</code> y verifica.</li>
+    <li>Agrega un <code>ft.DatePicker</code> y verifica cómo cambia el reporte.</li>
+    <li>Responde: ¿por qué es importante usar <code>try/except</code> al convertir un campo numérico?</li>
+  </ol>
+  <div class="capsule piensa"><b>Piensa un momento</b>La verificación no ejecuta Flet real: te ayuda a razonar la estructura. Cuando pases a Thonny, ya tendrás la lógica clara.</div>
+  <h3>Análisis de resultados</h3>
+  <p>¿Cuántos criterios cumple tu formulario? ¿Cumple los tipos de validación de la tabla 10.11.1? ¿Qué pasaría si el usuario no acepta las condiciones? ¿Cómo se ve tu formulario en un teléfono pequeño? Anota tus respuestas en el diario.</p>
+</section>
+
+<!-- ===================== DESAFÍO INTEGRADOR ===================== -->
+<section id="desafio">
+  <h2><span class="num">8</span> Desafío integrador</h2>
+  <h3>Nombre</h3>
+  <p><strong>“Formulario de inscripción para el taller del barrio”</strong></p>
+  <h3>Problema</h3>
+  <p>La casa comunal del barrio quiere inscribir a niños y jóvenes en talleres gratuitos (deporte, arte, computación, música). La directiva te pide una aplicación Flet que recoja los datos de cada participante, valide que sean correctos, muestre errores claros y genere un resumen.</p>
+  <h3>Objetivo</h3>
+  <p>Construir un formulario Flet completo con al menos ocho controles de entrada, validaciones de obligatoriedad, formato y rango, mensajes de error y confirmación, organización con tarjetas y desplazamiento, y adaptabilidad a móviles.</p>
+  <h3>Producto esperado</h3>
+  <ul>
+    <li>Un archivo <code>main.py</code> funcional con el formulario.</li>
+    <li>Al menos ocho controles de entrada distintos del capítulo.</li>
+    <li>Al menos tres tipos de validación implementados.</li>
+    <li>Mensajes de error con <code>error_text</code> y mensaje de confirmación.</li>
+    <li>Funciones separadas: <code>registrar()</code>, <code>limpiar()</code>, <code>validar_*()</code>.</li>
+    <li>Justificación escrita (máx. 150 palabras) de las validaciones aplicadas.</li>
+  </ul>
+  <h3>Instrucciones</h3>
+  <ol>
+    <li>Define los campos necesarios: nombres, edad, correo, teléfono, taller (Dropdown), modalidad (RadioGroup), áreas de interés (Checkbox), observaciones (multiline), confirmación (Checkbox).</li>
+    <li>Configura <code>keyboard_type</code> apropiado para cada campo.</li>
+    <li>Configura <code>text_input_action</code> con NEXT/DONE para la navegación por teclado.</li>
+    <li>Implementa validación de obligatoriedad con <code>strip()</code>.</li>
+    <li>Implementa validación de correo electrónico.</li>
+    <li>Implementa validación numérica de edad con <code>try/except</code>.</li>
+    <li>Organiza los campos en tarjetas (<code>Card</code>) por sección.</li>
+    <li>Habilita <code>scroll=ft.ScrollMode.AUTO</code> para formularios extensos.</li>
+    <li>Prueba con datos correctos y con datos con errores.</li>
+  </ol>
+  <h3>Requisitos técnicos</h3>
+  <ul>
+    <li>Uso de <code>label</code>, <code>hint_text</code>, <code>keyboard_type</code> en todos los campos pertinentes.</li>
+    <li>Uso de <code>error_text</code> para mensajes de error.</li>
+    <li>Uso de <code>page.update()</code> tras cambios.</li>
+    <li>Al menos un <code>Checkbox</code> de confirmación.</li>
+    <li>Al menos un <code>Dropdown</code> y un <code>RadioGroup</code>.</li>
+    <li>Al menos un campo <code>multiline=True</code>.</li>
+    <li>Función <code>limpiar()</code> que reinicie todos los campos.</li>
+  </ul>
+  <h3>Evidencias</h3>
+  <ul>
+    <li>Código <code>main.py</code> comentado.</li>
+    <li>Tabla de validaciones aplicadas (tipo, campo, regla, mensaje).</li>
+    <li>Justificación escrita.</li>
+    <li>Diario metacognitivo.</li>
+  </ul>
+  <h3>Criterios de evaluación</h3>
+  <p>Rúbrica del Bloque 16: comprensión conceptual (20 %), aplicación técnica (30 %), resolución de problemas (20 %), creatividad (15 %) y responsabilidad/presentación (15 %).</p>
+  <h3>Preguntas de reflexión</h3>
+  <ul>
+    <li>¿Por qué usaste <code>strip()</code> al validar campos obligatorios?</li>
+    <li>¿Qué tipo de teclado configuraste para cada campo y por qué?</li>
+    <li>¿Cómo manejaste la validación numérica de la edad sin que la app se cierre?</li>
+    <li>¿Qué cambiarías si añadieras diez talleres más al Dropdown?</li>
+  </ul>
+  <div class="capsule mental"><b>Mentalidad de programador</b>Un formulario no está terminado cuando guarda datos. Está terminado cuando impide errores, explica con claridad y respeta al usuario. Validar no es desconfiar: es cuidar.</div>
+</section>
+
+<!-- ===================== EVALUACIÓN FINAL ===================== -->
+<section id="evaluacion">
+  <h2><span class="num">9</span> Evaluación lúdica final</h2>
+  <p class="muted">Cinco preguntas. Una sola respuesta correcta por pregunta. No podrás avanzar sin responder. Al final verás tu resultado e interpretación.</p>
+  <div class="progress-pill" id="quizProgress">Pregunta 1 de 5</div>
+  <div id="finalQuiz"></div>
+  <div id="finalResult" class="feedback"></div>
+  <div class="controls" style="margin-top:12px">
+    <button class="btn small ghost" id="btnReiniciarQuiz" style="display:none">Reiniciar cuestionario</button>
+  </div>
+</section>
+
+<!-- ===================== RÚBRICA ===================== -->
+<section id="rubrica">
+  <h2><span class="num">10</span> Rúbrica de evaluación por competencias</h2>
+  <table class="rubric">
+    <tr>
+      <th>Criterio (peso)</th>
+      <th>Excelente</th>
+      <th>Satisfactorio</th>
+      <th>En proceso</th>
+      <th>Inicial</th>
+    </tr>
+    <tr>
+      <td><strong>Comprensión conceptual</strong> (20 %)</td>
+      <td>Explica con precisión los elementos de un formulario, tipos de validación, propiedades de TextField y eventos.</td>
+      <td>Explica correctamente la mayoría de los conceptos.</td>
+      <td>Confunde algunos conceptos o los describe superficialmente.</td>
+      <td>No identifica los elementos básicos.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplicación técnica</strong> (30 %)</td>
+      <td>Construye un formulario con 8+ controles, propiedades apropiadas, validaciones múltiples, mensajes y organización con Card.</td>
+      <td>Formulario funcional con errores menores.</td>
+      <td>Formulario parcial o sin validaciones.</td>
+      <td>El código no compila o no ejecuta la función principal.</td>
+    </tr>
+    <tr>
+      <td><strong>Resolución de problemas</strong> (20 %)</td>
+      <td>Detecta y corrige problemas de validación, errores de conversión o de organización con criterio propio.</td>
+      <td>Corrige problemas con pistas del docente.</td>
+      <td>Reconoce problemas pero no logra corregirlos.</td>
+      <td>No identifica problemas.</td>
+    </tr>
+    <tr>
+      <td><strong>Creatividad e innovación</strong> (15 %)</td>
+      <td>Personaliza el formulario con identidad propia y mensajes contextualizados al entorno.</td>
+      <td>Personaliza el formulario de forma adecuada.</td>
+      <td>Reutiliza el ejemplo sin adaptarlo.</td>
+      <td>No propone personalización.</td>
+    </tr>
+    <tr>
+      <td><strong>Responsabilidad y presentación</strong> (15 %)</td>
+      <td>Entrega evidencias completas, código comentado, tabla de validaciones y reflexión profunda sobre el cuidado de datos.</td>
+      <td>Evidencias completas con reflexión básica.</td>
+      <td>Evidencias incompletas o reflexión superficial.</td>
+      <td>No presenta evidencias.</td>
+    </tr>
+  </table>
+  <p class="muted">La rúbrica orienta la mejora: identifica en qué nivel estás y qué paso concreto puedes dar para avanzar.</p>
+</section>
+
+<!-- ===================== DIARIO ===================== -->
+<section id="diario" class="journal">
+  <h2><span class="num">11</span> Diario de aprendizaje</h2>
+  <p class="muted">Espacio voluntario de reflexión. Tus respuestas permanecen en tu dispositivo y no se envían a ningún servidor.</p>
+  <label for="j1">¿Qué aprendí hoy sobre formularios y campos de entrada?</label>
+  <textarea id="j1" placeholder="Escribe tu reflexión..."></textarea>
+  <label for="j2">¿Qué fue lo más difícil de entender?</label>
+  <textarea id="j2"></textarea>
+  <label for="j3">¿Qué error detecté y cómo lo solucioné?</label>
+  <textarea id="j3"></textarea>
+  <label for="j4">¿Cómo aplicaría estos conocimientos en mi entorno?</label>
+  <textarea id="j4"></textarea>
+  <button class="btn small ghost" id="btnGuardarDiario" style="margin-top:12px">Guardar en mi dispositivo</button>
+  <span id="diarioStatus" class="status ok" style="margin-left:10px"></span>
+</section>
+
+<!-- ===================== CIERRE ===================== -->
+<section id="cierre">
+  <h2><span class="num">12</span> Cierre pedagógico</h2>
+  <h3>Síntesis conceptual</h3>
+  <p>Un formulario Flet se construye con controles de entrada (<code>TextField</code> con sus propiedades <code>label</code>, <code>hint_text</code>, <code>keyboard_type</code>, <code>password</code>, <code>multiline</code>, <code>max_length</code>, <code>read_only</code>, <code>disabled</code>, <code>error_text</code>, <code>helper</code>), selección (<code>Dropdown</code>, <code>Checkbox</code>, <code>RadioGroup</code>), fecha (<code>DatePicker</code>), eventos (<code>on_change</code>, <code>on_submit</code>, <code>on_focus</code>, <code>on_blur</code>, <code>on_click</code>), acciones de teclado (<code>text_input_action</code> con NEXT, PREVIOUS, DONE, SEND, SEARCH, NEWLINE), validaciones (obligatoriedad con <code>strip()</code>, formato de correo, numérica con <code>try/except</code>, confirmación) y organización con <code>Card</code>, <code>Container</code>, <code>Column</code> desplazable y botones.</p>
+  <h3>Principales aprendizajes</h3>
+  <ul>
+    <li>El valor de un <code>TextField</code> siempre es texto: hay que convertirlo con cuidado.</li>
+    <li>El <code>keyboard_type</code> adapta el teclado del móvil al tipo de dato.</li>
+    <li><code>on_change</code> y <code>on_submit</code> son distintos: uno reacciona a cada cambio, otro al Enter.</li>
+    <li><code>error_text</code> es la forma más clara de mostrar errores debajo del campo.</li>
+    <li>La validación nunca es opcional: protege a la aplicación y al usuario.</li>
+    <li>Las contraseñas no se almacenan como texto sin protección.</li>
+    <li>Los formularios extensos necesitan <code>scroll</code> y secciones organizadas.</li>
+    <li>La limpieza (<code>limpiar()</code>) debe reiniciar campos, errores y mensajes.</li>
+  </ul>
+  <h3>Habilidades desarrolladas</h3>
+  <p>Pensamiento computacional (descomposición, abstracción, diseño algorítmico de validaciones), criterio de diseño de formularios, empatía por el usuario móvil, ética digital (manejo responsable de datos), detección y corrección de errores.</p>
+  <h3>Aplicaciones prácticas</h3>
+  <p>Formularios de matrícula escolar, encuestas de satisfacción del barrio, inscripción a talleres comunitarios, registro de socios de la cooperativa, catálogos de pedidos para emprendimientos familiares.</p>
+  <h3>Actividad de transferencia</h3>
+  <p>Identifica un formulario en papel que se use en tu entorno (registro de asistencia, autorización de salida, encuesta de la tienda del barrio) y digitalízalo con los controles del capítulo. Diseña en papel los campos, las validaciones y los mensajes antes de programar.</p>
+  <h3>Reflexión final</h3>
+  <p>Has aprendido que un formulario no es solo un conjunto de campos: es la conversación entre tu aplicación y el usuario. Cuando validas claro, cuando muestras errores específicos, cuando confirmas con honestidad, estás construyendo una relación de respeto. Y eso es programar con humanidad.</p>
+  <div class="capsule idea"><b>Mensaje inspirador</b>No necesitas el formulario más complejo: necesitas el más claro para quien lo llenará. Diseñar con cuidado es cuidar a la persona. Eso es <em>Bucle creativo</em>.</div>
+</section>
+
+<!-- ===================== PANEL DOCENTE ===================== -->
+<section id="docente">
+  <h2><span class="num">13</span> Panel docente</h2>
+  <details>
+    <summary>Orientaciones metodológicas</summary>
+    <div class="body">
+      <p><strong>Propósito:</strong> que el estudiante desarrolle criterio para construir formularios funcionales, validados y respetuosos con el usuario.</p>
+      <p><strong>Estrategias:</strong> mostrar formularios reales y pedir que identifiquen qué validaciones tienen; comparar <code>on_change</code> vs <code>on_submit</code>; trabajar en papel las validaciones antes de programar; revisar entre pares con foco en mensajes de error y cuidado de datos.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Planificación</summary>
+    <div class="body">
+      <p><strong>Secuencia:</strong> activación (10 min) → diagnóstico (10 min) → contenido 10.3 a 10.6 (40 min) → laboratorio (20 min) → 10.7 a 10.11 (40 min) → 10.12 a 10.13 (30 min) → desafío (40 min) → evaluación final (15 min) → cierre (10 min).</p>
+      <p><strong>Recursos:</strong> este recurso HTML, computadora con Python y Flet, Thonny, teléfono o tablet para pruebas.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Evaluación</summary>
+    <div class="body">
+      <p>Rúbrica del Bloque 16: comprensión 20 %, aplicación 30 %, resolución 20 %, creatividad 15 %, responsabilidad 15 %. Evidencias: código funcional, tabla de validaciones, justificación escrita, diario y evaluación final.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Adaptaciones</summary>
+    <div class="body">
+      <p><strong>Mayor acompañamiento:</strong> partir del formulario del proyecto (10.13.3) y pedir que solo cambien los mensajes de error o un campo a la vez. <strong>Conectividad limitada:</strong> trabajar el laboratorio y el desafío en papel; usar solo el diagnóstico y la evaluación final cuando haya conexión. <strong>Equipos sin teléfono:</strong> simular tamaños de ventana en el editor.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Recomendaciones y extensiones</summary>
+    <div class="body">
+      <p>Extensión: pedir a los estudiantes que rediseñen un formulario real del colegio usando los controles del capítulo. Conexión futura: integrar el formulario con el capítulo 9 (diseño de pantallas móviles) y el capítulo 11 (si existe en el libro) para manejar datos y persistencia.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<footer class="foot">
+  <p><strong>Bucle creativo</strong> · Aprender. Experimentar. Reflexionar. Crear.</p>
+  <p>Diseñado por: Edwin Méndez J.</p>
+</footer>
+
+<script>
+/* ============ Navegación móvil ============ */
+const burger = document.getElementById('burger');
+const menu = document.getElementById('menu');
+burger.addEventListener('click', () => {
+  const open = menu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  menu.classList.remove('open');
+  burger.setAttribute('aria-expanded','false');
+}));
+
+/* ============ Barra de progreso ============ */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, {passive:true});
+
+/* ============ Diagnóstico inicial ============ */
+const diagnostico = [
+  {
+    q: "¿Qué propiedad de TextField permite ocultar el texto introducido (por ejemplo, en una contraseña)?",
+    opts: ["multiline","password","max_length","read_only"],
+    correct: 1,
+    exp: "password=True oculta el texto introducido. can_reveal_password=True permite mostrarlo temporalmente."
+  },
+  {
+    q: "Quieres que en Android aparezca el teclado numérico para un campo de edad. ¿Qué propiedad usas?",
+    opts: ["keyboard_type=ft.KeyboardType.NUMBER","keyboard_type=ft.KeyboardType.TEXT","text_input_action=DONE","max_length=3"],
+    correct: 0,
+    exp: "keyboard_type adapta el teclado virtual al tipo de dato; NUMBER es para números, especialmente útil en Android."
+  },
+  {
+    q: "¿Cuál es la diferencia clave entre on_change y on_submit en un TextField?",
+    opts: [
+      "Son sinónimos en Flet",
+      "on_change reacciona a cada modificación del contenido; on_submit responde al envío desde el teclado (Enter)",
+      "on_submit solo funciona en escritorio",
+      "on_change solo funciona en móvil"
+    ],
+    correct: 1,
+    exp: "El capítulo lo diferencia explícitamente: on_submit responde al envío desde el teclado; on_change reacciona a modificaciones del contenido."
+  },
+  {
+    q: "¿Qué función de Python se usa para eliminar espacios en blanco al inicio y al final de un texto antes de validar campos obligatorios?",
+    opts: ["trim()","strip()","replace()","clear()"],
+    correct: 1,
+    exp: "strip() elimina espacios al principio y al final. El capítulo lo usa para evitar considerar válido un campo que contiene solo espacios."
+  }
+];
+
+const diagContainer = document.getElementById('diagnosticoQuiz');
+const diagResult = document.getElementById('diagnosticoResult');
+
+function renderDiagnostico(){
+  diagContainer.innerHTML = '';
+  diagnostico.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-q';
+    div.innerHTML = `<h4>${i+1}. ${item.q}</h4>`;
+    item.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      const input = document.createElement('input');
+      input.type = 'radio';
+      input.name = 'diag' + i;
+      input.value = j;
+      input.addEventListener('change', () => {
+        if (j === item.correct) {
+          label.classList.add('correct');
+        } else {
+          label.classList.add('incorrect');
+        }
+        let fb = div.querySelector('.feedback');
+        if (!fb) {
+          fb = document.createElement('div');
+          fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+          div.appendChild(fb);
+        }
+        fb.className = 'feedback show ' + (j === item.correct ? 'good' : 'bad');
+        fb.textContent = (j === item.correct ? '✔ Correcto. ' : '✘ Aún no. ') + item.exp;
+        div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+        div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+        actualizarResultadoDiagnostico();
+      });
+      label.appendChild(input);
+      label.appendChild(document.createTextNode(opt));
+      div.appendChild(label);
+    });
+    diagContainer.appendChild(div);
+  });
+}
+function actualizarResultadoDiagnostico(){
+  const respondidas = diagnostico.filter((_, i) => {
+    const sel = document.querySelector(`input[name="diag${i}"]:checked`);
+    return sel !== null;
+  }).length;
+  if (respondidas === diagnostico.length) {
+    diagResult.className = 'feedback show good';
+    diagResult.innerHTML = '<strong>Diagnóstico completado.</strong> Este resultado no es una nota: es tu punto de partida. Si acertaste menos de lo esperado, el contenido que sigue fue diseñado para construir estas ideas paso a paso.';
+  } else {
+    diagResult.className = 'feedback show warn';
+    diagResult.textContent = 'Has respondido ' + respondidas + ' de ' + diagnostico.length + ' preguntas.';
+  }
+}
+renderDiagnostico();
+
+/* ============ Laboratorio: verificador de formulario Flet (sin eval) ============ */
+const labCode = document.getElementById('labCode');
+const labOutput = document.getElementById('labOutput');
+const labStatus = document.getElementById('labStatus');
+const CODIGO_INICIAL = labCode.value;
+
+function verificarFormulario(codigo){
+  labOutput.innerHTML = '';
+  const criterios = [];
+
+  // Controles
+  const controles = [
+    {patron: /ft\.TextField\s*\(/, label: 'ft.TextField (entrada de texto)', obligatorio: true},
+    {patron: /ft\.Dropdown\s*\(/, label: 'ft.Dropdown (lista desplegable)', obligatorio: true},
+    {patron: /ft\.Checkbox\s*\(/, label: 'ft.Checkbox (casilla de verificación)', obligatorio: true},
+    {patron: /ft\.RadioGroup\s*\(/, label: 'ft.RadioGroup (selección única)', obligatorio: false},
+    {patron: /ft\.DatePicker\s*\(/, label: 'ft.DatePicker (selección de fecha)', obligatorio: false},
+    {patron: /ft\.Button\s*\(/, label: 'ft.Button (botón de acción)', obligatorio: true},
+    {patron: /ft\.OutlinedButton\s*\(/, label: 'ft.OutlinedButton (botón secundario)', obligatorio: false},
+    {patron: /ft\.Card\s*\(/, label: 'ft.Card (organización por secciones)', obligatorio: false}
+  ];
+
+  let controlesDetectados = 0;
+  controles.forEach(c => {
+    const ok = c.patron.test(codigo);
+    if (ok) controlesDetectados++;
+    criterios.push({
+      ok: ok || !c.obligatorio,
+      label: c.label,
+      detalle: ok ? 'detectado' : (c.obligatorio ? 'OBLIGATORIO: falta en el código' : 'no detectado (opcional)')
+    });
+  });
+
+  // Propiedades importantes de TextField
+  const props = [
+    {patron: /label\s*=/, label: 'label en campos'},
+    {patron: /hint_text\s*=/, label: 'hint_text en campos'},
+    {patron: /keyboard_type\s*=/, label: 'keyboard_type (teclado móvil)'},
+    {patron: /max_length\s*=/, label: 'max_length (límite de caracteres)'},
+    {patron: /multiline\s*=\s*True/, label: 'multiline=True (texto largo)'},
+    {patron: /error_text\s*=/, label: 'error_text (mensajes de error)'}
+  ];
+  props.forEach(p => {
+    const ok = p.patron.test(codigo);
+    criterios.push({ok, label: p.label, detalle: ok ? 'detectado' : 'no detectado'});
+  });
+
+  // Validaciones
+  const validaciones = [
+    {patron: /def\s+correo_valido\s*\(/, label: 'Función validar correo (correo_valido)', obligatorio: true},
+    {patron: /\.strip\s*\(/, label: 'Uso de strip() para validar campos obligatorios', obligatorio: true},
+    {patron: /try\s*:/, label: 'Uso de try/except para validación numérica', obligatorio: false}
+  ];
+  validaciones.forEach(v => {
+    const ok = v.patron.test(codigo);
+    criterios.push({
+      ok: ok || !v.obligatorio,
+      label: v.label,
+      detalle: ok ? 'detectado' : (v.obligatorio ? 'OBLIGATORIO: falta la validación' : 'no detectado (opcional)')
+    });
+  });
+
+  // Eventos
+  const tieneOnClick = /on_click\s*=/.test(codigo);
+  criterios.push({ok: tieneOnClick, label: 'Evento on_click en botón', detalle: tieneOnClick ? 'detectado' : 'falta: el botón no ejecutará acciones'});
+
+  const tieneOnSubmit = /on_submit\s*=/.test(codigo);
+  criterios.push({ok: tieneOnSubmit, label: 'Evento on_submit (opcional)', detalle: tieneOnSubmit ? 'detectado' : 'no detectado (opcional)'});
+
+  // page.update()
+  const tieneUpdate = /page\.update\s*\(/.test(codigo);
+  criterios.push({ok: tieneUpdate, label: 'page.update() tras cambios', detalle: tieneUpdate ? 'detectado' : 'falta: los cambios no se reflejan'});
+
+  // Render
+  const resumen = document.createElement('div');
+  resumen.style.fontWeight = '700';
+  resumen.style.color = '#4dd4ac';
+  resumen.style.marginBottom = '8px';
+  resumen.textContent = 'Resultado de la verificación de formulario: (' + controlesDetectados + ' controles distintos detectados)';
+  labOutput.appendChild(resumen);
+
+  let okCount = 0;
+  criterios.forEach(c => {
+    const item = document.createElement('div');
+    item.style.padding = '5px 0';
+    item.style.fontSize = '.88rem';
+    item.innerHTML = (c.ok ? '<span style="color:#4dd4ac;font-weight:700">✔</span> ' : '<span style="color:#f2726f;font-weight:700">✘</span> ') +
+      '<strong>' + c.label + '</strong> — <span style="color:#9fb0c9">' + c.detalle + '</span>';
+    labOutput.appendChild(item);
+    if (c.ok) okCount++;
+  });
+
+  const total = criterios.length;
+  const porcentaje = Math.round(okCount / total * 100);
+  labStatus.className = 'status ' + (porcentaje >= 80 ? 'ok' : porcentaje >= 55 ? 'warn' : 'err');
+  labStatus.textContent = 'Cumplimiento: ' + okCount + ' de ' + total + ' criterios (' + porcentaje + '%). ' +
+    (porcentaje >= 80 ? '¡Formulario completo según el capítulo!' :
+     porcentaje >= 55 ? 'Avance parcial: revisa los elementos faltantes.' :
+     'Faltan elementos esenciales. Revisa el capítulo 10.4, 10.11 y 10.13.');
+}
+
+document.getElementById('btnSimular').addEventListener('click', () => verificarFormulario(labCode.value));
+document.getElementById('btnRestaurar').addEventListener('click', () => {
+  labCode.value = CODIGO_INICIAL;
+  labOutput.innerHTML = '';
+  labStatus.textContent = '';
+  labStatus.className = 'status';
+});
+
+/* ============ Evaluación final: 5 preguntas ============ */
+const finalQuizData = [
+  {
+    q: "Un estudiante quiere que un campo de edad acepte solo números y, en Android, muestre el teclado numérico. ¿Qué propiedades combina?",
+    opts: [
+      "password=True y multiline=True",
+      "keyboard_type=ft.KeyboardType.NUMBER y una validación con try/except al convertir con int()",
+      "read_only=True y disabled=True",
+      "prefix_icon y suffix_icon"
+    ],
+    correct: 1,
+    exp: "keyboard_type=NUMBER sugiere el teclado numérico, pero el valor sigue siendo texto: hay que convertir con int() dentro de try/except para evitar que la aplicación falle si el usuario escribe letras."
+  },
+  {
+    q: "En un formulario de registro, el usuario presiona Enter al terminar de escribir su correo y quieres procesarlo. ¿Qué evento asocias al TextField?",
+    opts: ["on_change","on_focus","on_submit","on_click"],
+    correct: 2,
+    exp: "on_submit se ejecuta cuando el usuario presiona Enter. on_change se ejecutaría a cada tecla, que no es lo que se pide aquí."
+  },
+  {
+    q: "Tienes un campo de correo con error_text='Introduce una dirección válida'. Después de que el usuario corrija la información, ¿qué debes hacer para quitar el error?",
+    opts: [
+      "Cerrar la aplicación y volver a abrirla",
+      "Asignar correo.error_text = None",
+      "Cambiar el color del texto a verde",
+      "Llamar a page.clean()"
+    ],
+    correct: 1,
+    exp: "El capítulo 10.11.5 indica: cuando la información se corrige, el mensaje puede eliminarse asignando None a error_text."
+  },
+  {
+    q: "Un compañero valida un campo obligatorio con if nombre.value == '':. ¿Qué problema tiene esa validación?",
+    opts: [
+      "Ninguno, funciona bien",
+      "Si el usuario escribe solo espacios, la condición no lo detecta como vacío; debe usar nombre.value.strip() == ''",
+      "No se puede comparar con == en Python",
+      "Debe usar is None en lugar de == ''"
+    ],
+    correct: 1,
+    exp: "El capítulo 10.11.2 usa strip() precisamente para evitar considerar como válido un campo que contiene únicamente espacios."
+  },
+  {
+    q: "Un formulario tiene 12 campos en una pantalla pequeña y el usuario no puede ver el botón de envío. ¿Qué dos soluciones del capítulo 10.12 aplicas?",
+    opts: [
+      "Aumentar el tamaño de fuente y reducir los márgenes",
+      "Organizar en secciones con Card y habilitar scroll=ft.ScrollMode.AUTO en el Column contenedor",
+      "Dividir el formulario en dos formularios paralelos en la misma pantalla",
+      "Usar password=True en todos los campos"
+    ],
+    correct: 1,
+    exp: "El capítulo 10.12.1 recomienda utilizar una columna desplazable (scroll=ft.ScrollMode.AUTO) para formularios extensos y organizar los campos en secciones con Card, o dividir en diferentes pantallas."
+  }
+];
+
+const finalQuiz = document.getElementById('finalQuiz');
+const finalResult = document.getElementById('finalResult');
+const quizProgress = document.getElementById('quizProgress');
+const btnReiniciarQuiz = document.getElementById('btnReiniciarQuiz');
+
+let currentQ = 0;
+let score = 0;
+let answered = [];
+
+function renderFinalQuiz(){
+  finalQuiz.innerHTML = '';
+  finalResult.className = 'feedback';
+  finalResult.innerHTML = '';
+  btnReiniciarQuiz.style.display = 'none';
+  currentQ = 0;
+  score = 0;
+  answered = new Array(finalQuizData.length).fill(false);
+  renderQuestion();
+}
+
+function renderQuestion(){
+  finalQuiz.innerHTML = '';
+  if (currentQ >= finalQuizData.length) {
+    mostrarResultadoFinal();
+    return;
+  }
+  quizProgress.textContent = `Pregunta ${currentQ+1} de ${finalQuizData.length}`;
+  const item = finalQuizData[currentQ];
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `<h4>${currentQ+1}. ${item.q}</h4>`;
+  const fb = document.createElement('div');
+  fb.className = 'feedback';
+
+  item.opts.forEach((opt, j) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'q' + currentQ;
+    input.value = j;
+
+    input.addEventListener('change', () => {
+      if (answered[currentQ]) return;
+      answered[currentQ] = true;
+      const correct = (j === item.correct);
+      if (correct) { label.classList.add('correct'); score++; }
+      else { label.classList.add('incorrect'); }
+      if (!correct) {
+        div.querySelectorAll('.option').forEach((o, idx) => {
+          if (idx === item.correct) o.classList.add('correct');
+        });
+      }
+      div.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+      div.querySelectorAll('input').forEach(inp => inp.disabled = true);
+      fb.className = 'feedback show ' + (correct ? 'good' : 'bad');
+      fb.innerHTML = (correct ? '✔ ¡Correcto! ' : '✘ Revisa: ') + item.exp;
+      div.appendChild(fb);
+
+      const btnAdv = document.createElement('button');
+      btnAdv.className = 'btn small';
+      btnAdv.style.marginTop = '10px';
+      btnAdv.textContent = (currentQ === finalQuizData.length - 1) ? 'Ver resultado final' : 'Siguiente pregunta ▸';
+      btnAdv.addEventListener('click', () => {
+        currentQ++;
+        renderQuestion();
+      });
+      div.appendChild(btnAdv);
+    });
+
+    label.appendChild(input);
+    label.appendChild(document.createTextNode(opt));
+    div.appendChild(label);
+  });
+  finalQuiz.appendChild(div);
+}
+
+function mostrarResultadoFinal(){
+  quizProgress.textContent = 'Cuestionario finalizado';
+  finalResult.className = 'feedback show';
+  let msg = '', cls = 'good';
+  if (score === 5) { msg = '¡Excelente! Dominas campos de entrada y formularios en Flet. Estás listo para construir formularios completos, validados y respetuosos con el usuario.'; cls = 'good'; }
+  else if (score === 4) { msg = '¡Muy bien! Comprendiste casi todo. Revisa el concepto en el que fallaste y vuelve a intentarlo cuando quieras.'; cls = 'good'; }
+  else if (score === 3) { msg = 'Buen avance. Tienes las bases; repasa las secciones de validación (10.11) y organización (10.12).'; cls = 'good'; }
+  else { msg = 'Estás en proceso. No te desanimes: vuelve al contenido, diseña un formulario en papel con sus validaciones y repite el laboratorio. El error es parte del aprendizaje.'; cls = 'bad'; }
+  finalResult.className = 'feedback show ' + cls;
+  finalResult.innerHTML = `<strong>Resultado final: ${score} de ${finalQuizData.length}.</strong><br>${msg}`;
+  btnReiniciarQuiz.style.display = 'inline-flex';
+}
+
+btnReiniciarQuiz.addEventListener('click', () => {
+  renderFinalQuiz();
+});
+
+renderFinalQuiz();
+
+/* ============ Diario: guardar localmente ============ */
+const camposDiario = ['j1','j2','j3','j4'];
+try {
+  camposDiario.forEach(id => {
+    const saved = localStorage.getItem('bucle_diario10_' + id);
+    if (saved) document.getElementById(id).value = saved;
+  });
+} catch(e){ /* localStorage no disponible */ }
+
+document.getElementById('btnGuardarDiario').addEventListener('click', () => {
+  const status = document.getElementById('diarioStatus');
+  try {
+    camposDiario.forEach(id => {
+      localStorage.setItem('bucle_diario10_' + id, document.getElementById(id).value);
+    });
+    status.className = 'status ok';
+    status.textContent = 'Guardado en este dispositivo.';
+  } catch(e) {
+    status.className = 'status warn';
+    status.textContent = 'No se pudo guardar automáticamente en este navegador.';
+  }
+});
+</script>
+</body>
+</html>
